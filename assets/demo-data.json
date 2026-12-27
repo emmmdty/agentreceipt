@@ -1,0 +1,2446 @@
+{
+  "meta": {
+    "brand": "AgentReceipt",
+    "title": "2026 AI 编程年度报告",
+    "year": 2026,
+    "generated_at": "2026-12-27 21:45:00 +08:00",
+    "as_of": "2026-12-27",
+    "mode": "demo",
+    "timezone": "Asia/Shanghai",
+    "tool_version": "0.1.0",
+    "ccusage_version": "20.1.4",
+    "demo_notice": "合成演示数据（非真实个人日志）。所有数字由脚本确定性生成，用于展示报告形态与分享工作室。",
+    "disclaimer": "合成演示数据；费用为 API 估算口径，不是实付。"
+  },
+  "totals": {
+    "tokens": 68420000000,
+    "cost": 24480.65,
+    "sessions": 5842,
+    "active_days": 251,
+    "prompts": 22410,
+    "tools": 401205,
+    "peak_day": {
+      "date": "2026-11-28",
+      "tokens": 2840000000,
+      "cost": 864.76
+    },
+    "peak_month": {
+      "month": "2026-11",
+      "tokens": 9236150000,
+      "cost": 2812.33
+    },
+    "avg_tokens_per_active_day": 272589641,
+    "avg_cost_per_active_day": 97.53,
+    "top_model": "claude-opus-5.5",
+    "top_model_tokens": 16960000000,
+    "top_model_share": 24.79,
+    "top_agent": "claude",
+    "top_agent_name": "Claude Code",
+    "best_streak": {
+      "days": 28,
+      "start": "2026-11-30",
+      "end": "2026-12-27"
+    },
+    "current_streak": 28,
+    "fresh": 2690000000,
+    "cache_read": 65572540000,
+    "cache_write": 2260000,
+    "output": 155200000,
+    "cache_share": 95.84,
+    "models_count": 17
+  },
+  "agents": [
+    {
+      "key": "claude",
+      "name": "Claude Code",
+      "short": "Claude",
+      "color": "#e07a4f",
+      "description": "Anthropic 官方 CLI，也是今年的主力工位。按日志里的 model 字段归属：官方 Opus / Sonnet 之外，也跑过 DeepSeek 与 GLM。",
+      "tokens": 28650000000,
+      "cost": 15840.2,
+      "share_tokens": 41.87,
+      "share_cost": 64.7,
+      "active_days": 238,
+      "sessions": 2480,
+      "prompts": 7840,
+      "tools": 118420,
+      "start": "2026-01-06",
+      "end": "2026-12-26",
+      "monthly_tokens": [
+        1289250000,
+        1719000000,
+        2148750000,
+        2435250000,
+        2292000000,
+        2005500000,
+        2435250000,
+        3008250000,
+        3438000000,
+        3724500000,
+        2721750000,
+        1432500000
+      ],
+      "monthly_cost": [
+        712.81,
+        950.41,
+        1188.02,
+        1346.42,
+        1267.22,
+        1108.81,
+        1346.42,
+        1663.22,
+        1900.82,
+        2059.23,
+        1504.82,
+        792
+      ],
+      "top_models": [
+        {
+          "model": "claude-opus-5.5",
+          "tokens": 16800000000,
+          "family": "Anthropic"
+        },
+        {
+          "model": "claude-opus-5",
+          "tokens": 5600000000,
+          "family": "Anthropic"
+        },
+        {
+          "model": "claude-sonnet-5",
+          "tokens": 3100000000,
+          "family": "Anthropic"
+        },
+        {
+          "model": "deepseek-v4.1-flash",
+          "tokens": 1900000000,
+          "family": "DeepSeek"
+        },
+        {
+          "model": "GLM-5.3",
+          "tokens": 850000000,
+          "family": "智谱 GLM"
+        },
+        {
+          "model": "hy4-flash",
+          "tokens": 400000000,
+          "family": "OpenCode Go · HY4"
+        }
+      ],
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0
+    },
+    {
+      "key": "codex",
+      "name": "Codex",
+      "short": "Codex",
+      "color": "#2bb98a",
+      "description": "OpenAI 官方 CLI。绝大多数是 GPT 系列；11 月有少量流量走 OpenCode Go 路由接到 deepseek-v4.1-flash。",
+      "tokens": 21380000000,
+      "cost": 7480.35,
+      "share_tokens": 31.25,
+      "share_cost": 30.56,
+      "active_days": 216,
+      "sessions": 1642,
+      "prompts": 7120,
+      "tools": 162880,
+      "start": "2026-01-19",
+      "end": "2026-12-27",
+      "monthly_tokens": [
+        641400000,
+        1069000000,
+        1496600000,
+        1924200000,
+        1710400000,
+        1496600000,
+        1924200000,
+        2138000000,
+        2138000000,
+        2351800000,
+        2565600000,
+        1924200000
+      ],
+      "monthly_cost": [
+        224.41,
+        374.02,
+        523.62,
+        673.23,
+        598.43,
+        523.62,
+        673.23,
+        748.04,
+        748.04,
+        822.84,
+        897.64,
+        673.23
+      ],
+      "top_models": [
+        {
+          "model": "gpt-5.6-sol",
+          "tokens": 8900000000,
+          "family": "OpenAI"
+        },
+        {
+          "model": "gpt-5.5",
+          "tokens": 6400000000,
+          "family": "OpenAI"
+        },
+        {
+          "model": "gpt-6.2-sol",
+          "tokens": 3200000000,
+          "family": "OpenAI"
+        },
+        {
+          "model": "gpt-6.1-sol",
+          "tokens": 1780000000,
+          "family": "OpenAI"
+        },
+        {
+          "model": "deepseek-v4.1-flash",
+          "tokens": 1100000000,
+          "family": "DeepSeek"
+        }
+      ],
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0
+    },
+    {
+      "key": "opencode",
+      "name": "OpenCode",
+      "short": "OpenCode",
+      "color": "#6f8cff",
+      "description": "多模型开源编码 Agent。大量模型走免费/套餐额度，记录费用为 $0；上下文缓存读占比极高。",
+      "tokens": 14120000000,
+      "cost": 0,
+      "share_tokens": 20.64,
+      "share_cost": 0,
+      "active_days": 198,
+      "sessions": 1258,
+      "prompts": 5460,
+      "tools": 96540,
+      "start": "2026-03-08",
+      "end": "2026-12-27",
+      "monthly_tokens": [
+        0,
+        0,
+        282400000,
+        564800000,
+        706000000,
+        706000000,
+        988400000,
+        1270800000,
+        1694400000,
+        1976800000,
+        2400400000,
+        3530000000
+      ],
+      "monthly_cost": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "top_models": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "tokens": 7400000000,
+          "family": "DeepSeek"
+        },
+        {
+          "model": "GLM-5.3",
+          "tokens": 4200000000,
+          "family": "智谱 GLM"
+        },
+        {
+          "model": "deepseek-v4-flash",
+          "tokens": 1300000000,
+          "family": "DeepSeek"
+        },
+        {
+          "model": "mimo-v2.6",
+          "tokens": 720000000,
+          "family": "小米 MiMo"
+        },
+        {
+          "model": "minimax-m4",
+          "tokens": 500000000,
+          "family": "MiniMax"
+        }
+      ],
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0
+    },
+    {
+      "key": "antigravity",
+      "name": "Antigravity",
+      "short": "Antigravity",
+      "color": "#b183f2",
+      "description": "Google Antigravity 本地会话库，10 月入场；主力是 Gemini 系列，也有少量 Claude Opus 5.5。",
+      "tokens": 2860000000,
+      "cost": 1120.6,
+      "share_tokens": 4.18,
+      "share_cost": 4.58,
+      "active_days": 41,
+      "sessions": 286,
+      "prompts": 1180,
+      "tools": 18260,
+      "start": "2026-10-18",
+      "end": "2026-12-27",
+      "monthly_tokens": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        715000000,
+        1001000000,
+        1144000000
+      ],
+      "monthly_cost": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        280.15,
+        392.21,
+        448.24
+      ],
+      "top_models": [
+        {
+          "model": "gemini-4-neon",
+          "tokens": 2620000000,
+          "family": "Google"
+        },
+        {
+          "model": "claude-opus-5.5",
+          "tokens": 160000000,
+          "family": "Anthropic"
+        },
+        {
+          "model": "gemini-4-hydrogen",
+          "tokens": 80000000,
+          "family": "Google"
+        }
+      ],
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0
+    },
+    {
+      "key": "dsh",
+      "name": "DeepSeek Harness",
+      "short": "DSH",
+      "color": "#2bb3c7",
+      "description": "DeepSeek Harness 本地会话，11 月入场；全部是 deepseek-v4.1-flash，量大但单价低。",
+      "tokens": 1190000000,
+      "cost": 38.4,
+      "share_tokens": 1.74,
+      "share_cost": 0.16,
+      "active_days": 28,
+      "sessions": 142,
+      "prompts": 690,
+      "tools": 4890,
+      "start": "2026-11-09",
+      "end": "2026-12-22",
+      "monthly_tokens": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        547400000,
+        642600000
+      ],
+      "monthly_cost": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        17.66,
+        20.74
+      ],
+      "top_models": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "tokens": 1190000000,
+          "family": "DeepSeek"
+        }
+      ],
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0
+    },
+    {
+      "key": "pi",
+      "name": "Pi",
+      "short": "Pi",
+      "color": "#f47fb2",
+      "description": "pi-coding-agent 会话，4–5 月短期试水；几十个会话，多模型小量尝试。",
+      "tokens": 220000000,
+      "cost": 1.1,
+      "share_tokens": 0.32,
+      "share_cost": 0,
+      "active_days": 11,
+      "sessions": 34,
+      "prompts": 120,
+      "tools": 215,
+      "start": "2026-04-02",
+      "end": "2026-05-30",
+      "monthly_tokens": [
+        0,
+        0,
+        0,
+        121000000,
+        99000000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "monthly_cost": [
+        0,
+        0,
+        0,
+        0.61,
+        0.49,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "top_models": [
+        {
+          "model": "GLM-5.3",
+          "tokens": 60000000,
+          "family": "智谱 GLM"
+        },
+        {
+          "model": "kimi-k3",
+          "tokens": 60000000,
+          "family": "月之暗面"
+        },
+        {
+          "model": "doubao-seed-2.1",
+          "tokens": 50000000,
+          "family": "豆包"
+        },
+        {
+          "model": "deepseek-v4-flash",
+          "tokens": 50000000,
+          "family": "DeepSeek"
+        }
+      ],
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0
+    }
+  ],
+  "families": [
+    {
+      "family": "Anthropic",
+      "tokens": 25660000000,
+      "share": 37.5,
+      "color": "#de6b3f"
+    },
+    {
+      "family": "OpenAI",
+      "tokens": 20280000000,
+      "share": 29.64,
+      "color": "#1fa57a"
+    },
+    {
+      "family": "DeepSeek",
+      "tokens": 12940000000,
+      "share": 18.91,
+      "color": "#5aa9ff"
+    },
+    {
+      "family": "智谱 GLM",
+      "tokens": 5110000000,
+      "share": 7.47,
+      "color": "#f2b84b"
+    },
+    {
+      "family": "Google",
+      "tokens": 2700000000,
+      "share": 3.95,
+      "color": "#a565e8"
+    },
+    {
+      "family": "小米 MiMo",
+      "tokens": 720000000,
+      "share": 1.05,
+      "color": "#ff8fb3"
+    },
+    {
+      "family": "MiniMax",
+      "tokens": 500000000,
+      "share": 0.73,
+      "color": "#f7d154"
+    },
+    {
+      "family": "OpenCode Go · HY4",
+      "tokens": 400000000,
+      "share": 0.58,
+      "color": "#9aa7ff"
+    },
+    {
+      "family": "月之暗面",
+      "tokens": 60000000,
+      "share": 0.09,
+      "color": "#c7a6ff"
+    },
+    {
+      "family": "豆包",
+      "tokens": 50000000,
+      "share": 0.07,
+      "color": "#4ad6c4"
+    }
+  ],
+  "models": [
+    {
+      "model": "claude-opus-5.5",
+      "family": "Anthropic",
+      "tokens": 16960000000,
+      "share": 24.79,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "claude",
+        "antigravity"
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "family": "DeepSeek",
+      "tokens": 11590000000,
+      "share": 16.94,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "claude",
+        "codex",
+        "opencode",
+        "dsh"
+      ]
+    },
+    {
+      "model": "gpt-5.6-sol",
+      "family": "OpenAI",
+      "tokens": 8900000000,
+      "share": 13.01,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "codex"
+      ]
+    },
+    {
+      "model": "gpt-5.5",
+      "family": "OpenAI",
+      "tokens": 6400000000,
+      "share": 9.35,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "codex"
+      ]
+    },
+    {
+      "model": "claude-opus-5",
+      "family": "Anthropic",
+      "tokens": 5600000000,
+      "share": 8.18,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "model": "GLM-5.3",
+      "family": "智谱 GLM",
+      "tokens": 5110000000,
+      "share": 7.47,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "claude",
+        "opencode",
+        "pi"
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "family": "OpenAI",
+      "tokens": 3200000000,
+      "share": 4.68,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "codex"
+      ]
+    },
+    {
+      "model": "claude-sonnet-5",
+      "family": "Anthropic",
+      "tokens": 3100000000,
+      "share": 4.53,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "model": "gemini-4-neon",
+      "family": "Google",
+      "tokens": 2620000000,
+      "share": 3.83,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "antigravity"
+      ]
+    },
+    {
+      "model": "gpt-6.1-sol",
+      "family": "OpenAI",
+      "tokens": 1780000000,
+      "share": 2.6,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "codex"
+      ]
+    },
+    {
+      "model": "deepseek-v4-flash",
+      "family": "DeepSeek",
+      "tokens": 1350000000,
+      "share": 1.97,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "opencode",
+        "pi"
+      ]
+    },
+    {
+      "model": "mimo-v2.6",
+      "family": "小米 MiMo",
+      "tokens": 720000000,
+      "share": 1.05,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "opencode"
+      ]
+    },
+    {
+      "model": "minimax-m4",
+      "family": "MiniMax",
+      "tokens": 500000000,
+      "share": 0.73,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "opencode"
+      ]
+    },
+    {
+      "model": "hy4-flash",
+      "family": "OpenCode Go · HY4",
+      "tokens": 400000000,
+      "share": 0.58,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "claude"
+      ]
+    },
+    {
+      "model": "gemini-4-hydrogen",
+      "family": "Google",
+      "tokens": 80000000,
+      "share": 0.12,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "antigravity"
+      ]
+    },
+    {
+      "model": "kimi-k3",
+      "family": "月之暗面",
+      "tokens": 60000000,
+      "share": 0.09,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "pi"
+      ]
+    },
+    {
+      "model": "doubao-seed-2.1",
+      "family": "豆包",
+      "tokens": 50000000,
+      "share": 0.07,
+      "fresh": 0,
+      "cache_read": 0,
+      "cache_write": 0,
+      "output": 0,
+      "agents": [
+        "pi"
+      ]
+    }
+  ],
+  "monthly": {
+    "labels": [
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
+      "2026-12"
+    ],
+    "tokens_total": [
+      1930650000,
+      2788000000,
+      3927750000,
+      5045250000,
+      4807400000,
+      4208100000,
+      5347850000,
+      6417050000,
+      7270400000,
+      8768100000,
+      9236150000,
+      8673300000
+    ],
+    "cost_total": [
+      937.22,
+      1324.43,
+      1711.64,
+      2020.26,
+      1866.14,
+      1632.43,
+      2019.65,
+      2411.26,
+      2648.86,
+      3162.22,
+      2812.33,
+      1934.21
+    ],
+    "by_agent": {
+      "claude": [
+        1289250000,
+        1719000000,
+        2148750000,
+        2435250000,
+        2292000000,
+        2005500000,
+        2435250000,
+        3008250000,
+        3438000000,
+        3724500000,
+        2721750000,
+        1432500000
+      ],
+      "codex": [
+        641400000,
+        1069000000,
+        1496600000,
+        1924200000,
+        1710400000,
+        1496600000,
+        1924200000,
+        2138000000,
+        2138000000,
+        2351800000,
+        2565600000,
+        1924200000
+      ],
+      "opencode": [
+        0,
+        0,
+        282400000,
+        564800000,
+        706000000,
+        706000000,
+        988400000,
+        1270800000,
+        1694400000,
+        1976800000,
+        2400400000,
+        3530000000
+      ],
+      "antigravity": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        715000000,
+        1001000000,
+        1144000000
+      ],
+      "dsh": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        547400000,
+        642600000
+      ],
+      "pi": [
+        0,
+        0,
+        0,
+        121000000,
+        99000000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "daily": [
+    {
+      "date": "2026-01-06",
+      "tokens": 134169893,
+      "cost": 65.13
+    },
+    {
+      "date": "2026-01-08",
+      "tokens": 162207861,
+      "cost": 78.74
+    },
+    {
+      "date": "2026-01-09",
+      "tokens": 204753167,
+      "cost": 99.4
+    },
+    {
+      "date": "2026-01-12",
+      "tokens": 207126993,
+      "cost": 100.55
+    },
+    {
+      "date": "2026-01-15",
+      "tokens": 136972323,
+      "cost": 66.49
+    },
+    {
+      "date": "2026-01-16",
+      "tokens": 171287347,
+      "cost": 83.15
+    },
+    {
+      "date": "2026-01-19",
+      "tokens": 189910060,
+      "cost": 92.19
+    },
+    {
+      "date": "2026-01-22",
+      "tokens": 200432187,
+      "cost": 97.3
+    },
+    {
+      "date": "2026-01-23",
+      "tokens": 191218020,
+      "cost": 92.83
+    },
+    {
+      "date": "2026-01-24",
+      "tokens": 151046631,
+      "cost": 73.32
+    },
+    {
+      "date": "2026-01-30",
+      "tokens": 181525518,
+      "cost": 88.12
+    },
+    {
+      "date": "2026-02-02",
+      "tokens": 239554563,
+      "cost": 113.8
+    },
+    {
+      "date": "2026-02-03",
+      "tokens": 267666409,
+      "cost": 127.15
+    },
+    {
+      "date": "2026-02-05",
+      "tokens": 233422141,
+      "cost": 110.89
+    },
+    {
+      "date": "2026-02-06",
+      "tokens": 196615321,
+      "cost": 93.4
+    },
+    {
+      "date": "2026-02-09",
+      "tokens": 211020420,
+      "cost": 100.24
+    },
+    {
+      "date": "2026-02-10",
+      "tokens": 211669339,
+      "cost": 100.55
+    },
+    {
+      "date": "2026-02-13",
+      "tokens": 236693053,
+      "cost": 112.44
+    },
+    {
+      "date": "2026-02-18",
+      "tokens": 217082100,
+      "cost": 103.12
+    },
+    {
+      "date": "2026-02-19",
+      "tokens": 192946634,
+      "cost": 91.66
+    },
+    {
+      "date": "2026-02-20",
+      "tokens": 275333876,
+      "cost": 130.8
+    },
+    {
+      "date": "2026-02-24",
+      "tokens": 303157921,
+      "cost": 144.01
+    },
+    {
+      "date": "2026-02-25",
+      "tokens": 202838223,
+      "cost": 96.37
+    },
+    {
+      "date": "2026-03-02",
+      "tokens": 172839447,
+      "cost": 75.32
+    },
+    {
+      "date": "2026-03-03",
+      "tokens": 187515566,
+      "cost": 81.72
+    },
+    {
+      "date": "2026-03-04",
+      "tokens": 197027660,
+      "cost": 85.86
+    },
+    {
+      "date": "2026-03-05",
+      "tokens": 155476750,
+      "cost": 67.75
+    },
+    {
+      "date": "2026-03-06",
+      "tokens": 198851516,
+      "cost": 86.66
+    },
+    {
+      "date": "2026-03-09",
+      "tokens": 243697445,
+      "cost": 106.2
+    },
+    {
+      "date": "2026-03-10",
+      "tokens": 209184273,
+      "cost": 91.16
+    },
+    {
+      "date": "2026-03-11",
+      "tokens": 160925850,
+      "cost": 70.13
+    },
+    {
+      "date": "2026-03-12",
+      "tokens": 197966257,
+      "cost": 86.27
+    },
+    {
+      "date": "2026-03-13",
+      "tokens": 234408601,
+      "cost": 102.15
+    },
+    {
+      "date": "2026-03-14",
+      "tokens": 171876438,
+      "cost": 74.9
+    },
+    {
+      "date": "2026-03-16",
+      "tokens": 172428960,
+      "cost": 75.14
+    },
+    {
+      "date": "2026-03-18",
+      "tokens": 150926884,
+      "cost": 65.77
+    },
+    {
+      "date": "2026-03-20",
+      "tokens": 177206716,
+      "cost": 77.22
+    },
+    {
+      "date": "2026-03-24",
+      "tokens": 208263606,
+      "cost": 90.76
+    },
+    {
+      "date": "2026-03-25",
+      "tokens": 240232755,
+      "cost": 104.69
+    },
+    {
+      "date": "2026-03-26",
+      "tokens": 157918001,
+      "cost": 68.82
+    },
+    {
+      "date": "2026-03-27",
+      "tokens": 189644156,
+      "cost": 82.64
+    },
+    {
+      "date": "2026-03-28",
+      "tokens": 154093601,
+      "cost": 67.15
+    },
+    {
+      "date": "2026-03-29",
+      "tokens": 170388592,
+      "cost": 74.25
+    },
+    {
+      "date": "2026-03-30",
+      "tokens": 176876926,
+      "cost": 77.08
+    },
+    {
+      "date": "2026-04-01",
+      "tokens": 242505408,
+      "cost": 97.11
+    },
+    {
+      "date": "2026-04-02",
+      "tokens": 263369996,
+      "cost": 105.46
+    },
+    {
+      "date": "2026-04-03",
+      "tokens": 172171052,
+      "cost": 68.94
+    },
+    {
+      "date": "2026-04-06",
+      "tokens": 271337618,
+      "cost": 108.65
+    },
+    {
+      "date": "2026-04-07",
+      "tokens": 299175888,
+      "cost": 119.8
+    },
+    {
+      "date": "2026-04-08",
+      "tokens": 278631104,
+      "cost": 111.57
+    },
+    {
+      "date": "2026-04-09",
+      "tokens": 234863215,
+      "cost": 94.05
+    },
+    {
+      "date": "2026-04-12",
+      "tokens": 216080523,
+      "cost": 86.52
+    },
+    {
+      "date": "2026-04-13",
+      "tokens": 255095355,
+      "cost": 102.15
+    },
+    {
+      "date": "2026-04-14",
+      "tokens": 291032303,
+      "cost": 116.54
+    },
+    {
+      "date": "2026-04-15",
+      "tokens": 249900380,
+      "cost": 100.07
+    },
+    {
+      "date": "2026-04-16",
+      "tokens": 274183623,
+      "cost": 109.79
+    },
+    {
+      "date": "2026-04-17",
+      "tokens": 180799621,
+      "cost": 72.4
+    },
+    {
+      "date": "2026-04-18",
+      "tokens": 209078409,
+      "cost": 83.72
+    },
+    {
+      "date": "2026-04-20",
+      "tokens": 255764215,
+      "cost": 102.42
+    },
+    {
+      "date": "2026-04-21",
+      "tokens": 178496206,
+      "cost": 71.47
+    },
+    {
+      "date": "2026-04-22",
+      "tokens": 192399644,
+      "cost": 77.04
+    },
+    {
+      "date": "2026-04-23",
+      "tokens": 303391532,
+      "cost": 121.49
+    },
+    {
+      "date": "2026-04-24",
+      "tokens": 218409943,
+      "cost": 87.46
+    },
+    {
+      "date": "2026-04-27",
+      "tokens": 278047979,
+      "cost": 111.34
+    },
+    {
+      "date": "2026-04-29",
+      "tokens": 180515986,
+      "cost": 72.27
+    },
+    {
+      "date": "2026-05-01",
+      "tokens": 295888831,
+      "cost": 114.86
+    },
+    {
+      "date": "2026-05-02",
+      "tokens": 180717088,
+      "cost": 70.15
+    },
+    {
+      "date": "2026-05-04",
+      "tokens": 206496071,
+      "cost": 80.16
+    },
+    {
+      "date": "2026-05-05",
+      "tokens": 293244983,
+      "cost": 113.83
+    },
+    {
+      "date": "2026-05-06",
+      "tokens": 192654296,
+      "cost": 74.78
+    },
+    {
+      "date": "2026-05-07",
+      "tokens": 175747532,
+      "cost": 68.22
+    },
+    {
+      "date": "2026-05-08",
+      "tokens": 222566588,
+      "cost": 86.4
+    },
+    {
+      "date": "2026-05-09",
+      "tokens": 205170023,
+      "cost": 79.64
+    },
+    {
+      "date": "2026-05-11",
+      "tokens": 227583792,
+      "cost": 88.34
+    },
+    {
+      "date": "2026-05-13",
+      "tokens": 307444141,
+      "cost": 119.34
+    },
+    {
+      "date": "2026-05-17",
+      "tokens": 235801983,
+      "cost": 91.53
+    },
+    {
+      "date": "2026-05-19",
+      "tokens": 177401990,
+      "cost": 68.86
+    },
+    {
+      "date": "2026-05-20",
+      "tokens": 235496540,
+      "cost": 91.42
+    },
+    {
+      "date": "2026-05-21",
+      "tokens": 186543827,
+      "cost": 72.41
+    },
+    {
+      "date": "2026-05-22",
+      "tokens": 253335278,
+      "cost": 98.34
+    },
+    {
+      "date": "2026-05-23",
+      "tokens": 187481463,
+      "cost": 72.78
+    },
+    {
+      "date": "2026-05-26",
+      "tokens": 252978893,
+      "cost": 98.2
+    },
+    {
+      "date": "2026-05-27",
+      "tokens": 322333620,
+      "cost": 125.12
+    },
+    {
+      "date": "2026-05-28",
+      "tokens": 215968358,
+      "cost": 83.83
+    },
+    {
+      "date": "2026-05-29",
+      "tokens": 247605576,
+      "cost": 96.12
+    },
+    {
+      "date": "2026-05-30",
+      "tokens": 184939127,
+      "cost": 71.81
+    },
+    {
+      "date": "2026-06-02",
+      "tokens": 311750937,
+      "cost": 120.94
+    },
+    {
+      "date": "2026-06-03",
+      "tokens": 264550850,
+      "cost": 102.63
+    },
+    {
+      "date": "2026-06-04",
+      "tokens": 297401490,
+      "cost": 115.37
+    },
+    {
+      "date": "2026-06-09",
+      "tokens": 178759151,
+      "cost": 69.35
+    },
+    {
+      "date": "2026-06-10",
+      "tokens": 190617575,
+      "cost": 73.95
+    },
+    {
+      "date": "2026-06-11",
+      "tokens": 193347052,
+      "cost": 75
+    },
+    {
+      "date": "2026-06-12",
+      "tokens": 321207019,
+      "cost": 124.6
+    },
+    {
+      "date": "2026-06-13",
+      "tokens": 234735611,
+      "cost": 91.06
+    },
+    {
+      "date": "2026-06-15",
+      "tokens": 319193500,
+      "cost": 123.82
+    },
+    {
+      "date": "2026-06-17",
+      "tokens": 321734905,
+      "cost": 124.81
+    },
+    {
+      "date": "2026-06-19",
+      "tokens": 291025213,
+      "cost": 112.9
+    },
+    {
+      "date": "2026-06-22",
+      "tokens": 211259569,
+      "cost": 81.95
+    },
+    {
+      "date": "2026-06-23",
+      "tokens": 216223607,
+      "cost": 83.88
+    },
+    {
+      "date": "2026-06-25",
+      "tokens": 171701220,
+      "cost": 66.61
+    },
+    {
+      "date": "2026-06-26",
+      "tokens": 216944633,
+      "cost": 84.16
+    },
+    {
+      "date": "2026-06-29",
+      "tokens": 170183062,
+      "cost": 66.02
+    },
+    {
+      "date": "2026-06-30",
+      "tokens": 297464606,
+      "cost": 115.38
+    },
+    {
+      "date": "2026-07-02",
+      "tokens": 178445506,
+      "cost": 67.39
+    },
+    {
+      "date": "2026-07-03",
+      "tokens": 224600817,
+      "cost": 84.82
+    },
+    {
+      "date": "2026-07-05",
+      "tokens": 185389327,
+      "cost": 70.01
+    },
+    {
+      "date": "2026-07-06",
+      "tokens": 319680933,
+      "cost": 120.73
+    },
+    {
+      "date": "2026-07-08",
+      "tokens": 311996026,
+      "cost": 117.83
+    },
+    {
+      "date": "2026-07-10",
+      "tokens": 197316567,
+      "cost": 74.52
+    },
+    {
+      "date": "2026-07-11",
+      "tokens": 260394370,
+      "cost": 98.34
+    },
+    {
+      "date": "2026-07-13",
+      "tokens": 315386442,
+      "cost": 119.11
+    },
+    {
+      "date": "2026-07-16",
+      "tokens": 230410010,
+      "cost": 87.02
+    },
+    {
+      "date": "2026-07-18",
+      "tokens": 184427228,
+      "cost": 69.65
+    },
+    {
+      "date": "2026-07-19",
+      "tokens": 206650025,
+      "cost": 78.04
+    },
+    {
+      "date": "2026-07-20",
+      "tokens": 185812620,
+      "cost": 70.17
+    },
+    {
+      "date": "2026-07-21",
+      "tokens": 345694678,
+      "cost": 130.55
+    },
+    {
+      "date": "2026-07-22",
+      "tokens": 270775712,
+      "cost": 102.26
+    },
+    {
+      "date": "2026-07-23",
+      "tokens": 265893235,
+      "cost": 100.42
+    },
+    {
+      "date": "2026-07-24",
+      "tokens": 284623814,
+      "cost": 107.49
+    },
+    {
+      "date": "2026-07-25",
+      "tokens": 203383992,
+      "cost": 76.81
+    },
+    {
+      "date": "2026-07-28",
+      "tokens": 357770910,
+      "cost": 135.11
+    },
+    {
+      "date": "2026-07-29",
+      "tokens": 312299398,
+      "cost": 117.94
+    },
+    {
+      "date": "2026-07-30",
+      "tokens": 245948314,
+      "cost": 92.88
+    },
+    {
+      "date": "2026-07-31",
+      "tokens": 260950076,
+      "cost": 98.56
+    },
+    {
+      "date": "2026-08-03",
+      "tokens": 350306102,
+      "cost": 131.63
+    },
+    {
+      "date": "2026-08-04",
+      "tokens": 227415026,
+      "cost": 85.45
+    },
+    {
+      "date": "2026-08-06",
+      "tokens": 321680754,
+      "cost": 120.87
+    },
+    {
+      "date": "2026-08-07",
+      "tokens": 321310863,
+      "cost": 120.74
+    },
+    {
+      "date": "2026-08-11",
+      "tokens": 367348896,
+      "cost": 138.03
+    },
+    {
+      "date": "2026-08-13",
+      "tokens": 228274085,
+      "cost": 85.78
+    },
+    {
+      "date": "2026-08-14",
+      "tokens": 471305984,
+      "cost": 177.1
+    },
+    {
+      "date": "2026-08-16",
+      "tokens": 251053379,
+      "cost": 94.34
+    },
+    {
+      "date": "2026-08-17",
+      "tokens": 402615994,
+      "cost": 151.29
+    },
+    {
+      "date": "2026-08-18",
+      "tokens": 267606166,
+      "cost": 100.56
+    },
+    {
+      "date": "2026-08-19",
+      "tokens": 243767059,
+      "cost": 91.6
+    },
+    {
+      "date": "2026-08-21",
+      "tokens": 450158813,
+      "cost": 169.15
+    },
+    {
+      "date": "2026-08-24",
+      "tokens": 398021965,
+      "cost": 149.56
+    },
+    {
+      "date": "2026-08-25",
+      "tokens": 307274006,
+      "cost": 115.46
+    },
+    {
+      "date": "2026-08-26",
+      "tokens": 335498752,
+      "cost": 126.07
+    },
+    {
+      "date": "2026-08-27",
+      "tokens": 301040327,
+      "cost": 113.12
+    },
+    {
+      "date": "2026-08-28",
+      "tokens": 465956497,
+      "cost": 175.09
+    },
+    {
+      "date": "2026-08-30",
+      "tokens": 328319751,
+      "cost": 123.37
+    },
+    {
+      "date": "2026-08-31",
+      "tokens": 378095581,
+      "cost": 142.05
+    },
+    {
+      "date": "2026-09-01",
+      "tokens": 359967345,
+      "cost": 131.15
+    },
+    {
+      "date": "2026-09-02",
+      "tokens": 329842854,
+      "cost": 120.17
+    },
+    {
+      "date": "2026-09-03",
+      "tokens": 279649401,
+      "cost": 101.89
+    },
+    {
+      "date": "2026-09-05",
+      "tokens": 225683938,
+      "cost": 82.22
+    },
+    {
+      "date": "2026-09-07",
+      "tokens": 187224629,
+      "cost": 68.21
+    },
+    {
+      "date": "2026-09-09",
+      "tokens": 403009562,
+      "cost": 146.83
+    },
+    {
+      "date": "2026-09-10",
+      "tokens": 381858656,
+      "cost": 139.12
+    },
+    {
+      "date": "2026-09-11",
+      "tokens": 273204679,
+      "cost": 99.54
+    },
+    {
+      "date": "2026-09-12",
+      "tokens": 219020441,
+      "cost": 79.8
+    },
+    {
+      "date": "2026-09-13",
+      "tokens": 270039168,
+      "cost": 98.38
+    },
+    {
+      "date": "2026-09-14",
+      "tokens": 214451924,
+      "cost": 78.13
+    },
+    {
+      "date": "2026-09-15",
+      "tokens": 305815558,
+      "cost": 111.42
+    },
+    {
+      "date": "2026-09-16",
+      "tokens": 355675951,
+      "cost": 129.59
+    },
+    {
+      "date": "2026-09-17",
+      "tokens": 332260850,
+      "cost": 121.05
+    },
+    {
+      "date": "2026-09-18",
+      "tokens": 318076911,
+      "cost": 115.89
+    },
+    {
+      "date": "2026-09-20",
+      "tokens": 201319657,
+      "cost": 73.35
+    },
+    {
+      "date": "2026-09-21",
+      "tokens": 292955686,
+      "cost": 106.73
+    },
+    {
+      "date": "2026-09-22",
+      "tokens": 346031542,
+      "cost": 126.07
+    },
+    {
+      "date": "2026-09-23",
+      "tokens": 305202545,
+      "cost": 111.2
+    },
+    {
+      "date": "2026-09-24",
+      "tokens": 185622934,
+      "cost": 67.63
+    },
+    {
+      "date": "2026-09-25",
+      "tokens": 240713919,
+      "cost": 87.7
+    },
+    {
+      "date": "2026-09-26",
+      "tokens": 227979558,
+      "cost": 83.06
+    },
+    {
+      "date": "2026-09-28",
+      "tokens": 328175008,
+      "cost": 119.57
+    },
+    {
+      "date": "2026-09-29",
+      "tokens": 304140973,
+      "cost": 110.81
+    },
+    {
+      "date": "2026-09-30",
+      "tokens": 382476311,
+      "cost": 139.35
+    },
+    {
+      "date": "2026-10-01",
+      "tokens": 329813107,
+      "cost": 118.95
+    },
+    {
+      "date": "2026-10-02",
+      "tokens": 374942887,
+      "cost": 135.22
+    },
+    {
+      "date": "2026-10-05",
+      "tokens": 337557620,
+      "cost": 121.74
+    },
+    {
+      "date": "2026-10-06",
+      "tokens": 253260034,
+      "cost": 91.34
+    },
+    {
+      "date": "2026-10-07",
+      "tokens": 342382932,
+      "cost": 123.48
+    },
+    {
+      "date": "2026-10-08",
+      "tokens": 207907565,
+      "cost": 74.98
+    },
+    {
+      "date": "2026-10-09",
+      "tokens": 421814658,
+      "cost": 152.13
+    },
+    {
+      "date": "2026-10-10",
+      "tokens": 211378342,
+      "cost": 76.23
+    },
+    {
+      "date": "2026-10-11",
+      "tokens": 229112675,
+      "cost": 82.63
+    },
+    {
+      "date": "2026-10-12",
+      "tokens": 281247578,
+      "cost": 101.43
+    },
+    {
+      "date": "2026-10-13",
+      "tokens": 246556143,
+      "cost": 88.92
+    },
+    {
+      "date": "2026-10-14",
+      "tokens": 379052222,
+      "cost": 136.71
+    },
+    {
+      "date": "2026-10-15",
+      "tokens": 364079274,
+      "cost": 131.31
+    },
+    {
+      "date": "2026-10-16",
+      "tokens": 438484756,
+      "cost": 158.14
+    },
+    {
+      "date": "2026-10-17",
+      "tokens": 211125722,
+      "cost": 76.14
+    },
+    {
+      "date": "2026-10-18",
+      "tokens": 216556299,
+      "cost": 78.1
+    },
+    {
+      "date": "2026-10-19",
+      "tokens": 356659610,
+      "cost": 128.63
+    },
+    {
+      "date": "2026-10-20",
+      "tokens": 215629895,
+      "cost": 77.77
+    },
+    {
+      "date": "2026-10-21",
+      "tokens": 386797606,
+      "cost": 139.5
+    },
+    {
+      "date": "2026-10-22",
+      "tokens": 318410182,
+      "cost": 114.83
+    },
+    {
+      "date": "2026-10-23",
+      "tokens": 283404333,
+      "cost": 102.21
+    },
+    {
+      "date": "2026-10-24",
+      "tokens": 234844548,
+      "cost": 84.7
+    },
+    {
+      "date": "2026-10-26",
+      "tokens": 217436583,
+      "cost": 78.42
+    },
+    {
+      "date": "2026-10-27",
+      "tokens": 457425169,
+      "cost": 164.97
+    },
+    {
+      "date": "2026-10-28",
+      "tokens": 227705201,
+      "cost": 82.12
+    },
+    {
+      "date": "2026-10-29",
+      "tokens": 480039768,
+      "cost": 173.13
+    },
+    {
+      "date": "2026-10-30",
+      "tokens": 425996078,
+      "cost": 153.64
+    },
+    {
+      "date": "2026-10-31",
+      "tokens": 318479213,
+      "cost": 114.85
+    },
+    {
+      "date": "2026-11-01",
+      "tokens": 135007979,
+      "cost": 41.11
+    },
+    {
+      "date": "2026-11-02",
+      "tokens": 288371056,
+      "cost": 87.81
+    },
+    {
+      "date": "2026-11-03",
+      "tokens": 212587160,
+      "cost": 64.73
+    },
+    {
+      "date": "2026-11-04",
+      "tokens": 195736879,
+      "cost": 59.6
+    },
+    {
+      "date": "2026-11-05",
+      "tokens": 175840552,
+      "cost": 53.54
+    },
+    {
+      "date": "2026-11-06",
+      "tokens": 312993964,
+      "cost": 95.3
+    },
+    {
+      "date": "2026-11-07",
+      "tokens": 199692845,
+      "cost": 60.8
+    },
+    {
+      "date": "2026-11-09",
+      "tokens": 286397151,
+      "cost": 87.21
+    },
+    {
+      "date": "2026-11-10",
+      "tokens": 347153308,
+      "cost": 105.71
+    },
+    {
+      "date": "2026-11-11",
+      "tokens": 137066845,
+      "cost": 41.74
+    },
+    {
+      "date": "2026-11-12",
+      "tokens": 227165398,
+      "cost": 69.17
+    },
+    {
+      "date": "2026-11-13",
+      "tokens": 153722653,
+      "cost": 46.81
+    },
+    {
+      "date": "2026-11-14",
+      "tokens": 248252156,
+      "cost": 75.59
+    },
+    {
+      "date": "2026-11-15",
+      "tokens": 162022361,
+      "cost": 49.33
+    },
+    {
+      "date": "2026-11-16",
+      "tokens": 293974283,
+      "cost": 89.51
+    },
+    {
+      "date": "2026-11-17",
+      "tokens": 274272944,
+      "cost": 83.51
+    },
+    {
+      "date": "2026-11-18",
+      "tokens": 246062937,
+      "cost": 74.92
+    },
+    {
+      "date": "2026-11-19",
+      "tokens": 328952132,
+      "cost": 100.16
+    },
+    {
+      "date": "2026-11-20",
+      "tokens": 334706141,
+      "cost": 101.92
+    },
+    {
+      "date": "2026-11-21",
+      "tokens": 143487360,
+      "cost": 43.69
+    },
+    {
+      "date": "2026-11-22",
+      "tokens": 148122485,
+      "cost": 45.1
+    },
+    {
+      "date": "2026-11-23",
+      "tokens": 287429570,
+      "cost": 87.52
+    },
+    {
+      "date": "2026-11-24",
+      "tokens": 286671754,
+      "cost": 87.29
+    },
+    {
+      "date": "2026-11-25",
+      "tokens": 286870104,
+      "cost": 87.35
+    },
+    {
+      "date": "2026-11-26",
+      "tokens": 181734885,
+      "cost": 55.34
+    },
+    {
+      "date": "2026-11-27",
+      "tokens": 159681952,
+      "cost": 48.62
+    },
+    {
+      "date": "2026-11-28",
+      "tokens": 2840000000,
+      "cost": 864.76
+    },
+    {
+      "date": "2026-11-30",
+      "tokens": 342173146,
+      "cost": 104.19
+    },
+    {
+      "date": "2026-12-01",
+      "tokens": 450292897,
+      "cost": 100.42
+    },
+    {
+      "date": "2026-12-02",
+      "tokens": 400018559,
+      "cost": 89.21
+    },
+    {
+      "date": "2026-12-03",
+      "tokens": 466420607,
+      "cost": 104.02
+    },
+    {
+      "date": "2026-12-04",
+      "tokens": 328585292,
+      "cost": 73.28
+    },
+    {
+      "date": "2026-12-05",
+      "tokens": 208467666,
+      "cost": 46.49
+    },
+    {
+      "date": "2026-12-06",
+      "tokens": 284113003,
+      "cost": 63.36
+    },
+    {
+      "date": "2026-12-07",
+      "tokens": 234286065,
+      "cost": 52.25
+    },
+    {
+      "date": "2026-12-08",
+      "tokens": 417802709,
+      "cost": 93.17
+    },
+    {
+      "date": "2026-12-09",
+      "tokens": 323744839,
+      "cost": 72.2
+    },
+    {
+      "date": "2026-12-10",
+      "tokens": 473847774,
+      "cost": 105.67
+    },
+    {
+      "date": "2026-12-11",
+      "tokens": 399770645,
+      "cost": 89.15
+    },
+    {
+      "date": "2026-12-12",
+      "tokens": 289079572,
+      "cost": 64.47
+    },
+    {
+      "date": "2026-12-13",
+      "tokens": 309667669,
+      "cost": 69.06
+    },
+    {
+      "date": "2026-12-14",
+      "tokens": 480909486,
+      "cost": 107.25
+    },
+    {
+      "date": "2026-12-15",
+      "tokens": 273340029,
+      "cost": 60.96
+    },
+    {
+      "date": "2026-12-16",
+      "tokens": 262055832,
+      "cost": 58.44
+    },
+    {
+      "date": "2026-12-17",
+      "tokens": 343440782,
+      "cost": 76.59
+    },
+    {
+      "date": "2026-12-18",
+      "tokens": 288496850,
+      "cost": 64.34
+    },
+    {
+      "date": "2026-12-19",
+      "tokens": 201705844,
+      "cost": 44.98
+    },
+    {
+      "date": "2026-12-20",
+      "tokens": 243756582,
+      "cost": 54.36
+    },
+    {
+      "date": "2026-12-21",
+      "tokens": 339004265,
+      "cost": 75.6
+    },
+    {
+      "date": "2026-12-22",
+      "tokens": 259003527,
+      "cost": 57.76
+    },
+    {
+      "date": "2026-12-23",
+      "tokens": 457053330,
+      "cost": 101.93
+    },
+    {
+      "date": "2026-12-24",
+      "tokens": 201101455,
+      "cost": 44.85
+    },
+    {
+      "date": "2026-12-25",
+      "tokens": 190009578,
+      "cost": 42.37
+    },
+    {
+      "date": "2026-12-26",
+      "tokens": 349893303,
+      "cost": 78.03
+    },
+    {
+      "date": "2026-12-27",
+      "tokens": 197431840,
+      "cost": 44
+    }
+  ],
+  "first_use": {
+    "first_date": "2026-01-06",
+    "first_at": "2026-01-06 21:42:10",
+    "day_number": 356,
+    "active_days": 251,
+    "first_detail": "Claude Code 第一条对话留下的时间（UTC+08）；第 1 天只跑了 134.17M tokens（合成演示）",
+    "first_agent_name": "Claude Code",
+    "first_day_tokens": 134169893,
+    "milestones": [
+      {
+        "day": 1,
+        "date": "2026-01-06",
+        "tokens": 134169893,
+        "active_days": 1,
+        "current": false
+      },
+      {
+        "day": 100,
+        "date": "2026-04-15",
+        "tokens": 11420562842,
+        "active_days": 55,
+        "current": false
+      },
+      {
+        "day": 200,
+        "date": "2026-07-24",
+        "tokens": 26674647310,
+        "active_days": 119,
+        "current": false
+      },
+      {
+        "day": 300,
+        "date": "2026-11-01",
+        "tokens": 50645557979,
+        "active_days": 197,
+        "current": false
+      },
+      {
+        "day": 356,
+        "date": "2026-12-27",
+        "tokens": 68420000000,
+        "active_days": 251,
+        "current": true
+      }
+    ],
+    "next_milestone": {
+      "day": 400,
+      "date": "2027-02-09",
+      "days_left": 44
+    },
+    "encounters": [
+      {
+        "key": "claude",
+        "name": "Claude Code",
+        "date": "2026-01-06",
+        "time": "21:42:10",
+        "tag": "第一次使用",
+        "kind": "real",
+        "color": "#e07a4f",
+        "note": "Claude Code 第一条对话留下记录；全年 28.65B tokens、2,480 个会话、238 个活跃日",
+        "day": 1
+      },
+      {
+        "key": "codex",
+        "name": "Codex",
+        "date": "2026-01-19",
+        "time": "09:18:44",
+        "tag": "主力工位",
+        "kind": "real",
+        "color": "#2bb98a",
+        "note": "Codex 首条会话；全年 21.38B tokens、1,642 个会话，GPT 系列为主",
+        "day": 14
+      },
+      {
+        "key": "opencode",
+        "name": "OpenCode",
+        "date": "2026-03-08",
+        "time": "14:05:33",
+        "tag": "多模型工位",
+        "kind": "real",
+        "color": "#6f8cff",
+        "note": "OpenCode 入场；全年 14.12B tokens，记录费用 $0（免费/套餐额度）",
+        "day": 62
+      },
+      {
+        "key": "pi",
+        "name": "Pi",
+        "date": "2026-04-02",
+        "time": "20:11:07",
+        "tag": "备份里捞回",
+        "kind": "backup",
+        "color": "#f47fb2",
+        "note": "Pi 首条会话；4–5 月短期试水，34 个会话、0.22B tokens、4 个模型",
+        "day": 87
+      },
+      {
+        "key": "copilot",
+        "name": "Copilot CLI",
+        "date": "2026-06-21",
+        "time": "16:30:12",
+        "tag": "0 token 尝试",
+        "kind": "touch",
+        "color": "#8d98a8",
+        "note": "开启会话 58 秒后手动中止；1 条 events.jsonl，0 token",
+        "day": 167
+      },
+      {
+        "key": "gemini_cli",
+        "name": "Gemini CLI",
+        "date": "2026-08-14",
+        "time": "12:14:37",
+        "tag": "擦肩而过",
+        "kind": "miss",
+        "color": "#8aa0ff",
+        "note": "只留下一句 gemini --version；没有会话、没有 token，不计入总量",
+        "day": 221
+      },
+      {
+        "key": "antigravity",
+        "name": "Antigravity",
+        "date": "2026-10-18",
+        "time": "10:22:51",
+        "tag": "新工位入场",
+        "kind": "real",
+        "color": "#b183f2",
+        "note": "Antigravity 入场；2.86B tokens、286 个会话，Gemini 系列为主",
+        "day": 286
+      },
+      {
+        "key": "dsh",
+        "name": "DeepSeek Harness",
+        "date": "2026-11-09",
+        "time": "22:48:03",
+        "tag": "新工位入场",
+        "kind": "real",
+        "color": "#2bb3c7",
+        "note": "DSH 入场；1.19B tokens、142 个会话，全部 deepseek-v4.1-flash",
+        "day": 308
+      }
+    ],
+    "decade": {
+      "start_year": 2026,
+      "end_year": 2035,
+      "tokens": 684200000000,
+      "sessions": 58420,
+      "prompts": 224100,
+      "tools": 4012050,
+      "cost": 244806.5,
+      "active_days": 2510,
+      "note": "按 2026 年实际用量线性 ×10 的算术玩笑，不是预测；模型价格、工具和工作方式都会变。"
+    }
+  },
+  "superlatives": {
+    "longest_gap": {
+      "days": 5,
+      "from": "2026-01-24",
+      "to": "2026-01-30"
+    },
+    "busiest_weekday": "周五",
+    "busiest_weekday_note": "按自然周",
+    "peak_cost_day": {
+      "date": "2026-11-28",
+      "cost": 864.76
+    },
+    "latest_hour": 23,
+    "latest_hour_events": 1284,
+    "avg_tokens_per_session": 11711743
+  },
+  "persona": {
+    "name": "上下文炼金术士",
+    "en": "THE CONTEXT ALCHEMIST",
+    "tagline": "把 95.8% 的上下文反复回炉，用缓存把 68.42B 压成一张能看的账单。",
+    "traits": [
+      "缓存重读：95.8% token 是旧账重读",
+      "多线编排：6 个 Agent 同时开工",
+      "成本敏感：$0 的 OpenCode 扛下 20.6% 的量",
+      "验证驱动：251 个活跃日都有记录"
+    ]
+  },
+  "audit": {
+    "token_rule": "total = 新输入 + 缓存读取 + 缓存写入 + 输出。所有 token 都来自各工具本地日志中记录的 provider usage 字段（不是本地 tokenizer 估算）；各来源按同一公式归一后汇总。部分来源的 totalTokens 可能包含 reasoning/thinking token，详见页面审计表与数据来源备注。",
+    "cost_rule": "费用是“混合口径”的估算价值：通过 ccusage 按 API 标价计算（ccusage 的内置价格表），不是订阅实付，也不包含免费额度、套餐内含时长或中转站折扣。不能横向用费用占比推真实单价。",
+    "sources": [
+      {
+        "key": "claude",
+        "name": "Claude Code",
+        "status": "counted",
+        "days": 238,
+        "tokens": 28650000000,
+        "cost": 15840.2,
+        "note": "ccusage claude · 2,480 个有用量会话 · 官方 Opus 为主"
+      },
+      {
+        "key": "codex",
+        "name": "Codex",
+        "status": "counted",
+        "days": 216,
+        "tokens": 21380000000,
+        "cost": 7480.35,
+        "note": "ccusage codex · 1,642 个有用量会话 · GPT 系列为主"
+      },
+      {
+        "key": "opencode",
+        "name": "OpenCode",
+        "status": "counted",
+        "days": 198,
+        "tokens": 14120000000,
+        "cost": 0,
+        "note": "ccusage opencode · 1,258 个有用量会话 · 记录费用 $0"
+      },
+      {
+        "key": "antigravity",
+        "name": "Antigravity",
+        "status": "counted",
+        "days": 41,
+        "tokens": 2860000000,
+        "cost": 1120.6,
+        "note": "ccusage antigravity · 286 个有用量会话 · 10 月入场"
+      },
+      {
+        "key": "dsh",
+        "name": "DeepSeek Harness",
+        "status": "counted",
+        "days": 28,
+        "tokens": 1190000000,
+        "cost": 38.4,
+        "note": "ccusage dsh · 142 个有用量会话 · 11 月入场"
+      },
+      {
+        "key": "pi",
+        "name": "Pi",
+        "status": "counted",
+        "days": 11,
+        "tokens": 220000000,
+        "cost": 1.1,
+        "note": "ccusage pi · 34 个有用量会话 · 4–5 月试水"
+      },
+      {
+        "key": "copilot",
+        "name": "Copilot CLI",
+        "status": "not_found",
+        "days": 0,
+        "tokens": 0,
+        "cost": 0,
+        "note": "只有一次 58 秒后中止的会话，0 token（演示数据）"
+      },
+      {
+        "key": "gemini",
+        "name": "Gemini CLI",
+        "status": "not_found",
+        "days": 0,
+        "tokens": 0,
+        "cost": 0,
+        "note": "只留下 gemini --version，没有会话或 token（演示数据）"
+      }
+    ],
+    "checks": [
+      {
+        "label": "100% 本地：",
+        "value": "日志扫描与渲染都在这台电脑上完成；单文件 HTML 不加载任何外部资源。"
+      },
+      {
+        "label": "只读：",
+        "value": "只调用 ccusage 的只读输出，不修改原始日志或数据库。"
+      },
+      {
+        "label": "无需 API Key：",
+        "value": "不登录账号；token 来自工具本地记录的 usage 字段。"
+      },
+      {
+        "label": "可复算：",
+        "value": "页面内嵌完整 JSON；同一份数据可重新渲染、导出或生成不同配色。"
+      },
+      {
+        "label": "费用非账单：",
+        "value": "API 估算价值不等于订阅实付，也不含免费额度与中转站。"
+      }
+    ],
+    "limitations": [
+      "只统计本机日志里仍然存在的记录；换过电脑、清过日志或没开启记录的部分不会出现，也不会补零或凭空估算。",
+      "1 月 1 日之前的用量不在本报告范围内；当前年份会截止到运行当天，不预测未来。",
+      "不同工具的 token 字段口径并不完全一致：多数来源的 totalTokens 与“四项相加”一致，OpenCode / Antigravity 等可能包含 reasoning token。本工具直接使用 ccusage 给出的 totalTokens，并在模型明细中按 modelBreakdowns 汇总。",
+      "费用不是账单。订阅（Claude Pro / ChatGPT 套餐等）、免费模型、账号池或中转站都可能让真实支出与 API 估算差很多。",
+      "同一段对话被复制到多个会话文件时，不同工具的原始日志可能重复记录；本工具依赖 ccusage 的官方去重逻辑，不会额外二次纠重。"
+    ],
+    "demo_note": "演示数据：6 个计入来源 + 2 个只留痕来源；Copilot 与 Gemini 只展示初遇/来源表，不计入总量。"
+  }
+}

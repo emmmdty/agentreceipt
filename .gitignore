@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+agentreceipt-*.html
+!docs/index.html
+!assets/demo-data.json
+test/.tmp/
+dist/

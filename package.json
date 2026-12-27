@@ -1,0 +1,49 @@
+{
+  "name": "agentreceipt",
+  "version": "0.1.0",
+  "description": "AgentReceipt — AI coding yearbook with receipts. Local-first annual report, share studio, and 6-second reel for Claude Code, Codex, OpenCode, Antigravity, DSH, Pi and more.",
+  "type": "module",
+  "bin": {
+    "agentreceipt": "./bin/agentreceipt.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "assets",
+    "skills",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/",
+    "demo:build": "node scripts/build-demo.mjs && node bin/agentreceipt.mjs --demo --no-open --out docs/index.html",
+    "demo": "node bin/agentreceipt.mjs --demo"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "ai",
+    "coding-agents",
+    "claude-code",
+    "codex",
+    "opencode",
+    "wrapped",
+    "year-in-review",
+    "token-usage",
+    "ccusage",
+    "local-first",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/emmmdty/agentreceipt.git"
+  },
+  "homepage": "https://github.com/emmmdty/agentreceipt#readme",
+  "bugs": {
+    "url": "https://github.com/emmmdty/agentreceipt/issues"
+  }
+}

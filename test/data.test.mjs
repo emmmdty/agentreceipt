@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildReportFromSources, extractDay, addDays, diffDays, formatNow, tzParts } from '../src/data.mjs';
+import { modelFamily, pickPersona } from '../src/schema.mjs';
+
+test('date helpers and timezone formatting', () => {
+  assert.equal(addDays('2026-01-06', 99), '2026-04-15');
+  assert.equal(diffDays('2026-01-06', '2026-12-27') + 1, 356);
+  assert.equal(tzParts(new Date('2026-12-31T16:30:00Z'), 'Asia/Shanghai').year, '2027');
+  const now = formatNow(new Date('2026-12-27T05:00:00Z'), 'Asia/Shanghai');
+  assert.match(now, /^2026-12-27 13:00:00 \+08:00$/);
+});
+
+test('model family mapping', () => {
+  assert.equal(modelFamily('claude-opus-5.5'), 'Anthropic');
+  assert.equal(modelFamily('gpt-5.6-sol'), 'OpenAI');
+  assert.equal(modelFamily('deepseek-v4.1-flash'), 'DeepSeek');
+  assert.equal(modelFamily('GLM-5.3'), '智谱 GLM');
+  assert.equal(modelFamily('gemini-4-neon'), 'Google');
+  assert.equal(modelFamily('kimi-k3'), '月之暗面');
+  assert.equal(modelFamily('doubao-seed-2.1'), '豆包');
+  assert.equal(modelFamily('mimo-v2.6'), '小米 MiMo');
+  assert.equal(modelFamily('hy4-flash'), 'OpenCode Go · HY4');
+  assert.equal(modelFamily('mystery-model'), '其他');
+});
+
+test('extractDay handles modelBreakdowns arrays and models objects', () => {
+  const claudeDay = {
+    date: '2026-03-02', totalTokens: 300, totalCost: 0.3,
+    inputTokens: 50, outputTokens: 30, cacheReadTokens: 200, cacheCreationTokens: 20,
+    modelBreakdowns: [
+      { modelName: 'claude-opus-5.5', inputTokens: 50, outputTokens: 30, cacheReadTokens: 200, cacheCreationTokens: 20, cost: 0.3 }
+    ]
+  };
+  const a = extractDay(claudeDay);
+  assert.equal(a.total, 300); assert.equal(a.cost, 0.3); assert.equal(a.fresh, 50); assert.equal(a.cache_read, 200); assert.equal(a.models[0].model, 'claude-opus-5.5'); assert.equal(a.models[0].tokens, 300);
+
+  const codexDay = {
+    date: '2026-03-03', costUSD: 0.5,
+    models: { 'gpt-5.5': { inputTokens: 10, outputTokens: 5, cacheReadTokens: 100, cacheCreationTokens: 0 } }
+  };
+  const b = extractDay(codexDay);
+  assert.equal(b.total, 115); assert.equal(b.cost, 0.5); assert.equal(b.models[0].model, 'gpt-5.5'); assert.equal(b.models[0].tokens, 115);
+});
+
+test('buildReportFromSources normalizes multiple sources with fallbacks', () => {
+  const results = [
+    { key: 'claude', sessionsKnown: true, sessions: [{ totalTokens: 500 }, { totalTokens: 0 }], daily: [
+      { date: '2026-03-01', totalTokens: 500, totalCost: 1.5, inputTokens: 100, outputTokens: 50, cacheReadTokens: 350, cacheCreationTokens: 0, modelBreakdowns: [{ modelName: 'claude-opus-5.5', inputTokens: 100, outputTokens: 50, cacheReadTokens: 350, cacheCreationTokens: 0 }] },
+      { date: '2026-03-02', totalTokens: 300, totalCost: 0.9, inputTokens: 60, outputTokens: 40, cacheReadTokens: 200, cacheCreationTokens: 0, modelBreakdowns: [{ modelName: 'claude-opus-5.5', inputTokens: 60, outputTokens: 40, cacheReadTokens: 200, cacheCreationTokens: 0 }] }
+    ] },
+    { key: 'pi', sessionsKnown: false, sessions: [], daily: [
+      { date: '2026-03-02', totalTokens: 100, totalCost: 0.1, inputTokens: 20, outputTokens: 10, cacheReadTokens: 70, cacheCreationTokens: 0, modelBreakdowns: [{ modelName: 'kimi-k3', inputTokens: 20, outputTokens: 10, cacheReadTokens: 70, cacheCreationTokens: 0 }] }
+    ] },
+    { key: 'gemini', sessionsKnown: false, sessions: [], daily: [] },
+    { key: 'claude', sessionsKnown: false, sessions: [], daily: [{ date: '2025-12-31', totalTokens: 9999, totalCost: 9 }] }
+  ];
+  const R = buildReportFromSources(results, { year: 2026, timezone: 'UTC', now: new Date('2026-12-27T12:00:00Z'), asOf: '2026-12-27' });
+  assert.equal(R.meta.mode, 'local'); assert.equal(R.meta.year, 2026);
+  assert.equal(R.totals.tokens, 900); assert.equal(R.totals.cost, 2.5);
+  assert.equal(R.totals.active_days, 2); assert.equal(R.totals.sessions, 1);
+  assert.equal(R.totals.fresh, 180); assert.equal(R.totals.cache_read, 620); assert.equal(R.totals.output, 100);
+  assert.equal(R.agents.length, 2);
+  assert.equal(R.agents[0].key, 'claude'); assert.equal(R.agents[0].tokens, 800); assert.equal(R.agents[0].sessions, 1); assert.equal(R.agents[0].share_tokens, 88.89);
+  assert.equal(R.agents[1].key, 'pi'); assert.equal(R.agents[1].sessions, null);
+  assert.equal(R.models[0].model, 'claude-opus-5.5'); assert.equal(R.models[0].tokens, 800);
+  assert.equal(R.families.find(f => f.family === 'Anthropic').share, 88.89);
+  assert.equal(R.first_use.first_date, '2026-03-01'); assert.equal(R.first_use.day_number, 302);
+  assert.deepEqual(R.first_use.milestones.map(m => m.day), [1, 100, 200, 300, 302]);
+  assert.equal(R.first_use.milestones[R.first_use.milestones.length - 1].tokens, 900); assert.equal(R.first_use.next_milestone.day, 400);
+  assert.equal(R.first_use.decade.tokens, 9000);
+  assert.equal(R.first_use.encounters.length, 2);
+  assert.equal(R.totals.peak_day.date, '2026-03-01'); assert.equal(R.totals.peak_month.month, '2026-03');
+  assert.equal(R.totals.peak_day.tokens, 500);
+  const auditKeys = R.audit.sources.map(s => s.key + ':' + s.status);
+  assert.deepEqual(auditKeys, ['claude:counted', 'pi:counted', 'gemini:not_found', 'claude:not_found']);
+  assert.equal(R.persona.name, '稳健建造者');
+  assert.equal(R.audit.token_rule.includes('total = 新输入'), true);
+});
+
+test('buildReportFromSources returns null when nothing counted', () => {
+  const R = buildReportFromSources([{ key: 'gemini', daily: [], sessions: [], sessionsKnown: false }], { year: 2026, timezone: 'UTC', now: new Date('2026-12-27T12:00:00Z') });
+  assert.equal(R, null);
+});
+
+test('persona rules', () => {
+  assert.equal(pickPersona({ agentsCount: 3, cacheShare: 95, topShare: 40, activeDays: 200, tokens: 1e10 }).name, '上下文炼金术士');
+  assert.equal(pickPersona({ agentsCount: 3, cacheShare: 50, topShare: 40, activeDays: 200, tokens: 1e10 }).name, '多线编排者');
+  assert.equal(pickPersona({ agentsCount: 1, cacheShare: 50, topShare: 99, activeDays: 50, tokens: 1e10 }).name, '专一主力派');
+  assert.equal(pickPersona({ agentsCount: 2, cacheShare: 50, topShare: 60, activeDays: 210, tokens: 1e10 }).name, '全年在线选手');
+  assert.equal(pickPersona({ agentsCount: 2, cacheShare: 50, topShare: 60, activeDays: 20, tokens: 1e10 }).name, '稳健建造者');
+});

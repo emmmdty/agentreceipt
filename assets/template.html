@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AgentReceipt · 2026 AI 编程年度报告</title>
+<meta name="description" content="AgentReceipt — 带收据的 AI 编程年度报告。本地生成、零上传、可复算，含分享工作室与 6 秒 Reel。">
+<meta name="theme-color" content="#07090b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%238cf5c8'/%3E%3Cpath d='M19 14h26v36l-6-4-7 4-7-4-6 4z' fill='%23071a13'/%3E%3Cpath d='M25 24h14M25 31h14M25 38h9' stroke='%238cf5c8' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<a class="skip" href="#overview">跳到年度总览</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#hero" aria-label="AgentReceipt 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" fill="currentColor"/><path d="M9 8h6M9 12h6M9 16h4" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+    <span class="brand-txt">AGENTRECEIPT <em id="brandYear">2026</em></span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="章节导航">
+    <a href="#first">初遇</a>
+    <a href="#overview">总览</a>
+    <a href="#agents">账本</a>
+    <a href="#models">模型</a>
+    <a href="#receipt">收据</a>
+    <a href="#guess">竞猜</a>
+    <a href="#studio">工作室</a>
+    <a href="#method">方法</a>
+  </nav>
+  <div class="top-actions">
+    <a class="gh-link" href="https://github.com/emmmdty/agentreceipt" target="_blank" rel="noopener">GitHub ↗</a>
+    <button class="btn btn-accent btn-sm" id="topReel" type="button"><span aria-hidden="true">▶</span> Reel</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="wrap hero-wrap">
+    <div class="hero-top">
+      <div class="hero-kicker"><span class="live-dot"></span> ANNUAL AI CODING REPORT · <span id="heroYear">2026</span> · <span id="heroMode">LOCAL ONLY</span></div>
+      <a class="anniv-pill" href="#first">第 <b id="heroDay">—</b> 天 · 第一次使用 <span id="heroFirstDate">—</span> <i>→</i></a>
+    </div>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>
+          <span class="h1-kicker">一年，<span id="heroAgentCount">6</span> 个 Agent，</span>
+          <span class="h1-big"><span id="heroTokensYi">684</span><em>亿</em> token。</span>
+        </h1>
+        <p class="hero-lead" id="heroLead"></p>
+        <div class="hero-cta">
+          <button class="btn btn-accent btn-lg" id="heroReel" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg> 播放 6 秒 Reel <small>WEBM</small></button>
+          <a class="btn btn-line btn-lg" href="#studio">进入分享工作室 <span aria-hidden="true">↗</span></a>
+          <a class="btn-link" href="#guess">先猜后看</a>
+        </div>
+        <div class="hero-trust" id="heroTrust">
+          <span><i></i>100% 本地</span><span><i></i>零上传</span><span><i></i>不需要 API Key</span><span><i></i>可复算</span>
+        </div>
+      </div>
+      <div class="hero-panel" aria-label="年度速览">
+        <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span>~/agentreceipt/<span id="panelYear">2026</span>/summary.log</span><span id="heroTz">UTC+08</span></div>
+        <div class="hero-ticket">
+          <div class="ht-label">TOTAL TOKENS · 全年总量</div>
+          <div class="ht-big"><span id="heroTokensB">68.42</span><small>B</small></div>
+          <div class="ht-exact" id="heroTokensExact"></div>
+          <div class="ht-meta">
+            <div><span>估算 API 价值</span><b id="heroCost">$0</b></div>
+            <div><span>活跃日</span><b id="heroActive">—</b></div>
+            <div><span>会话</span><b id="heroSessions">—</b></div>
+          </div>
+          <div class="hero-bars" id="heroBars"></div>
+        </div>
+        <div class="hero-stamp" aria-hidden="true"><b>100% LOCAL</b><span>WITH RECEIPTS</span></div>
+        <div class="hero-mini" id="heroMini"></div>
+      </div>
+    </div>
+    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
+  </div>
+</section>
+
+<!-- ================= 00 FIRST CONTACT ================= -->
+<section id="first" class="sec sec-paper">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">00 / FIRST CONTACT</div>
+      <h2>第 <span id="firstDayTitle">—</span> 天：<br>你和 AI 的第一次见面。</h2>
+      <p class="sec-sub">每一份年度报告都说“今年你用了很多 token”。我们更想先问：你是哪一天把第一条日志交给 Agent 的？下面的初遇日期都来自本地日志里能证的时间。</p>
+    </div>
+    <div class="ticket reveal" id="firstTicket">
+      <div class="ft-main">
+        <div class="ft-k">FIRST USE · 第一次使用时间</div>
+        <div class="ft-date"><span id="firstAt">—</span><small id="firstTzLabel">UTC+08</small></div>
+        <div class="ft-sub" id="firstFrom"></div>
+        <div class="ft-day">
+          <span class="ft-day-k">TOGETHER / 已同行</span>
+          <span class="ft-day-n"><span id="firstDay">—</span><small>天</small></span>
+          <span class="ft-day-of" id="firstDayOf"></span>
+        </div>
+      </div>
+      <div class="ft-stub">
+        <div class="ft-stub-k">BOARDING PASS · 时光票根</div>
+        <div class="ft-stub-row"><span>PASSENGER</span><b>你</b></div>
+        <div class="ft-stub-row"><span>FROM</span><b id="firstFromDate">—</b></div>
+        <div class="ft-stub-row"><span>TO</span><b id="firstToDate">—</b></div>
+        <div class="ft-stub-row"><span>FIRST AGENT</span><b id="firstAgent">—</b></div>
+        <div class="ft-stub-row"><span>NEXT</span><b id="firstNext">—</b></div>
+        <div class="ft-barcode" id="firstBarcode" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="first-grid">
+      <div class="panel enc-panel reveal">
+        <div class="panel-head"><div class="panel-title">初遇时间线 · First Contact</div><div class="tiny">按第一次留痕日期排序 · “第 N 天”以首次使用为第 1 天</div></div>
+        <div id="firstEncounters"></div>
+      </div>
+      <div class="first-side">
+        <div class="panel ms-panel reveal">
+          <div class="panel-head"><div class="panel-title">年度里程碑 · Milestones</div><div class="tiny">累计 tokens 来自日汇总</div></div>
+          <div id="firstMilestones"></div>
+        </div>
+        <div class="panel decade-panel reveal">
+          <div class="decade-wm" aria-hidden="true">×10</div>
+          <div class="panel-head"><div class="panel-title">十年平行账本 · 2026 → 2035</div><div class="tiny">线性 ×10 · 纯算术玩笑</div></div>
+          <div class="decade-grid" id="firstDecade"></div>
+          <div class="tiny" id="firstDecadeNote" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 01 OVERVIEW ================= -->
+<section id="overview" class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">01 / THE LEDGER</div>
+      <h2>先把这一年的账摊开。</h2>
+      <p class="sec-sub" id="overviewSub"></p>
+    </div>
+    <div class="stat-grid" id="statGrid"></div>
+    <div class="editorial">
+      <div class="editorial-copy reveal">
+        <div class="eyebrow muted">EDITOR'S NOTE · 主编按</div>
+        <div id="editorNote"></div>
+      </div>
+      <div class="finding-list" id="findings"></div>
+    </div>
+    <div class="panel trend-panel reveal">
+      <div class="panel-head">
+        <div class="panel-title">月度用量 · 按 Agent 堆叠</div>
+        <div class="seg" id="trendMode" role="group" aria-label="趋势口径"><button class="on" data-mode="tokens" type="button" aria-pressed="true">Tokens</button><button data-mode="cost" type="button" aria-pressed="false">费用</button></div>
+      </div>
+      <div class="trend-legend" id="trendLegend"></div>
+      <div id="trendChart"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 AGENTS ================= -->
+<section id="agents" class="sec sec-alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">02 / THE LEDGERS</div>
+      <h2>谁在替你打工？</h2>
+      <p class="sec-sub" id="agentsSub"></p>
+    </div>
+    <div class="panel admin-top reveal">
+      <div class="leader-list" id="agentRank"></div>
+      <div class="agent-donut-wrap">
+        <div class="donut" id="agentDonut"></div>
+        <div class="legend" id="agentLegend"></div>
+      </div>
+    </div>
+    <div class="agent-tabs" id="agentTabs" role="tablist" aria-label="Agent 详情"></div>
+    <div class="panel agent-detail reveal" id="agentDetail" role="tabpanel"></div>
+  </div>
+</section>
+
+<!-- ================= 03 MODELS ================= -->
+<section id="models" class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">03 / MODEL SPECTRUM</div>
+      <h2>模型货架：<span id="modelsCount">—</span> 个模型，<span id="modelsDomestic">—</span>。</h2>
+      <p class="sec-sub" id="modelsSub"></p>
+    </div>
+    <div class="model-grid">
+      <div class="panel reveal">
+        <div class="panel-head"><div class="panel-title">模型家族份额</div><div class="tiny">按 token</div></div>
+        <div class="family-wrap"><div class="donut" id="familyDonut"></div><div class="legend" id="familyLegend"></div></div>
+      </div>
+      <div class="panel model-king reveal" id="modelKing"></div>
+    </div>
+    <div class="panel reveal">
+      <div class="panel-head"><div class="panel-title">Top 10 模型（按 token）</div><div class="tiny">同一模型跨 Agent 合并 · 按每条记录的 model 字段归属</div></div>
+      <div class="model-bars" id="modelBars"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 RECEIPT ================= -->
+<section id="receipt" class="sec sec-paper">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">04 / THE RECEIPT</div>
+      <h2>年度收据：每一笔 token 都有据可查。</h2>
+      <p class="sec-sub">收据上的金额是估算/记录费用的混合口径，不是实付。把它截图收藏，或者翻下去看看你的套餐到底“回本”了几倍。</p>
+    </div>
+    <div class="receipt-layout">
+      <div class="receipt-paper reveal" id="receiptPaper"></div>
+      <div class="receipt-side">
+        <div class="paper-card reveal">
+          <h3>回本计算器 · Plan ROI</h3>
+          <p>填入你今年为这些工具付的订阅/套餐总费用（本地计算、不上传）。我们只做一道除法：API 估算价值 ÷ 你的实付。</p>
+          <div class="roi-row">
+            <label for="roiInput">年度订阅 / 套餐实付</label>
+            <div class="roi-controls">
+              <select id="roiCur" aria-label="货币"><option value="USD">USD $</option><option value="CNY">CNY ¥</option></select>
+              <div class="roi-input"><span id="roiSym">$</span><input id="roiInput" type="number" min="0" step="1" inputmode="decimal" placeholder="例如 1200" autocomplete="off"></div>
+            </div>
+          </div>
+          <div class="roi-out" id="roiOut">填个数字试试：今年到底回本了几倍？</div>
+          <p class="tiny">示意汇率 1 USD = 7.2 CNY。API 估算价值不是实际账单，也不含免费额度、中转站和订阅内未用完的额度。</p>
+        </div>
+        <div class="superlatives reveal" id="superlatives"></div>
+        <div class="paper-card reveal">
+          <h3>这些数字怎么来的</h3>
+          <p id="receiptNote"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 GUESS ================= -->
+<section id="guess" class="sec sec-alt">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">05 / GUESS YOUR YEAR</div>
+      <h2>先猜后看：你真的了解自己的一年吗？</h2>
+      <p class="sec-sub">三道题，答案都在上面的账本里。选完点“揭晓答案”——猜对 3 题的人，通常也真的在认真用 AI。</p>
+    </div>
+    <div class="panel guess-panel reveal" id="guessPanel"></div>
+  </div>
+</section>
+
+<!-- ================= 06 STUDIO ================= -->
+<section id="studio" class="sec studio-sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">06 / SHARE STUDIO</div>
+      <h2>分享工作室：把一年做成能发出去的东西。</h2>
+      <p class="sec-sub">3 种版式 × 5 套配色，本地 Canvas 直接绘制。下载 PNG、8 张故事套图 ZIP，或录一段 6 秒竖屏 Reel。全程离线，上传为零。</p>
+    </div>
+    <div class="studio-grid">
+      <div class="studio-preview reveal">
+        <div class="preview-bar"><span class="dots"><i></i><i></i><i></i></span><span id="studioPreviewLabel">POSTER · 3:4 · NEON LEDGER</span><span>LIVE CANVAS</span></div>
+        <div class="canvas-wrap"><canvas id="shareCanvas" width="1080" height="1440" aria-label="分享卡预览"></canvas></div>
+      </div>
+      <div class="studio-controls reveal">
+        <div class="ctrl-block">
+          <div class="ctrl-k">版式 FORMAT</div>
+          <div class="seg seg-wrap" id="formatTabs" role="group" aria-label="分享图版式">
+            <button class="on" data-format="poster" type="button" aria-pressed="true">海报 3:4</button>
+            <button data-format="story" type="button" aria-pressed="false">故事 9:16</button>
+            <button data-format="square" type="button" aria-pressed="false">方形 1:1</button>
+          </div>
+        </div>
+        <div class="ctrl-block">
+          <div class="ctrl-k">配色 THEME</div>
+          <div class="theme-list" id="themeList" role="group" aria-label="分享卡配色"></div>
+        </div>
+        <div class="ctrl-block toggles">
+          <label class="switch"><input type="checkbox" id="hideUsd"><span></span>隐藏金额</label>
+          <label class="switch"><input type="checkbox" id="hideModelNames"><span></span>隐藏模型名</label>
+        </div>
+        <div class="share-actions">
+          <button class="btn btn-accent" id="downloadPng" type="button">↓ 下载当前 PNG</button>
+          <button class="btn btn-line" id="downloadZip" type="button">↓ 8 张故事套图 ZIP</button>
+          <button class="btn btn-line" id="recordReel" type="button"><span aria-hidden="true">●</span> 录制 6 秒 Reel</button>
+        </div>
+        <div class="reel-box">
+          <div class="reel-canvas-wrap"><canvas id="reelCanvas" width="540" height="960" aria-label="6 秒短片预览"></canvas></div>
+          <div class="reel-info">
+            <div class="reel-title">6s Reel · 竖屏动态海报</div>
+            <p>点预览会在这块画布上实时播放 6 秒动画；录制导出 WebM（Chrome / Edge / Firefox 支持最佳，Safari 视版本而定）。导出前请保持页面在前台。</p>
+            <div class="reel-actions">
+              <button class="btn btn-line btn-sm" id="previewReel" type="button">▶ 预览动画</button>
+              <button class="btn btn-line btn-sm" id="reelToStudio" type="button">用当前配色</button>
+            </div>
+            <div class="tiny" id="reelStatus" role="status"></div>
+          </div>
+        </div>
+        <p class="tiny">导出的图片与视频只含聚合数字、工具名、模型名和署名，不含路径、会话、prompt 或项目名。若你在本地接入了自定义数据，请自行确认后再分享。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 07 METHOD ================= -->
+<section id="method" class="sec sec-paper">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">07 / METHOD &amp; AUDIT</div>
+      <h2>口径、审计、隐私。</h2>
+      <p class="sec-sub">一份年度报告最值钱的地方，不是把数字做得多大，而是每个数字都能解释、能复算、知道缺口在哪。</p>
+    </div>
+    <div class="audit-grid">
+      <div class="paper-card reveal">
+        <h3>Token 口径</h3>
+        <p id="auditTokenRule"></p>
+        <h3 class="mt-18">费用口径</h3>
+        <p id="auditCostRule"></p>
+      </div>
+      <div class="paper-card reveal">
+        <h3>为什么是本地</h3>
+        <div class="audit-checks" id="auditChecks"></div>
+      </div>
+    </div>
+    <div class="paper-card reveal mt-20">
+      <h3>来源覆盖 · Sources</h3>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>来源</th><th class="num">状态</th><th class="num">活跃日</th><th class="num">Tokens</th><th class="num">估算费用</th><th>备注</th></tr></thead>
+          <tbody id="auditSources"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="audit-limits reveal" id="auditLimits"></div>
+    <div class="reuse-card reveal">
+      <div>
+        <div class="eyebrow" style="color:var(--accent)">SHARE THE TOOL</div>
+        <h3>这是用 AgentReceipt 生成的</h3>
+        <p>一条命令，把你自己电脑上的本地日志变成同款年度报告、分享工作室和 6 秒 Reel。零上传、零 API Key、开源 MIT。</p>
+      </div>
+      <code class="cmd" id="reuseCmd">npx github:emmmdty/agentreceipt --year 2026</code>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-row">
+    <div>
+      <div class="f-brand">AGENTRECEIPT</div>
+      <div>AI coding yearbook with receipts. · 数据截至 <span id="footAsOf">—</span> · 生成于 <span id="footTime">—</span></div>
+      <div class="tiny" id="footMode"></div>
+    </div>
+    <div class="footer-right">
+      <a href="https://github.com/emmmdty/agentreceipt" target="_blank" rel="noopener">github.com/emmmdty/agentreceipt</a>
+      <div class="tiny">本页为本地自包含 HTML，无外部请求、无追踪、无上传。</div>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="report-data" type="application/json">__REPORT_JSON__</script>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
