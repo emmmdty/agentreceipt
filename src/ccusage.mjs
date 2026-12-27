@@ -17,7 +17,9 @@ function npxCommand() {
   for (const cli of candidates) {
     if (fs.existsSync(cli)) return { cmd: process.execPath, prefix: [cli], shell: false };
   }
-  if (process.platform === 'win32') return { cmd: 'npx.cmd', prefix: [], shell: true };
+  // Last-resort fallback when npm's JS entry point is not next to node: run npx through
+  // cmd.exe directly (never shell:true). Args are validated by the callers and the CLI.
+  if (process.platform === 'win32') return { cmd: process.env.ComSpec || 'cmd.exe', prefix: ['/d', '/s', '/c', 'npx.cmd'], shell: false };
   return { cmd: 'npx', prefix: [], shell: false };
 }
 

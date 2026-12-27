@@ -1529,10 +1529,11 @@ table.data .muted-cell { color: var(--dim); }
   const YEAR = R.meta.year;
   const IS_DEMO = R.meta.mode === 'demo';
   // Apply the studio privacy toggles to any free text that may mention money or model names.
+  const MONEY_RE = /(?:[$¥€£]|USD|CNY|RMB)\s?\d[\d,]*(?:\.\d+)?/g;
   const redactText = s => {
     let out = String(s == null ? '' : s);
-    if (studio.hideUsd) out = out.replace(/[$¥€£]\s?\d[\d,]*(?:\.\d+)?/g, '••••');
-    if (studio.hideModelNames) { for (const m of MODELS.slice(0, 12)) { if (m && m.model) out = out.split(m.model).join('年度模型'); } }
+    if (studio.hideUsd) out = out.replace(MONEY_RE, '••••');
+    if (studio.hideModelNames) { for (const m of MODELS) { if (m && m.model) out = out.split(m.model).join('年度模型'); } }
     return out;
   };
 
@@ -1664,7 +1665,7 @@ table.data .muted-cell { color: var(--dim); }
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = p.accent; ctx.font = `700 18px ${FONT_MONO}`; ctx.fillText(`ANNUAL AI CODING YEARBOOK · ${YEAR}`, M, 148);
     ctx.fillStyle = p.ink; ctx.font = `600 46px ${FONT_SERIF}`; fitFont(ctx, `与 ${sortedAgents.length} 个 Agent 的一年`, W - M * 2, 46, 600, FONT_SERIF); ctx.fillText(`与 ${sortedAgents.length} 个 Agent 的一年`, M, 204);
     const totalStr = fmtTok(T.tokens);
-    ctx.fillStyle = p.accent; ctx.font = `700 132px ${FONT_MONO}`; fitFont(ctx, totalStr, W - M * 2 - 260, 132, 700, FONT_MONO); ctx.fillText(totalStr, M - 4, 314);
+    ctx.fillStyle = p.accent; ctx.font = `700 132px ${FONT_MONO}`; fitFont(ctx, totalStr, W - M * 2 - (studio.hideUsd ? 0 : 260), 132, 700, FONT_MONO); ctx.fillText(totalStr, M - 4, 314);
     ctx.fillStyle = p.sub; ctx.font = `600 19px ${FONT_MONO}`; ctx.fillText(`TOTAL TOKENS · ${T.active_days} 活跃日${T.sessions != null ? ` · ${fmtInt(T.sessions)} 会话` : ''}`, M, 388);
     if (!studio.hideUsd) { ctx.textAlign = 'right'; ctx.fillStyle = p.ink; ctx.font = `700 30px ${FONT_MONO}`; ctx.fillText(fmtUsd(T.cost, 2), W - M, 300); ctx.fillStyle = p.dim; ctx.font = `500 16px ${FONT_MONO}`; ctx.fillText('EST. API VALUE', W - M, 332); }
     ctx.textAlign = 'left';
@@ -1770,7 +1771,7 @@ table.data .muted-cell { color: var(--dim); }
       ctx.fillStyle = p.sub; ctx.font = `500 30px ${FONT_SANS}`;
       wrapLines(ctx, redactText((R.persona && R.persona.tagline) || ''), W - M * 2, 2).forEach((l, i) => ctx.fillText(l, M, 590 + i * 48));
       // Traits that quote a currency amount are dropped while "hide USD" is on.
-      const traits = ((R.persona && R.persona.traits) || []).filter(t => !studio.hideUsd || !/[$¥€£]\s?\d/.test(String(t))).map(redactText);
+      const traits = ((R.persona && R.persona.traits) || []).filter(t => !studio.hideUsd || !new RegExp(MONEY_RE.source).test(String(t))).map(redactText);
       traits.slice(0, 4).forEach((t, i) => {
         const y = 740 + i * 112; rr(ctx, M, y, W - M * 2, 88, 18); ctx.fillStyle = hexA(p.panel, .92); ctx.fill(); ctx.strokeStyle = p.line; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = p.accent; ctx.font = `700 22px ${FONT_MONO}`; ctx.fillText(String(i + 1).padStart(2, '0'), M + 24, y + 44);
