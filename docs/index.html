@@ -663,7 +663,7 @@ table.data .muted-cell { color: var(--dim); }
         <div class="panel-bar"><span class="dots"><i></i><i></i><i></i></span><span>~/agentreceipt/<span id="panelYear">2026</span>/summary.log</span><span id="heroTz">UTC+08</span></div>
         <div class="hero-ticket">
           <div class="ht-label">TOTAL TOKENS · 全年总量</div>
-          <div class="ht-big"><span id="heroTokensB">68.42</span><small>B</small></div>
+          <div class="ht-big"><span id="heroTokensB">68.42</span><small id="heroTokensUnit">B</small></div>
           <div class="ht-exact" id="heroTokensExact"></div>
           <div class="ht-meta">
             <div><span>估算 API 价值</span><b id="heroCost">$0</b></div>
@@ -958,7 +958,7 @@ table.data .muted-cell { color: var(--dim); }
 <button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script id="report-data" type="application/json">{"meta":{"brand":"AgentReceipt","title":"2026 AI 编程年度报告","year":2026,"generated_at":"2026-12-27 21:45:00 +08:00","as_of":"2026-12-27","mode":"demo","timezone":"Asia/Shanghai","tool_version":"0.1.0","ccusage_version":"20.1.4","demo_notice":"合成演示数据（非真实个人日志）。所有数字由脚本确定性生成，用于展示报告形态与分享工作室。","disclaimer":"合成演示数据；费用为 API 估算口径，不是实付。"},"totals":{"tokens":68420000000,"cost":24480.65,"sessions":5842,"active_days":251,"prompts":22410,"tools":401205,"peak_day":{"date":"2026-11-28","tokens":2840000000,"cost":864.76},"peak_month":{"month":"2026-11","tokens":9236150000,"cost":2812.33},"avg_tokens_per_active_day":272589641,"avg_cost_per_active_day":97.53,"top_model":"claude-opus-5.5","top_model_tokens":16960000000,"top_model_share":24.79,"top_agent":"claude","top_agent_name":"Claude Code","best_streak":{"days":28,"start":"2026-11-30","end":"2026-12-27"},"current_streak":28,"fresh":2690000000,"cache_read":65572540000,"cache_write":2260000,"output":155200000,"cache_share":95.84,"models_count":17},"agents":[{"key":"claude","name":"Claude Code","short":"Claude","color":"#e07a4f","description":"Anthropic 官方 CLI，也是今年的主力工位。按日志里的 model 字段归属：官方 Opus / Sonnet 之外，也跑过 DeepSeek 与 GLM。","tokens":28650000000,"cost":15840.2,"share_tokens":41.87,"share_cost":64.7,"active_days":238,"sessions":2480,"prompts":7840,"tools":118420,"start":"2026-01-06","end":"2026-12-26","monthly_tokens":[1289250000,1719000000,2148750000,2435250000,2292000000,2005500000,2435250000,3008250000,3438000000,3724500000,2721750000,1432500000],"monthly_cost":[712.81,950.41,1188.02,1346.42,1267.22,1108.81,1346.42,1663.22,1900.82,2059.23,1504.82,792],"top_models":[{"model":"claude-opus-5.5","tokens":16800000000,"family":"Anthropic"},{"model":"claude-opus-5","tokens":5600000000,"family":"Anthropic"},{"model":"claude-sonnet-5","tokens":3100000000,"family":"Anthropic"},{"model":"deepseek-v4.1-flash","tokens":1900000000,"family":"DeepSeek"},{"model":"GLM-5.3","tokens":850000000,"family":"智谱 GLM"},{"model":"hy4-flash","tokens":400000000,"family":"OpenCode Go · HY4"}],"fresh":0,"cache_read":0,"cache_write":0,"output":0},{"key":"codex","name":"Codex","short":"Codex","color":"#2bb98a","description":"OpenAI 官方 CLI。绝大多数是 GPT 系列；11 月有少量流量走 OpenCode Go 路由接到 deepseek-v4.1-flash。","tokens":21380000000,"cost":7480.35,"share_tokens":31.25,"share_cost":30.56,"active_days":216,"sessions":1642,"prompts":7120,"tools":162880,"start":"2026-01-19","end":"2026-12-27","monthly_tokens":[641400000,1069000000,1496600000,1924200000,1710400000,1496600000,1924200000,2138000000,2138000000,2351800000,2565600000,1924200000],"monthly_cost":[224.41,374.02,523.62,673.23,598.43,523.62,673.23,748.04,748.04,822.84,897.64,673.23],"top_models":[{"model":"gpt-5.6-sol","tokens":8900000000,"family":"OpenAI"},{"model":"gpt-5.5","tokens":6400000000,"family":"OpenAI"},{"model":"gpt-6.2-sol","tokens":3200000000,"family":"OpenAI"},{"model":"gpt-6.1-sol","tokens":1780000000,"family":"OpenAI"},{"model":"deepseek-v4.1-flash","tokens":1100000000,"family":"DeepSeek"}],"fresh":0,"cache_read":0,"cache_write":0,"output":0},{"key":"opencode","name":"OpenCode","short":"OpenCode","color":"#6f8cff","description":"多模型开源编码 Agent。大量模型走免费/套餐额度，记录费用为 $0；上下文缓存读占比极高。","tokens":14120000000,"cost":0,"share_tokens":20.64,"share_cost":0,"active_days":198,"sessions":1258,"prompts":5460,"tools":96540,"start":"2026-03-08","end":"2026-12-27","monthly_tokens":[0,0,282400000,564800000,706000000,706000000,988400000,1270800000,1694400000,1976800000,2400400000,3530000000],"monthly_cost":[0,0,0,0,0,0,0,0,0,0,0,0],"top_models":[{"model":"deepseek-v4.1-flash","tokens":7400000000,"family":"DeepSeek"},{"model":"GLM-5.3","tokens":4200000000,"family":"智谱 GLM"},{"model":"deepseek-v4-flash","tokens":1300000000,"family":"DeepSeek"},{"model":"mimo-v2.6","tokens":720000000,"family":"小米 MiMo"},{"model":"minimax-m4","tokens":500000000,"family":"MiniMax"}],"fresh":0,"cache_read":0,"cache_write":0,"output":0},{"key":"antigravity","name":"Antigravity","short":"Antigravity","color":"#b183f2","description":"Google Antigravity 本地会话库，10 月入场；主力是 Gemini 系列，也有少量 Claude Opus 5.5。","tokens":2860000000,"cost":1120.6,"share_tokens":4.18,"share_cost":4.58,"active_days":41,"sessions":286,"prompts":1180,"tools":18260,"start":"2026-10-18","end":"2026-12-27","monthly_tokens":[0,0,0,0,0,0,0,0,0,715000000,1001000000,1144000000],"monthly_cost":[0,0,0,0,0,0,0,0,0,280.15,392.21,448.24],"top_models":[{"model":"gemini-4-neon","tokens":2620000000,"family":"Google"},{"model":"claude-opus-5.5","tokens":160000000,"family":"Anthropic"},{"model":"gemini-4-hydrogen","tokens":80000000,"family":"Google"}],"fresh":0,"cache_read":0,"cache_write":0,"output":0},{"key":"dsh","name":"DeepSeek Harness","short":"DSH","color":"#2bb3c7","description":"DeepSeek Harness 本地会话，11 月入场；全部是 deepseek-v4.1-flash，量大但单价低。","tokens":1190000000,"cost":38.4,"share_tokens":1.74,"share_cost":0.16,"active_days":28,"sessions":142,"prompts":690,"tools":4890,"start":"2026-11-09","end":"2026-12-22","monthly_tokens":[0,0,0,0,0,0,0,0,0,0,547400000,642600000],"monthly_cost":[0,0,0,0,0,0,0,0,0,0,17.66,20.74],"top_models":[{"model":"deepseek-v4.1-flash","tokens":1190000000,"family":"DeepSeek"}],"fresh":0,"cache_read":0,"cache_write":0,"output":0},{"key":"pi","name":"Pi","short":"Pi","color":"#f47fb2","description":"pi-coding-agent 会话，4–5 月短期试水；几十个会话，多模型小量尝试。","tokens":220000000,"cost":1.1,"share_tokens":0.32,"share_cost":0,"active_days":11,"sessions":34,"prompts":120,"tools":215,"start":"2026-04-02","end":"2026-05-30","monthly_tokens":[0,0,0,121000000,99000000,0,0,0,0,0,0,0],"monthly_cost":[0,0,0,0.61,0.49,0,0,0,0,0,0,0],"top_models":[{"model":"GLM-5.3","tokens":60000000,"family":"智谱 GLM"},{"model":"kimi-k3","tokens":60000000,"family":"月之暗面"},{"model":"doubao-seed-2.1","tokens":50000000,"family":"豆包"},{"model":"deepseek-v4-flash","tokens":50000000,"family":"DeepSeek"}],"fresh":0,"cache_read":0,"cache_write":0,"output":0}],"families":[{"family":"Anthropic","tokens":25660000000,"share":37.5,"color":"#de6b3f"},{"family":"OpenAI","tokens":20280000000,"share":29.64,"color":"#1fa57a"},{"family":"DeepSeek","tokens":12940000000,"share":18.91,"color":"#5aa9ff"},{"family":"智谱 GLM","tokens":5110000000,"share":7.47,"color":"#f2b84b"},{"family":"Google","tokens":2700000000,"share":3.95,"color":"#a565e8"},{"family":"小米 MiMo","tokens":720000000,"share":1.05,"color":"#ff8fb3"},{"family":"MiniMax","tokens":500000000,"share":0.73,"color":"#f7d154"},{"family":"OpenCode Go · HY4","tokens":400000000,"share":0.58,"color":"#9aa7ff"},{"family":"月之暗面","tokens":60000000,"share":0.09,"color":"#c7a6ff"},{"family":"豆包","tokens":50000000,"share":0.07,"color":"#4ad6c4"}],"models":[{"model":"claude-opus-5.5","family":"Anthropic","tokens":16960000000,"share":24.79,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["claude","antigravity"]},{"model":"deepseek-v4.1-flash","family":"DeepSeek","tokens":11590000000,"share":16.94,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["claude","codex","opencode","dsh"]},{"model":"gpt-5.6-sol","family":"OpenAI","tokens":8900000000,"share":13.01,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["codex"]},{"model":"gpt-5.5","family":"OpenAI","tokens":6400000000,"share":9.35,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["codex"]},{"model":"claude-opus-5","family":"Anthropic","tokens":5600000000,"share":8.18,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["claude"]},{"model":"GLM-5.3","family":"智谱 GLM","tokens":5110000000,"share":7.47,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["claude","opencode","pi"]},{"model":"gpt-6.2-sol","family":"OpenAI","tokens":3200000000,"share":4.68,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["codex"]},{"model":"claude-sonnet-5","family":"Anthropic","tokens":3100000000,"share":4.53,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["claude"]},{"model":"gemini-4-neon","family":"Google","tokens":2620000000,"share":3.83,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["antigravity"]},{"model":"gpt-6.1-sol","family":"OpenAI","tokens":1780000000,"share":2.6,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["codex"]},{"model":"deepseek-v4-flash","family":"DeepSeek","tokens":1350000000,"share":1.97,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["opencode","pi"]},{"model":"mimo-v2.6","family":"小米 MiMo","tokens":720000000,"share":1.05,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["opencode"]},{"model":"minimax-m4","family":"MiniMax","tokens":500000000,"share":0.73,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["opencode"]},{"model":"hy4-flash","family":"OpenCode Go · HY4","tokens":400000000,"share":0.58,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["claude"]},{"model":"gemini-4-hydrogen","family":"Google","tokens":80000000,"share":0.12,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["antigravity"]},{"model":"kimi-k3","family":"月之暗面","tokens":60000000,"share":0.09,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["pi"]},{"model":"doubao-seed-2.1","family":"豆包","tokens":50000000,"share":0.07,"fresh":0,"cache_read":0,"cache_write":0,"output":0,"agents":["pi"]}],"monthly":{"labels":["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"tokens_total":[1930650000,2788000000,3927750000,5045250000,4807400000,4208100000,5347850000,6417050000,7270400000,8768100000,9236150000,8673300000],"cost_total":[937.22,1324.43,1711.64,2020.26,1866.14,1632.43,2019.65,2411.26,2648.86,3162.22,2812.33,1934.21],"by_agent":{"claude":[1289250000,1719000000,2148750000,2435250000,2292000000,2005500000,2435250000,3008250000,3438000000,3724500000,2721750000,1432500000],"codex":[641400000,1069000000,1496600000,1924200000,1710400000,1496600000,1924200000,2138000000,2138000000,2351800000,2565600000,1924200000],"opencode":[0,0,282400000,564800000,706000000,706000000,988400000,1270800000,1694400000,1976800000,2400400000,3530000000],"antigravity":[0,0,0,0,0,0,0,0,0,715000000,1001000000,1144000000],"dsh":[0,0,0,0,0,0,0,0,0,0,547400000,642600000],"pi":[0,0,0,121000000,99000000,0,0,0,0,0,0,0]}},"daily":[{"date":"2026-01-06","tokens":134169893,"cost":65.13},{"date":"2026-01-08","tokens":162207861,"cost":78.74},{"date":"2026-01-09","tokens":204753167,"cost":99.4},{"date":"2026-01-12","tokens":207126993,"cost":100.55},{"date":"2026-01-15","tokens":136972323,"cost":66.49},{"date":"2026-01-16","tokens":171287347,"cost":83.15},{"date":"2026-01-19","tokens":189910060,"cost":92.19},{"date":"2026-01-22","tokens":200432187,"cost":97.3},{"date":"2026-01-23","tokens":191218020,"cost":92.83},{"date":"2026-01-24","tokens":151046631,"cost":73.32},{"date":"2026-01-30","tokens":181525518,"cost":88.12},{"date":"2026-02-02","tokens":239554563,"cost":113.8},{"date":"2026-02-03","tokens":267666409,"cost":127.15},{"date":"2026-02-05","tokens":233422141,"cost":110.89},{"date":"2026-02-06","tokens":196615321,"cost":93.4},{"date":"2026-02-09","tokens":211020420,"cost":100.24},{"date":"2026-02-10","tokens":211669339,"cost":100.55},{"date":"2026-02-13","tokens":236693053,"cost":112.44},{"date":"2026-02-18","tokens":217082100,"cost":103.12},{"date":"2026-02-19","tokens":192946634,"cost":91.66},{"date":"2026-02-20","tokens":275333876,"cost":130.8},{"date":"2026-02-24","tokens":303157921,"cost":144.01},{"date":"2026-02-25","tokens":202838223,"cost":96.37},{"date":"2026-03-02","tokens":172839447,"cost":75.32},{"date":"2026-03-03","tokens":187515566,"cost":81.72},{"date":"2026-03-04","tokens":197027660,"cost":85.86},{"date":"2026-03-05","tokens":155476750,"cost":67.75},{"date":"2026-03-06","tokens":198851516,"cost":86.66},{"date":"2026-03-09","tokens":243697445,"cost":106.2},{"date":"2026-03-10","tokens":209184273,"cost":91.16},{"date":"2026-03-11","tokens":160925850,"cost":70.13},{"date":"2026-03-12","tokens":197966257,"cost":86.27},{"date":"2026-03-13","tokens":234408601,"cost":102.15},{"date":"2026-03-14","tokens":171876438,"cost":74.9},{"date":"2026-03-16","tokens":172428960,"cost":75.14},{"date":"2026-03-18","tokens":150926884,"cost":65.77},{"date":"2026-03-20","tokens":177206716,"cost":77.22},{"date":"2026-03-24","tokens":208263606,"cost":90.76},{"date":"2026-03-25","tokens":240232755,"cost":104.69},{"date":"2026-03-26","tokens":157918001,"cost":68.82},{"date":"2026-03-27","tokens":189644156,"cost":82.64},{"date":"2026-03-28","tokens":154093601,"cost":67.15},{"date":"2026-03-29","tokens":170388592,"cost":74.25},{"date":"2026-03-30","tokens":176876926,"cost":77.08},{"date":"2026-04-01","tokens":242505408,"cost":97.11},{"date":"2026-04-02","tokens":263369996,"cost":105.46},{"date":"2026-04-03","tokens":172171052,"cost":68.94},{"date":"2026-04-06","tokens":271337618,"cost":108.65},{"date":"2026-04-07","tokens":299175888,"cost":119.8},{"date":"2026-04-08","tokens":278631104,"cost":111.57},{"date":"2026-04-09","tokens":234863215,"cost":94.05},{"date":"2026-04-12","tokens":216080523,"cost":86.52},{"date":"2026-04-13","tokens":255095355,"cost":102.15},{"date":"2026-04-14","tokens":291032303,"cost":116.54},{"date":"2026-04-15","tokens":249900380,"cost":100.07},{"date":"2026-04-16","tokens":274183623,"cost":109.79},{"date":"2026-04-17","tokens":180799621,"cost":72.4},{"date":"2026-04-18","tokens":209078409,"cost":83.72},{"date":"2026-04-20","tokens":255764215,"cost":102.42},{"date":"2026-04-21","tokens":178496206,"cost":71.47},{"date":"2026-04-22","tokens":192399644,"cost":77.04},{"date":"2026-04-23","tokens":303391532,"cost":121.49},{"date":"2026-04-24","tokens":218409943,"cost":87.46},{"date":"2026-04-27","tokens":278047979,"cost":111.34},{"date":"2026-04-29","tokens":180515986,"cost":72.27},{"date":"2026-05-01","tokens":295888831,"cost":114.86},{"date":"2026-05-02","tokens":180717088,"cost":70.15},{"date":"2026-05-04","tokens":206496071,"cost":80.16},{"date":"2026-05-05","tokens":293244983,"cost":113.83},{"date":"2026-05-06","tokens":192654296,"cost":74.78},{"date":"2026-05-07","tokens":175747532,"cost":68.22},{"date":"2026-05-08","tokens":222566588,"cost":86.4},{"date":"2026-05-09","tokens":205170023,"cost":79.64},{"date":"2026-05-11","tokens":227583792,"cost":88.34},{"date":"2026-05-13","tokens":307444141,"cost":119.34},{"date":"2026-05-17","tokens":235801983,"cost":91.53},{"date":"2026-05-19","tokens":177401990,"cost":68.86},{"date":"2026-05-20","tokens":235496540,"cost":91.42},{"date":"2026-05-21","tokens":186543827,"cost":72.41},{"date":"2026-05-22","tokens":253335278,"cost":98.34},{"date":"2026-05-23","tokens":187481463,"cost":72.78},{"date":"2026-05-26","tokens":252978893,"cost":98.2},{"date":"2026-05-27","tokens":322333620,"cost":125.12},{"date":"2026-05-28","tokens":215968358,"cost":83.83},{"date":"2026-05-29","tokens":247605576,"cost":96.12},{"date":"2026-05-30","tokens":184939127,"cost":71.81},{"date":"2026-06-02","tokens":311750937,"cost":120.94},{"date":"2026-06-03","tokens":264550850,"cost":102.63},{"date":"2026-06-04","tokens":297401490,"cost":115.37},{"date":"2026-06-09","tokens":178759151,"cost":69.35},{"date":"2026-06-10","tokens":190617575,"cost":73.95},{"date":"2026-06-11","tokens":193347052,"cost":75},{"date":"2026-06-12","tokens":321207019,"cost":124.6},{"date":"2026-06-13","tokens":234735611,"cost":91.06},{"date":"2026-06-15","tokens":319193500,"cost":123.82},{"date":"2026-06-17","tokens":321734905,"cost":124.81},{"date":"2026-06-19","tokens":291025213,"cost":112.9},{"date":"2026-06-22","tokens":211259569,"cost":81.95},{"date":"2026-06-23","tokens":216223607,"cost":83.88},{"date":"2026-06-25","tokens":171701220,"cost":66.61},{"date":"2026-06-26","tokens":216944633,"cost":84.16},{"date":"2026-06-29","tokens":170183062,"cost":66.02},{"date":"2026-06-30","tokens":297464606,"cost":115.38},{"date":"2026-07-02","tokens":178445506,"cost":67.39},{"date":"2026-07-03","tokens":224600817,"cost":84.82},{"date":"2026-07-05","tokens":185389327,"cost":70.01},{"date":"2026-07-06","tokens":319680933,"cost":120.73},{"date":"2026-07-08","tokens":311996026,"cost":117.83},{"date":"2026-07-10","tokens":197316567,"cost":74.52},{"date":"2026-07-11","tokens":260394370,"cost":98.34},{"date":"2026-07-13","tokens":315386442,"cost":119.11},{"date":"2026-07-16","tokens":230410010,"cost":87.02},{"date":"2026-07-18","tokens":184427228,"cost":69.65},{"date":"2026-07-19","tokens":206650025,"cost":78.04},{"date":"2026-07-20","tokens":185812620,"cost":70.17},{"date":"2026-07-21","tokens":345694678,"cost":130.55},{"date":"2026-07-22","tokens":270775712,"cost":102.26},{"date":"2026-07-23","tokens":265893235,"cost":100.42},{"date":"2026-07-24","tokens":284623814,"cost":107.49},{"date":"2026-07-25","tokens":203383992,"cost":76.81},{"date":"2026-07-28","tokens":357770910,"cost":135.11},{"date":"2026-07-29","tokens":312299398,"cost":117.94},{"date":"2026-07-30","tokens":245948314,"cost":92.88},{"date":"2026-07-31","tokens":260950076,"cost":98.56},{"date":"2026-08-03","tokens":350306102,"cost":131.63},{"date":"2026-08-04","tokens":227415026,"cost":85.45},{"date":"2026-08-06","tokens":321680754,"cost":120.87},{"date":"2026-08-07","tokens":321310863,"cost":120.74},{"date":"2026-08-11","tokens":367348896,"cost":138.03},{"date":"2026-08-13","tokens":228274085,"cost":85.78},{"date":"2026-08-14","tokens":471305984,"cost":177.1},{"date":"2026-08-16","tokens":251053379,"cost":94.34},{"date":"2026-08-17","tokens":402615994,"cost":151.29},{"date":"2026-08-18","tokens":267606166,"cost":100.56},{"date":"2026-08-19","tokens":243767059,"cost":91.6},{"date":"2026-08-21","tokens":450158813,"cost":169.15},{"date":"2026-08-24","tokens":398021965,"cost":149.56},{"date":"2026-08-25","tokens":307274006,"cost":115.46},{"date":"2026-08-26","tokens":335498752,"cost":126.07},{"date":"2026-08-27","tokens":301040327,"cost":113.12},{"date":"2026-08-28","tokens":465956497,"cost":175.09},{"date":"2026-08-30","tokens":328319751,"cost":123.37},{"date":"2026-08-31","tokens":378095581,"cost":142.05},{"date":"2026-09-01","tokens":359967345,"cost":131.15},{"date":"2026-09-02","tokens":329842854,"cost":120.17},{"date":"2026-09-03","tokens":279649401,"cost":101.89},{"date":"2026-09-05","tokens":225683938,"cost":82.22},{"date":"2026-09-07","tokens":187224629,"cost":68.21},{"date":"2026-09-09","tokens":403009562,"cost":146.83},{"date":"2026-09-10","tokens":381858656,"cost":139.12},{"date":"2026-09-11","tokens":273204679,"cost":99.54},{"date":"2026-09-12","tokens":219020441,"cost":79.8},{"date":"2026-09-13","tokens":270039168,"cost":98.38},{"date":"2026-09-14","tokens":214451924,"cost":78.13},{"date":"2026-09-15","tokens":305815558,"cost":111.42},{"date":"2026-09-16","tokens":355675951,"cost":129.59},{"date":"2026-09-17","tokens":332260850,"cost":121.05},{"date":"2026-09-18","tokens":318076911,"cost":115.89},{"date":"2026-09-20","tokens":201319657,"cost":73.35},{"date":"2026-09-21","tokens":292955686,"cost":106.73},{"date":"2026-09-22","tokens":346031542,"cost":126.07},{"date":"2026-09-23","tokens":305202545,"cost":111.2},{"date":"2026-09-24","tokens":185622934,"cost":67.63},{"date":"2026-09-25","tokens":240713919,"cost":87.7},{"date":"2026-09-26","tokens":227979558,"cost":83.06},{"date":"2026-09-28","tokens":328175008,"cost":119.57},{"date":"2026-09-29","tokens":304140973,"cost":110.81},{"date":"2026-09-30","tokens":382476311,"cost":139.35},{"date":"2026-10-01","tokens":329813107,"cost":118.95},{"date":"2026-10-02","tokens":374942887,"cost":135.22},{"date":"2026-10-05","tokens":337557620,"cost":121.74},{"date":"2026-10-06","tokens":253260034,"cost":91.34},{"date":"2026-10-07","tokens":342382932,"cost":123.48},{"date":"2026-10-08","tokens":207907565,"cost":74.98},{"date":"2026-10-09","tokens":421814658,"cost":152.13},{"date":"2026-10-10","tokens":211378342,"cost":76.23},{"date":"2026-10-11","tokens":229112675,"cost":82.63},{"date":"2026-10-12","tokens":281247578,"cost":101.43},{"date":"2026-10-13","tokens":246556143,"cost":88.92},{"date":"2026-10-14","tokens":379052222,"cost":136.71},{"date":"2026-10-15","tokens":364079274,"cost":131.31},{"date":"2026-10-16","tokens":438484756,"cost":158.14},{"date":"2026-10-17","tokens":211125722,"cost":76.14},{"date":"2026-10-18","tokens":216556299,"cost":78.1},{"date":"2026-10-19","tokens":356659610,"cost":128.63},{"date":"2026-10-20","tokens":215629895,"cost":77.77},{"date":"2026-10-21","tokens":386797606,"cost":139.5},{"date":"2026-10-22","tokens":318410182,"cost":114.83},{"date":"2026-10-23","tokens":283404333,"cost":102.21},{"date":"2026-10-24","tokens":234844548,"cost":84.7},{"date":"2026-10-26","tokens":217436583,"cost":78.42},{"date":"2026-10-27","tokens":457425169,"cost":164.97},{"date":"2026-10-28","tokens":227705201,"cost":82.12},{"date":"2026-10-29","tokens":480039768,"cost":173.13},{"date":"2026-10-30","tokens":425996078,"cost":153.64},{"date":"2026-10-31","tokens":318479213,"cost":114.85},{"date":"2026-11-01","tokens":135007979,"cost":41.11},{"date":"2026-11-02","tokens":288371056,"cost":87.81},{"date":"2026-11-03","tokens":212587160,"cost":64.73},{"date":"2026-11-04","tokens":195736879,"cost":59.6},{"date":"2026-11-05","tokens":175840552,"cost":53.54},{"date":"2026-11-06","tokens":312993964,"cost":95.3},{"date":"2026-11-07","tokens":199692845,"cost":60.8},{"date":"2026-11-09","tokens":286397151,"cost":87.21},{"date":"2026-11-10","tokens":347153308,"cost":105.71},{"date":"2026-11-11","tokens":137066845,"cost":41.74},{"date":"2026-11-12","tokens":227165398,"cost":69.17},{"date":"2026-11-13","tokens":153722653,"cost":46.81},{"date":"2026-11-14","tokens":248252156,"cost":75.59},{"date":"2026-11-15","tokens":162022361,"cost":49.33},{"date":"2026-11-16","tokens":293974283,"cost":89.51},{"date":"2026-11-17","tokens":274272944,"cost":83.51},{"date":"2026-11-18","tokens":246062937,"cost":74.92},{"date":"2026-11-19","tokens":328952132,"cost":100.16},{"date":"2026-11-20","tokens":334706141,"cost":101.92},{"date":"2026-11-21","tokens":143487360,"cost":43.69},{"date":"2026-11-22","tokens":148122485,"cost":45.1},{"date":"2026-11-23","tokens":287429570,"cost":87.52},{"date":"2026-11-24","tokens":286671754,"cost":87.29},{"date":"2026-11-25","tokens":286870104,"cost":87.35},{"date":"2026-11-26","tokens":181734885,"cost":55.34},{"date":"2026-11-27","tokens":159681952,"cost":48.62},{"date":"2026-11-28","tokens":2840000000,"cost":864.76},{"date":"2026-11-30","tokens":342173146,"cost":104.19},{"date":"2026-12-01","tokens":450292897,"cost":100.42},{"date":"2026-12-02","tokens":400018559,"cost":89.21},{"date":"2026-12-03","tokens":466420607,"cost":104.02},{"date":"2026-12-04","tokens":328585292,"cost":73.28},{"date":"2026-12-05","tokens":208467666,"cost":46.49},{"date":"2026-12-06","tokens":284113003,"cost":63.36},{"date":"2026-12-07","tokens":234286065,"cost":52.25},{"date":"2026-12-08","tokens":417802709,"cost":93.17},{"date":"2026-12-09","tokens":323744839,"cost":72.2},{"date":"2026-12-10","tokens":473847774,"cost":105.67},{"date":"2026-12-11","tokens":399770645,"cost":89.15},{"date":"2026-12-12","tokens":289079572,"cost":64.47},{"date":"2026-12-13","tokens":309667669,"cost":69.06},{"date":"2026-12-14","tokens":480909486,"cost":107.25},{"date":"2026-12-15","tokens":273340029,"cost":60.96},{"date":"2026-12-16","tokens":262055832,"cost":58.44},{"date":"2026-12-17","tokens":343440782,"cost":76.59},{"date":"2026-12-18","tokens":288496850,"cost":64.34},{"date":"2026-12-19","tokens":201705844,"cost":44.98},{"date":"2026-12-20","tokens":243756582,"cost":54.36},{"date":"2026-12-21","tokens":339004265,"cost":75.6},{"date":"2026-12-22","tokens":259003527,"cost":57.76},{"date":"2026-12-23","tokens":457053330,"cost":101.93},{"date":"2026-12-24","tokens":201101455,"cost":44.85},{"date":"2026-12-25","tokens":190009578,"cost":42.37},{"date":"2026-12-26","tokens":349893303,"cost":78.03},{"date":"2026-12-27","tokens":197431840,"cost":44}],"first_use":{"first_date":"2026-01-06","first_at":"2026-01-06 21:42:10","day_number":356,"active_days":251,"first_detail":"Claude Code 第一条对话留下的时间（UTC+08）；第 1 天只跑了 134.17M tokens（合成演示）","first_agent_name":"Claude Code","first_day_tokens":134169893,"milestones":[{"day":1,"date":"2026-01-06","tokens":134169893,"active_days":1,"current":false},{"day":100,"date":"2026-04-15","tokens":11420562842,"active_days":55,"current":false},{"day":200,"date":"2026-07-24","tokens":26674647310,"active_days":119,"current":false},{"day":300,"date":"2026-11-01","tokens":50645557979,"active_days":197,"current":false},{"day":356,"date":"2026-12-27","tokens":68420000000,"active_days":251,"current":true}],"next_milestone":{"day":400,"date":"2027-02-09","days_left":44},"encounters":[{"key":"claude","name":"Claude Code","date":"2026-01-06","time":"21:42:10","tag":"第一次使用","kind":"real","color":"#e07a4f","note":"Claude Code 第一条对话留下记录；全年 28.65B tokens、2,480 个会话、238 个活跃日","day":1},{"key":"codex","name":"Codex","date":"2026-01-19","time":"09:18:44","tag":"主力工位","kind":"real","color":"#2bb98a","note":"Codex 首条会话；全年 21.38B tokens、1,642 个会话，GPT 系列为主","day":14},{"key":"opencode","name":"OpenCode","date":"2026-03-08","time":"14:05:33","tag":"多模型工位","kind":"real","color":"#6f8cff","note":"OpenCode 入场；全年 14.12B tokens，记录费用 $0（免费/套餐额度）","day":62},{"key":"pi","name":"Pi","date":"2026-04-02","time":"20:11:07","tag":"备份里捞回","kind":"backup","color":"#f47fb2","note":"Pi 首条会话；4–5 月短期试水，34 个会话、0.22B tokens、4 个模型","day":87},{"key":"copilot","name":"Copilot CLI","date":"2026-06-21","time":"16:30:12","tag":"0 token 尝试","kind":"touch","color":"#8d98a8","note":"开启会话 58 秒后手动中止；1 条 events.jsonl，0 token","day":167},{"key":"gemini_cli","name":"Gemini CLI","date":"2026-08-14","time":"12:14:37","tag":"擦肩而过","kind":"miss","color":"#8aa0ff","note":"只留下一句 gemini --version；没有会话、没有 token，不计入总量","day":221},{"key":"antigravity","name":"Antigravity","date":"2026-10-18","time":"10:22:51","tag":"新工位入场","kind":"real","color":"#b183f2","note":"Antigravity 入场；2.86B tokens、286 个会话，Gemini 系列为主","day":286},{"key":"dsh","name":"DeepSeek Harness","date":"2026-11-09","time":"22:48:03","tag":"新工位入场","kind":"real","color":"#2bb3c7","note":"DSH 入场；1.19B tokens、142 个会话，全部 deepseek-v4.1-flash","day":308}],"decade":{"start_year":2026,"end_year":2035,"tokens":684200000000,"sessions":58420,"prompts":224100,"tools":4012050,"cost":244806.5,"active_days":2510,"note":"按 2026 年实际用量线性 ×10 的算术玩笑，不是预测；模型价格、工具和工作方式都会变。"}},"superlatives":{"longest_gap":{"days":5,"from":"2026-01-24","to":"2026-01-30"},"busiest_weekday":"周五","busiest_weekday_note":"按自然周","peak_cost_day":{"date":"2026-11-28","cost":864.76},"latest_hour":23,"latest_hour_events":1284,"avg_tokens_per_session":11711743},"persona":{"name":"上下文炼金术士","en":"THE CONTEXT ALCHEMIST","tagline":"把 95.8% 的上下文反复回炉，用缓存把 68.42B 压成一张能看的账单。","traits":["缓存重读：95.8% token 是旧账重读","多线编排：6 个 Agent 同时开工","成本敏感：$0 的 OpenCode 扛下 20.6% 的量","验证驱动：251 个活跃日都有记录"]},"audit":{"token_rule":"total = 新输入 + 缓存读取 + 缓存写入 + 输出。所有 token 都来自各工具本地日志中记录的 provider usage 字段（不是本地 tokenizer 估算）；各来源按同一公式归一后汇总。部分来源的 totalTokens 可能包含 reasoning/thinking token，详见页面审计表与数据来源备注。","cost_rule":"费用是“混合口径”的估算价值：通过 ccusage 按 API 标价计算（ccusage 的内置价格表），不是订阅实付，也不包含免费额度、套餐内含时长或中转站折扣。不能横向用费用占比推真实单价。","sources":[{"key":"claude","name":"Claude Code","status":"counted","days":238,"tokens":28650000000,"cost":15840.2,"note":"ccusage claude · 2,480 个有用量会话 · 官方 Opus 为主"},{"key":"codex","name":"Codex","status":"counted","days":216,"tokens":21380000000,"cost":7480.35,"note":"ccusage codex · 1,642 个有用量会话 · GPT 系列为主"},{"key":"opencode","name":"OpenCode","status":"counted","days":198,"tokens":14120000000,"cost":0,"note":"ccusage opencode · 1,258 个有用量会话 · 记录费用 $0"},{"key":"antigravity","name":"Antigravity","status":"counted","days":41,"tokens":2860000000,"cost":1120.6,"note":"ccusage antigravity · 286 个有用量会话 · 10 月入场"},{"key":"dsh","name":"DeepSeek Harness","status":"counted","days":28,"tokens":1190000000,"cost":38.4,"note":"ccusage dsh · 142 个有用量会话 · 11 月入场"},{"key":"pi","name":"Pi","status":"counted","days":11,"tokens":220000000,"cost":1.1,"note":"ccusage pi · 34 个有用量会话 · 4–5 月试水"},{"key":"copilot","name":"Copilot CLI","status":"not_found","days":0,"tokens":0,"cost":0,"note":"只有一次 58 秒后中止的会话，0 token（演示数据）"},{"key":"gemini","name":"Gemini CLI","status":"not_found","days":0,"tokens":0,"cost":0,"note":"只留下 gemini --version，没有会话或 token（演示数据）"}],"checks":[{"label":"100% 本地：","value":"日志扫描与渲染都在这台电脑上完成；单文件 HTML 不加载任何外部资源。"},{"label":"只读：","value":"只调用 ccusage 的只读输出，不修改原始日志或数据库。"},{"label":"无需 API Key：","value":"不登录账号；token 来自工具本地记录的 usage 字段。"},{"label":"可复算：","value":"页面内嵌完整 JSON；同一份数据可重新渲染、导出或生成不同配色。"},{"label":"费用非账单：","value":"API 估算价值不等于订阅实付，也不含免费额度与中转站。"}],"limitations":["只统计本机日志里仍然存在的记录；换过电脑、清过日志或没开启记录的部分不会出现，也不会补零或凭空估算。","1 月 1 日之前的用量不在本报告范围内；当前年份会截止到运行当天，不预测未来。","不同工具的 token 字段口径并不完全一致：多数来源的 totalTokens 与“四项相加”一致，OpenCode / Antigravity 等可能包含 reasoning token。本工具直接使用 ccusage 给出的 totalTokens，并在模型明细中按 modelBreakdowns 汇总。","费用不是账单。订阅（Claude Pro / ChatGPT 套餐等）、免费模型、账号池或中转站都可能让真实支出与 API 估算差很多。","同一段对话被复制到多个会话文件时，不同工具的原始日志可能重复记录；本工具依赖 ccusage 的官方去重逻辑，不会额外二次纠重。"],"demo_note":"演示数据：6 个计入来源 + 2 个只留痕来源；Copilot 与 Gemini 只展示初遇/来源表，不计入总量。"}}</script>
+<script id="report-data" type="application/json">{"meta":{"brand":"AgentReceipt","title":"2026 AI 编程年度报告","year":2026,"generated_at":"2026-12-27 21:45:00 +08:00","as_of":"2026-12-27","mode":"demo","timezone":"Asia/Shanghai","tool_version":"0.1.0","ccusage_version":"20.1.4","demo_notice":"合成演示数据（非真实个人日志）。所有数字由脚本确定性生成，用于展示报告形态与分享工作室。","disclaimer":"合成演示数据；费用为 API 估算口径，不是实付。"},"totals":{"tokens":68420000000,"cost":24480.65,"sessions":5842,"active_days":251,"prompts":22410,"tools":401205,"peak_day":{"date":"2026-11-28","tokens":2840000000,"cost":864.76},"peak_month":{"month":"2026-11","tokens":9236150000,"cost":2812.33},"avg_tokens_per_active_day":272589641,"avg_cost_per_active_day":97.53,"top_model":"claude-opus-5.5","top_model_tokens":16960000000,"top_model_share":24.79,"top_agent":"claude","top_agent_name":"Claude Code","best_streak":{"days":28,"start":"2026-11-30","end":"2026-12-27"},"current_streak":28,"fresh":2690000000,"cache_read":65572540000,"cache_write":2260000,"output":155200000,"cache_share":95.84,"unattributed":0,"model_tokens":68420000000,"models_count":17},"agents":[{"key":"claude","name":"Claude Code","short":"Claude","color":"#e07a4f","description":"Anthropic 官方 CLI，也是今年的主力工位。按日志里的 model 字段归属：官方 Opus / Sonnet 之外，也跑过 DeepSeek 与 GLM。","tokens":28650000000,"cost":15840.2,"share_tokens":41.87,"share_cost":64.7,"active_days":238,"sessions":2480,"prompts":7840,"tools":118420,"start":"2026-01-06","end":"2026-12-26","monthly_tokens":[1289250000,1719000000,2148750000,2435250000,2292000000,2005500000,2435250000,3008250000,3438000000,3724500000,2721750000,1432500000],"monthly_cost":[712.81,950.41,1188.02,1346.42,1267.22,1108.81,1346.42,1663.22,1900.82,2059.23,1504.82,792],"top_models":[{"model":"claude-opus-5.5","tokens":16800000000,"family":"Anthropic"},{"model":"claude-opus-5","tokens":5600000000,"family":"Anthropic"},{"model":"claude-sonnet-5","tokens":3100000000,"family":"Anthropic"},{"model":"deepseek-v4.1-flash","tokens":1900000000,"family":"DeepSeek"},{"model":"GLM-5.3","tokens":850000000,"family":"智谱 GLM"},{"model":"hy4-flash","tokens":400000000,"family":"OpenCode Go · HY4"}],"fresh":1300000000,"cache_read":27278800000,"cache_write":1200000,"output":70000000,"unattributed":0},{"key":"codex","name":"Codex","short":"Codex","color":"#2bb98a","description":"OpenAI 官方 CLI。绝大多数是 GPT 系列；11 月有少量流量走 OpenCode Go 路由接到 deepseek-v4.1-flash。","tokens":21380000000,"cost":7480.35,"share_tokens":31.25,"share_cost":30.56,"active_days":216,"sessions":1642,"prompts":7120,"tools":162880,"start":"2026-01-19","end":"2026-12-27","monthly_tokens":[641400000,1069000000,1496600000,1924200000,1710400000,1496600000,1924200000,2138000000,2138000000,2351800000,2565600000,1924200000],"monthly_cost":[224.41,374.02,523.62,673.23,598.43,523.62,673.23,748.04,748.04,822.84,897.64,673.23],"top_models":[{"model":"gpt-5.6-sol","tokens":8900000000,"family":"OpenAI"},{"model":"gpt-5.5","tokens":6400000000,"family":"OpenAI"},{"model":"gpt-6.2-sol","tokens":3200000000,"family":"OpenAI"},{"model":"gpt-6.1-sol","tokens":1780000000,"family":"OpenAI"},{"model":"deepseek-v4.1-flash","tokens":1100000000,"family":"DeepSeek"}],"fresh":850000000,"cache_read":20484400000,"cache_write":600000,"output":45000000,"unattributed":0},{"key":"opencode","name":"OpenCode","short":"OpenCode","color":"#6f8cff","description":"多模型开源编码 Agent。大量模型走免费/套餐额度，记录费用为 $0；上下文缓存读占比极高。","tokens":14120000000,"cost":0,"share_tokens":20.64,"share_cost":0,"active_days":198,"sessions":1258,"prompts":5460,"tools":96540,"start":"2026-03-08","end":"2026-12-27","monthly_tokens":[0,0,282400000,564800000,706000000,706000000,988400000,1270800000,1694400000,1976800000,2400400000,3530000000],"monthly_cost":[0,0,0,0,0,0,0,0,0,0,0,0],"top_models":[{"model":"deepseek-v4.1-flash","tokens":7400000000,"family":"DeepSeek"},{"model":"GLM-5.3","tokens":4200000000,"family":"智谱 GLM"},{"model":"deepseek-v4-flash","tokens":1300000000,"family":"DeepSeek"},{"model":"mimo-v2.6","tokens":720000000,"family":"小米 MiMo"},{"model":"minimax-m4","tokens":500000000,"family":"MiniMax"}],"fresh":420000000,"cache_read":13669700000,"cache_write":300000,"output":30000000,"unattributed":0},{"key":"antigravity","name":"Antigravity","short":"Antigravity","color":"#b183f2","description":"Google Antigravity 本地会话库，10 月入场；主力是 Gemini 系列，也有少量 Claude Opus 5.5。","tokens":2860000000,"cost":1120.6,"share_tokens":4.18,"share_cost":4.58,"active_days":41,"sessions":286,"prompts":1180,"tools":18260,"start":"2026-10-18","end":"2026-12-27","monthly_tokens":[0,0,0,0,0,0,0,0,0,715000000,1001000000,1144000000],"monthly_cost":[0,0,0,0,0,0,0,0,0,280.15,392.21,448.24],"top_models":[{"model":"gemini-4-neon","tokens":2620000000,"family":"Google"},{"model":"claude-opus-5.5","tokens":160000000,"family":"Anthropic"},{"model":"gemini-4-hydrogen","tokens":80000000,"family":"Google"}],"fresh":90000000,"cache_read":2763880000,"cache_write":120000,"output":6000000,"unattributed":0},{"key":"dsh","name":"DeepSeek Harness","short":"DSH","color":"#2bb3c7","description":"DeepSeek Harness 本地会话，11 月入场；全部是 deepseek-v4.1-flash，量大但单价低。","tokens":1190000000,"cost":38.4,"share_tokens":1.74,"share_cost":0.16,"active_days":28,"sessions":142,"prompts":690,"tools":4890,"start":"2026-11-09","end":"2026-12-22","monthly_tokens":[0,0,0,0,0,0,0,0,0,0,547400000,642600000],"monthly_cost":[0,0,0,0,0,0,0,0,0,0,17.66,20.74],"top_models":[{"model":"deepseek-v4.1-flash","tokens":1190000000,"family":"DeepSeek"}],"fresh":28000000,"cache_read":1158970000,"cache_write":30000,"output":3000000,"unattributed":0},{"key":"pi","name":"Pi","short":"Pi","color":"#f47fb2","description":"pi-coding-agent 会话，4–5 月短期试水；几十个会话，多模型小量尝试。","tokens":220000000,"cost":1.1,"share_tokens":0.32,"share_cost":0,"active_days":11,"sessions":34,"prompts":120,"tools":215,"start":"2026-04-02","end":"2026-05-30","monthly_tokens":[0,0,0,121000000,99000000,0,0,0,0,0,0,0],"monthly_cost":[0,0,0,0.61,0.49,0,0,0,0,0,0,0],"top_models":[{"model":"GLM-5.3","tokens":60000000,"family":"智谱 GLM"},{"model":"kimi-k3","tokens":60000000,"family":"月之暗面"},{"model":"doubao-seed-2.1","tokens":50000000,"family":"豆包"},{"model":"deepseek-v4-flash","tokens":50000000,"family":"DeepSeek"}],"fresh":2000000,"cache_read":216790000,"cache_write":10000,"output":1200000,"unattributed":0}],"families":[{"family":"Anthropic","tokens":25660000000,"share":37.5,"color":"#de6b3f"},{"family":"OpenAI","tokens":20280000000,"share":29.64,"color":"#1fa57a"},{"family":"DeepSeek","tokens":12940000000,"share":18.91,"color":"#5aa9ff"},{"family":"智谱 GLM","tokens":5110000000,"share":7.47,"color":"#f2b84b"},{"family":"Google","tokens":2700000000,"share":3.95,"color":"#a565e8"},{"family":"小米 MiMo","tokens":720000000,"share":1.05,"color":"#ff8fb3"},{"family":"MiniMax","tokens":500000000,"share":0.73,"color":"#f7d154"},{"family":"OpenCode Go · HY4","tokens":400000000,"share":0.58,"color":"#9aa7ff"},{"family":"月之暗面","tokens":60000000,"share":0.09,"color":"#c7a6ff"},{"family":"豆包","tokens":50000000,"share":0.07,"color":"#4ad6c4"}],"models":[{"model":"claude-opus-5.5","family":"Anthropic","tokens":16960000000,"share":24.79,"fresh":666799182,"cache_read":16254169518,"cache_write":560210,"output":38471090,"agents":["claude","antigravity"]},{"model":"deepseek-v4.1-flash","family":"DeepSeek","tokens":11590000000,"share":16.94,"fresh":455672318,"cache_read":11107654758,"cache_write":382833,"output":26290091,"agents":["claude","codex","opencode","dsh"]},{"model":"gpt-5.6-sol","family":"OpenAI","tokens":8900000000,"share":13.01,"fresh":349912306,"cache_read":8529605467,"cache_write":293978,"output":20188249,"agents":["codex"]},{"model":"gpt-5.5","family":"OpenAI","tokens":6400000000,"share":9.35,"fresh":251622333,"cache_read":6133648874,"cache_write":211400,"output":14517393,"agents":["codex"]},{"model":"claude-opus-5","family":"Anthropic","tokens":5600000000,"share":8.18,"fresh":220169541,"cache_read":5366942765,"cache_write":184975,"output":12702719,"agents":["claude"]},{"model":"GLM-5.3","family":"智谱 GLM","tokens":5110000000,"share":7.47,"fresh":200904706,"cache_read":4897335273,"cache_write":168790,"output":11591231,"agents":["claude","opencode","pi"]},{"model":"gpt-6.2-sol","family":"OpenAI","tokens":3200000000,"share":4.68,"fresh":125811166,"cache_read":3066824438,"cache_write":105700,"output":7258696,"agents":["codex"]},{"model":"claude-sonnet-5","family":"Anthropic","tokens":3100000000,"share":4.53,"fresh":121879567,"cache_read":2970986174,"cache_write":102397,"output":7031862,"agents":["claude"]},{"model":"gemini-4-neon","family":"Google","tokens":2620000000,"share":3.83,"fresh":103007892,"cache_read":2510962508,"cache_write":86542,"output":5943058,"agents":["antigravity"]},{"model":"gpt-6.1-sol","family":"OpenAI","tokens":1780000000,"share":2.6,"fresh":69982461,"cache_read":1705921093,"cache_write":58796,"output":4037650,"agents":["codex"]},{"model":"deepseek-v4-flash","family":"DeepSeek","tokens":1350000000,"share":1.97,"fresh":53076586,"cache_read":1293816560,"cache_write":44592,"output":3062262,"agents":["opencode","pi"]},{"model":"mimo-v2.6","family":"小米 MiMo","tokens":720000000,"share":1.05,"fresh":28307512,"cache_read":690035498,"cache_write":23783,"output":1633207,"agents":["opencode"]},{"model":"minimax-m4","family":"MiniMax","tokens":500000000,"share":0.73,"fresh":19657995,"cache_read":479191318,"cache_write":16516,"output":1134171,"agents":["opencode"]},{"model":"hy4-flash","family":"OpenCode Go · HY4","tokens":400000000,"share":0.58,"fresh":15726396,"cache_read":383353054,"cache_write":13213,"output":907337,"agents":["claude"]},{"model":"gemini-4-hydrogen","family":"Google","tokens":80000000,"share":0.12,"fresh":3145279,"cache_read":76670611,"cache_write":2643,"output":181467,"agents":["antigravity"]},{"model":"kimi-k3","family":"月之暗面","tokens":60000000,"share":0.09,"fresh":2358959,"cache_read":57502958,"cache_write":1982,"output":136101,"agents":["pi"]},{"model":"doubao-seed-2.1","family":"豆包","tokens":50000000,"share":0.07,"fresh":1965801,"cache_read":47919133,"cache_write":1650,"output":113416,"agents":["pi"]}],"monthly":{"labels":["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"],"tokens_total":[1930650000,2788000000,3927750000,5045250000,4807400000,4208100000,5347850000,6417050000,7270400000,8768100000,9236150000,8673300000],"cost_total":[937.22,1324.43,1711.64,2020.26,1866.14,1632.43,2019.65,2411.26,2648.86,3162.22,2812.33,1934.21],"by_agent":{"claude":[1289250000,1719000000,2148750000,2435250000,2292000000,2005500000,2435250000,3008250000,3438000000,3724500000,2721750000,1432500000],"codex":[641400000,1069000000,1496600000,1924200000,1710400000,1496600000,1924200000,2138000000,2138000000,2351800000,2565600000,1924200000],"opencode":[0,0,282400000,564800000,706000000,706000000,988400000,1270800000,1694400000,1976800000,2400400000,3530000000],"antigravity":[0,0,0,0,0,0,0,0,0,715000000,1001000000,1144000000],"dsh":[0,0,0,0,0,0,0,0,0,0,547400000,642600000],"pi":[0,0,0,121000000,99000000,0,0,0,0,0,0,0]}},"daily":[{"date":"2026-01-06","tokens":134169893,"cost":65.13},{"date":"2026-01-08","tokens":162207861,"cost":78.74},{"date":"2026-01-09","tokens":204753167,"cost":99.4},{"date":"2026-01-12","tokens":207126993,"cost":100.55},{"date":"2026-01-15","tokens":136972323,"cost":66.49},{"date":"2026-01-16","tokens":171287347,"cost":83.15},{"date":"2026-01-19","tokens":189910060,"cost":92.19},{"date":"2026-01-22","tokens":200432187,"cost":97.3},{"date":"2026-01-23","tokens":191218020,"cost":92.83},{"date":"2026-01-24","tokens":151046631,"cost":73.32},{"date":"2026-01-30","tokens":181525518,"cost":88.12},{"date":"2026-02-02","tokens":239554563,"cost":113.8},{"date":"2026-02-03","tokens":267666409,"cost":127.15},{"date":"2026-02-05","tokens":233422141,"cost":110.89},{"date":"2026-02-06","tokens":196615321,"cost":93.4},{"date":"2026-02-09","tokens":211020420,"cost":100.24},{"date":"2026-02-10","tokens":211669339,"cost":100.55},{"date":"2026-02-13","tokens":236693053,"cost":112.44},{"date":"2026-02-18","tokens":217082100,"cost":103.12},{"date":"2026-02-19","tokens":192946634,"cost":91.66},{"date":"2026-02-20","tokens":275333876,"cost":130.8},{"date":"2026-02-24","tokens":303157921,"cost":144.01},{"date":"2026-02-25","tokens":202838223,"cost":96.37},{"date":"2026-03-02","tokens":172839447,"cost":75.32},{"date":"2026-03-03","tokens":187515566,"cost":81.72},{"date":"2026-03-04","tokens":197027660,"cost":85.86},{"date":"2026-03-05","tokens":155476750,"cost":67.75},{"date":"2026-03-06","tokens":198851516,"cost":86.66},{"date":"2026-03-09","tokens":243697445,"cost":106.2},{"date":"2026-03-10","tokens":209184273,"cost":91.16},{"date":"2026-03-11","tokens":160925850,"cost":70.13},{"date":"2026-03-12","tokens":197966257,"cost":86.27},{"date":"2026-03-13","tokens":234408601,"cost":102.15},{"date":"2026-03-14","tokens":171876438,"cost":74.9},{"date":"2026-03-16","tokens":172428960,"cost":75.14},{"date":"2026-03-18","tokens":150926884,"cost":65.77},{"date":"2026-03-20","tokens":177206716,"cost":77.22},{"date":"2026-03-24","tokens":208263606,"cost":90.76},{"date":"2026-03-25","tokens":240232755,"cost":104.69},{"date":"2026-03-26","tokens":157918001,"cost":68.82},{"date":"2026-03-27","tokens":189644156,"cost":82.64},{"date":"2026-03-28","tokens":154093601,"cost":67.15},{"date":"2026-03-29","tokens":170388592,"cost":74.25},{"date":"2026-03-30","tokens":176876926,"cost":77.08},{"date":"2026-04-01","tokens":242505408,"cost":97.11},{"date":"2026-04-02","tokens":263369996,"cost":105.46},{"date":"2026-04-03","tokens":172171052,"cost":68.94},{"date":"2026-04-06","tokens":271337618,"cost":108.65},{"date":"2026-04-07","tokens":299175888,"cost":119.8},{"date":"2026-04-08","tokens":278631104,"cost":111.57},{"date":"2026-04-09","tokens":234863215,"cost":94.05},{"date":"2026-04-12","tokens":216080523,"cost":86.52},{"date":"2026-04-13","tokens":255095355,"cost":102.15},{"date":"2026-04-14","tokens":291032303,"cost":116.54},{"date":"2026-04-15","tokens":249900380,"cost":100.07},{"date":"2026-04-16","tokens":274183623,"cost":109.79},{"date":"2026-04-17","tokens":180799621,"cost":72.4},{"date":"2026-04-18","tokens":209078409,"cost":83.72},{"date":"2026-04-20","tokens":255764215,"cost":102.42},{"date":"2026-04-21","tokens":178496206,"cost":71.47},{"date":"2026-04-22","tokens":192399644,"cost":77.04},{"date":"2026-04-23","tokens":303391532,"cost":121.49},{"date":"2026-04-24","tokens":218409943,"cost":87.46},{"date":"2026-04-27","tokens":278047979,"cost":111.34},{"date":"2026-04-29","tokens":180515986,"cost":72.27},{"date":"2026-05-01","tokens":295888831,"cost":114.86},{"date":"2026-05-02","tokens":180717088,"cost":70.15},{"date":"2026-05-04","tokens":206496071,"cost":80.16},{"date":"2026-05-05","tokens":293244983,"cost":113.83},{"date":"2026-05-06","tokens":192654296,"cost":74.78},{"date":"2026-05-07","tokens":175747532,"cost":68.22},{"date":"2026-05-08","tokens":222566588,"cost":86.4},{"date":"2026-05-09","tokens":205170023,"cost":79.64},{"date":"2026-05-11","tokens":227583792,"cost":88.34},{"date":"2026-05-13","tokens":307444141,"cost":119.34},{"date":"2026-05-17","tokens":235801983,"cost":91.53},{"date":"2026-05-19","tokens":177401990,"cost":68.86},{"date":"2026-05-20","tokens":235496540,"cost":91.42},{"date":"2026-05-21","tokens":186543827,"cost":72.41},{"date":"2026-05-22","tokens":253335278,"cost":98.34},{"date":"2026-05-23","tokens":187481463,"cost":72.78},{"date":"2026-05-26","tokens":252978893,"cost":98.2},{"date":"2026-05-27","tokens":322333620,"cost":125.12},{"date":"2026-05-28","tokens":215968358,"cost":83.83},{"date":"2026-05-29","tokens":247605576,"cost":96.12},{"date":"2026-05-30","tokens":184939127,"cost":71.81},{"date":"2026-06-02","tokens":311750937,"cost":120.94},{"date":"2026-06-03","tokens":264550850,"cost":102.63},{"date":"2026-06-04","tokens":297401490,"cost":115.37},{"date":"2026-06-09","tokens":178759151,"cost":69.35},{"date":"2026-06-10","tokens":190617575,"cost":73.95},{"date":"2026-06-11","tokens":193347052,"cost":75},{"date":"2026-06-12","tokens":321207019,"cost":124.6},{"date":"2026-06-13","tokens":234735611,"cost":91.06},{"date":"2026-06-15","tokens":319193500,"cost":123.82},{"date":"2026-06-17","tokens":321734905,"cost":124.81},{"date":"2026-06-19","tokens":291025213,"cost":112.9},{"date":"2026-06-22","tokens":211259569,"cost":81.95},{"date":"2026-06-23","tokens":216223607,"cost":83.88},{"date":"2026-06-25","tokens":171701220,"cost":66.61},{"date":"2026-06-26","tokens":216944633,"cost":84.16},{"date":"2026-06-29","tokens":170183062,"cost":66.02},{"date":"2026-06-30","tokens":297464606,"cost":115.38},{"date":"2026-07-02","tokens":178445506,"cost":67.39},{"date":"2026-07-03","tokens":224600817,"cost":84.82},{"date":"2026-07-05","tokens":185389327,"cost":70.01},{"date":"2026-07-06","tokens":319680933,"cost":120.73},{"date":"2026-07-08","tokens":311996026,"cost":117.83},{"date":"2026-07-10","tokens":197316567,"cost":74.52},{"date":"2026-07-11","tokens":260394370,"cost":98.34},{"date":"2026-07-13","tokens":315386442,"cost":119.11},{"date":"2026-07-16","tokens":230410010,"cost":87.02},{"date":"2026-07-18","tokens":184427228,"cost":69.65},{"date":"2026-07-19","tokens":206650025,"cost":78.04},{"date":"2026-07-20","tokens":185812620,"cost":70.17},{"date":"2026-07-21","tokens":345694678,"cost":130.55},{"date":"2026-07-22","tokens":270775712,"cost":102.26},{"date":"2026-07-23","tokens":265893235,"cost":100.42},{"date":"2026-07-24","tokens":284623814,"cost":107.49},{"date":"2026-07-25","tokens":203383992,"cost":76.81},{"date":"2026-07-28","tokens":357770910,"cost":135.11},{"date":"2026-07-29","tokens":312299398,"cost":117.94},{"date":"2026-07-30","tokens":245948314,"cost":92.88},{"date":"2026-07-31","tokens":260950076,"cost":98.56},{"date":"2026-08-03","tokens":350306102,"cost":131.63},{"date":"2026-08-04","tokens":227415026,"cost":85.45},{"date":"2026-08-06","tokens":321680754,"cost":120.87},{"date":"2026-08-07","tokens":321310863,"cost":120.74},{"date":"2026-08-11","tokens":367348896,"cost":138.03},{"date":"2026-08-13","tokens":228274085,"cost":85.78},{"date":"2026-08-14","tokens":471305984,"cost":177.1},{"date":"2026-08-16","tokens":251053379,"cost":94.34},{"date":"2026-08-17","tokens":402615994,"cost":151.29},{"date":"2026-08-18","tokens":267606166,"cost":100.56},{"date":"2026-08-19","tokens":243767059,"cost":91.6},{"date":"2026-08-21","tokens":450158813,"cost":169.15},{"date":"2026-08-24","tokens":398021965,"cost":149.56},{"date":"2026-08-25","tokens":307274006,"cost":115.46},{"date":"2026-08-26","tokens":335498752,"cost":126.07},{"date":"2026-08-27","tokens":301040327,"cost":113.12},{"date":"2026-08-28","tokens":465956497,"cost":175.09},{"date":"2026-08-30","tokens":328319751,"cost":123.37},{"date":"2026-08-31","tokens":378095581,"cost":142.05},{"date":"2026-09-01","tokens":359967345,"cost":131.15},{"date":"2026-09-02","tokens":329842854,"cost":120.17},{"date":"2026-09-03","tokens":279649401,"cost":101.89},{"date":"2026-09-05","tokens":225683938,"cost":82.22},{"date":"2026-09-07","tokens":187224629,"cost":68.21},{"date":"2026-09-09","tokens":403009562,"cost":146.83},{"date":"2026-09-10","tokens":381858656,"cost":139.12},{"date":"2026-09-11","tokens":273204679,"cost":99.54},{"date":"2026-09-12","tokens":219020441,"cost":79.8},{"date":"2026-09-13","tokens":270039168,"cost":98.38},{"date":"2026-09-14","tokens":214451924,"cost":78.13},{"date":"2026-09-15","tokens":305815558,"cost":111.42},{"date":"2026-09-16","tokens":355675951,"cost":129.59},{"date":"2026-09-17","tokens":332260850,"cost":121.05},{"date":"2026-09-18","tokens":318076911,"cost":115.89},{"date":"2026-09-20","tokens":201319657,"cost":73.35},{"date":"2026-09-21","tokens":292955686,"cost":106.73},{"date":"2026-09-22","tokens":346031542,"cost":126.07},{"date":"2026-09-23","tokens":305202545,"cost":111.2},{"date":"2026-09-24","tokens":185622934,"cost":67.63},{"date":"2026-09-25","tokens":240713919,"cost":87.7},{"date":"2026-09-26","tokens":227979558,"cost":83.06},{"date":"2026-09-28","tokens":328175008,"cost":119.57},{"date":"2026-09-29","tokens":304140973,"cost":110.81},{"date":"2026-09-30","tokens":382476311,"cost":139.35},{"date":"2026-10-01","tokens":329813107,"cost":118.95},{"date":"2026-10-02","tokens":374942887,"cost":135.22},{"date":"2026-10-05","tokens":337557620,"cost":121.74},{"date":"2026-10-06","tokens":253260034,"cost":91.34},{"date":"2026-10-07","tokens":342382932,"cost":123.48},{"date":"2026-10-08","tokens":207907565,"cost":74.98},{"date":"2026-10-09","tokens":421814658,"cost":152.13},{"date":"2026-10-10","tokens":211378342,"cost":76.23},{"date":"2026-10-11","tokens":229112675,"cost":82.63},{"date":"2026-10-12","tokens":281247578,"cost":101.43},{"date":"2026-10-13","tokens":246556143,"cost":88.92},{"date":"2026-10-14","tokens":379052222,"cost":136.71},{"date":"2026-10-15","tokens":364079274,"cost":131.31},{"date":"2026-10-16","tokens":438484756,"cost":158.14},{"date":"2026-10-17","tokens":211125722,"cost":76.14},{"date":"2026-10-18","tokens":216556299,"cost":78.1},{"date":"2026-10-19","tokens":356659610,"cost":128.63},{"date":"2026-10-20","tokens":215629895,"cost":77.77},{"date":"2026-10-21","tokens":386797606,"cost":139.5},{"date":"2026-10-22","tokens":318410182,"cost":114.83},{"date":"2026-10-23","tokens":283404333,"cost":102.21},{"date":"2026-10-24","tokens":234844548,"cost":84.7},{"date":"2026-10-26","tokens":217436583,"cost":78.42},{"date":"2026-10-27","tokens":457425169,"cost":164.97},{"date":"2026-10-28","tokens":227705201,"cost":82.12},{"date":"2026-10-29","tokens":480039768,"cost":173.13},{"date":"2026-10-30","tokens":425996078,"cost":153.64},{"date":"2026-10-31","tokens":318479213,"cost":114.85},{"date":"2026-11-01","tokens":135007979,"cost":41.11},{"date":"2026-11-02","tokens":288371056,"cost":87.81},{"date":"2026-11-03","tokens":212587160,"cost":64.73},{"date":"2026-11-04","tokens":195736879,"cost":59.6},{"date":"2026-11-05","tokens":175840552,"cost":53.54},{"date":"2026-11-06","tokens":312993964,"cost":95.3},{"date":"2026-11-07","tokens":199692845,"cost":60.8},{"date":"2026-11-09","tokens":286397151,"cost":87.21},{"date":"2026-11-10","tokens":347153308,"cost":105.71},{"date":"2026-11-11","tokens":137066845,"cost":41.74},{"date":"2026-11-12","tokens":227165398,"cost":69.17},{"date":"2026-11-13","tokens":153722653,"cost":46.81},{"date":"2026-11-14","tokens":248252156,"cost":75.59},{"date":"2026-11-15","tokens":162022361,"cost":49.33},{"date":"2026-11-16","tokens":293974283,"cost":89.51},{"date":"2026-11-17","tokens":274272944,"cost":83.51},{"date":"2026-11-18","tokens":246062937,"cost":74.92},{"date":"2026-11-19","tokens":328952132,"cost":100.16},{"date":"2026-11-20","tokens":334706141,"cost":101.92},{"date":"2026-11-21","tokens":143487360,"cost":43.69},{"date":"2026-11-22","tokens":148122485,"cost":45.1},{"date":"2026-11-23","tokens":287429570,"cost":87.52},{"date":"2026-11-24","tokens":286671754,"cost":87.29},{"date":"2026-11-25","tokens":286870104,"cost":87.35},{"date":"2026-11-26","tokens":181734885,"cost":55.34},{"date":"2026-11-27","tokens":159681952,"cost":48.62},{"date":"2026-11-28","tokens":2840000000,"cost":864.76},{"date":"2026-11-30","tokens":342173146,"cost":104.19},{"date":"2026-12-01","tokens":450292897,"cost":100.42},{"date":"2026-12-02","tokens":400018559,"cost":89.21},{"date":"2026-12-03","tokens":466420607,"cost":104.02},{"date":"2026-12-04","tokens":328585292,"cost":73.28},{"date":"2026-12-05","tokens":208467666,"cost":46.49},{"date":"2026-12-06","tokens":284113003,"cost":63.36},{"date":"2026-12-07","tokens":234286065,"cost":52.25},{"date":"2026-12-08","tokens":417802709,"cost":93.17},{"date":"2026-12-09","tokens":323744839,"cost":72.2},{"date":"2026-12-10","tokens":473847774,"cost":105.67},{"date":"2026-12-11","tokens":399770645,"cost":89.15},{"date":"2026-12-12","tokens":289079572,"cost":64.47},{"date":"2026-12-13","tokens":309667669,"cost":69.06},{"date":"2026-12-14","tokens":480909486,"cost":107.25},{"date":"2026-12-15","tokens":273340029,"cost":60.96},{"date":"2026-12-16","tokens":262055832,"cost":58.44},{"date":"2026-12-17","tokens":343440782,"cost":76.59},{"date":"2026-12-18","tokens":288496850,"cost":64.34},{"date":"2026-12-19","tokens":201705844,"cost":44.98},{"date":"2026-12-20","tokens":243756582,"cost":54.36},{"date":"2026-12-21","tokens":339004265,"cost":75.6},{"date":"2026-12-22","tokens":259003527,"cost":57.76},{"date":"2026-12-23","tokens":457053330,"cost":101.93},{"date":"2026-12-24","tokens":201101455,"cost":44.85},{"date":"2026-12-25","tokens":190009578,"cost":42.37},{"date":"2026-12-26","tokens":349893303,"cost":78.03},{"date":"2026-12-27","tokens":197431840,"cost":44}],"first_use":{"first_date":"2026-01-06","first_at":"2026-01-06 21:42:10","day_number":356,"active_days":251,"first_detail":"Claude Code 第一条对话留下的时间（UTC+08）；第 1 天只跑了 134.17M tokens（合成演示）","first_agent_name":"Claude Code","first_day_tokens":134169893,"milestones":[{"day":1,"date":"2026-01-06","tokens":134169893,"active_days":1,"current":false},{"day":100,"date":"2026-04-15","tokens":11420562842,"active_days":55,"current":false},{"day":200,"date":"2026-07-24","tokens":26674647310,"active_days":119,"current":false},{"day":300,"date":"2026-11-01","tokens":50645557979,"active_days":197,"current":false},{"day":356,"date":"2026-12-27","tokens":68420000000,"active_days":251,"current":true}],"next_milestone":{"day":400,"date":"2027-02-09","days_left":44},"encounters":[{"key":"claude","name":"Claude Code","date":"2026-01-06","time":"21:42:10","tag":"第一次使用","kind":"real","color":"#e07a4f","note":"Claude Code 第一条对话留下记录；全年 28.65B tokens、2,480 个会话、238 个活跃日","day":1},{"key":"codex","name":"Codex","date":"2026-01-19","time":"09:18:44","tag":"主力工位","kind":"real","color":"#2bb98a","note":"Codex 首条会话；全年 21.38B tokens、1,642 个会话，GPT 系列为主","day":14},{"key":"opencode","name":"OpenCode","date":"2026-03-08","time":"14:05:33","tag":"多模型工位","kind":"real","color":"#6f8cff","note":"OpenCode 入场；全年 14.12B tokens，记录费用 $0（免费/套餐额度）","day":62},{"key":"pi","name":"Pi","date":"2026-04-02","time":"20:11:07","tag":"短期试水","kind":"real","color":"#f47fb2","note":"Pi 首条会话；4–5 月短期试水，34 个会话、0.22B tokens、4 个模型","day":87},{"key":"copilot","name":"Copilot CLI","date":"2026-06-21","time":"16:30:12","tag":"0 token 尝试","kind":"touch","color":"#8d98a8","note":"开启会话 58 秒后手动中止；1 条 events.jsonl，0 token","day":167},{"key":"gemini_cli","name":"Gemini CLI","date":"2026-08-14","time":"12:14:37","tag":"擦肩而过","kind":"miss","color":"#8aa0ff","note":"只留下一句 gemini --version；没有会话、没有 token，不计入总量","day":221},{"key":"antigravity","name":"Antigravity","date":"2026-10-18","time":"10:22:51","tag":"新工位入场","kind":"real","color":"#b183f2","note":"Antigravity 入场；2.86B tokens、286 个会话，Gemini 系列为主","day":286},{"key":"dsh","name":"DeepSeek Harness","date":"2026-11-09","time":"22:48:03","tag":"新工位入场","kind":"real","color":"#2bb3c7","note":"DSH 入场；1.19B tokens、142 个会话，全部 deepseek-v4.1-flash","day":308}],"decade":{"start_year":2026,"end_year":2035,"tokens":684200000000,"sessions":58420,"prompts":224100,"tools":4012050,"cost":244806.5,"active_days":2510,"note":"按 2026 年实际用量线性 ×10 的算术玩笑，不是预测；模型价格、工具和工作方式都会变。"}},"superlatives":{"longest_gap":{"days":5,"from":"2026-01-24","to":"2026-01-30"},"busiest_weekday":"周五","busiest_weekday_note":"按星期几（周一至周日）","peak_cost_day":{"date":"2026-11-28","cost":864.76},"latest_hour":23,"latest_hour_events":1284,"avg_tokens_per_session":11711743},"persona":{"name":"上下文炼金术士","en":"THE CONTEXT ALCHEMIST","tagline":"把 95.8% 的上下文反复回炉，用缓存把 68.42B 压成一张能看的账单。","traits":["缓存重读：95.8% token 是旧账重读","多线编排：6 个 Agent 同时开工","成本敏感：$0 的 OpenCode 扛下 20.6% 的量","验证驱动：251 个活跃日都有记录"]},"audit":{"token_rule":"total 以 ccusage 各来源的 totalTokens 为准；四项拆解 = 新输入 + 缓存读取 + 缓存写入 + 输出，全部来自各工具本地日志中记录的 provider usage 字段（不是本地 tokenizer 估算）。多数来源四项之和等于 totalTokens；OpenCode / Antigravity 等来源的 totalTokens 可能包含 reasoning token 或采用不同口径，差额列为「未拆解 / 推理差额」，不强行配平。模型排行按 modelBreakdowns 汇总，其合计与 totalTokens 的差额不会归入任何模型。","cost_rule":"费用是“混合口径”的估算价值：通过 ccusage 按 API 标价计算（ccusage 的内置价格表），不是订阅实付，也不包含免费额度、套餐内含时长或中转站折扣。不能横向用费用占比推真实单价。","sources":[{"key":"claude","name":"Claude Code","status":"counted","days":238,"tokens":28650000000,"cost":15840.2,"note":"ccusage claude · 2,480 个有用量会话 · 官方 Opus 为主"},{"key":"codex","name":"Codex","status":"counted","days":216,"tokens":21380000000,"cost":7480.35,"note":"ccusage codex · 1,642 个有用量会话 · GPT 系列为主"},{"key":"opencode","name":"OpenCode","status":"counted","days":198,"tokens":14120000000,"cost":0,"note":"ccusage opencode · 1,258 个有用量会话 · 记录费用 $0"},{"key":"antigravity","name":"Antigravity","status":"counted","days":41,"tokens":2860000000,"cost":1120.6,"note":"ccusage antigravity · 286 个有用量会话 · 10 月入场"},{"key":"dsh","name":"DeepSeek Harness","status":"counted","days":28,"tokens":1190000000,"cost":38.4,"note":"ccusage dsh · 142 个有用量会话 · 11 月入场"},{"key":"pi","name":"Pi","status":"counted","days":11,"tokens":220000000,"cost":1.1,"note":"ccusage pi · 34 个有用量会话 · 4–5 月试水"},{"key":"copilot","name":"Copilot CLI","status":"not_found","days":0,"tokens":0,"cost":0,"note":"只有一次 58 秒后中止的会话，0 token（演示数据）"},{"key":"gemini","name":"Gemini CLI","status":"not_found","days":0,"tokens":0,"cost":0,"note":"只留下 gemini --version，没有会话或 token（演示数据）"}],"checks":[{"label":"100% 本地：","value":"日志扫描与渲染都在这台电脑上完成；单文件 HTML 不加载任何外部资源。"},{"label":"只读：","value":"只调用 ccusage 的只读输出，不修改原始日志或数据库。"},{"label":"无需 API Key：","value":"不登录账号；token 来自工具本地记录的 usage 字段。"},{"label":"可复算：","value":"页面内嵌完整 JSON；同一份数据可重新渲染、导出或生成不同配色。"},{"label":"费用非账单：","value":"API 估算价值不等于订阅实付，也不含免费额度与中转站。"}],"limitations":["只统计本机日志里仍然存在的记录；换过电脑、清过日志或没开启记录的部分不会出现，也不会补零或凭空估算。","1 月 1 日之前的用量不在本报告范围内；当前年份会截止到运行当天，不预测未来。","不同工具的 token 字段口径并不完全一致：多数来源的 totalTokens 与“四项相加”一致，OpenCode / Antigravity 等可能包含 reasoning token。本工具直接使用 ccusage 给出的 totalTokens，并在模型明细中按 modelBreakdowns 汇总。","费用不是账单。订阅（Claude Pro / ChatGPT 套餐等）、免费模型、账号池或中转站都可能让真实支出与 API 估算差很多。","同一段对话被复制到多个会话文件时，不同工具的原始日志可能重复记录；本工具依赖 ccusage 的官方去重逻辑，不会额外二次纠重。"],"demo_note":"演示数据：6 个计入来源 + 2 个只留痕来源；Copilot 与 Gemini 只展示初遇/来源表，不计入总量。"}}</script>
 <script>
 /* ============================================================
    AgentReceipt — app.js
@@ -966,8 +966,54 @@ table.data .muted-cell { color: var(--dim); }
    ============================================================ */
 (function () {
   'use strict';
-  const R = JSON.parse(document.getElementById('report-data').textContent);
-  const T = R.totals, FU = R.first_use || {}, AGENTS = (R.agents || []).slice(), MODELS = R.models || [], FAMILIES = R.families || [], MONTHLY = R.monthly || {};
+  // Report JSON may come from a hand-edited --input file. Coerce every value that is
+  // interpolated into markup or attributes (numbers, dates, year) before rendering.
+  const toNum = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
+  const cleanText = (v, max) => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').slice(0, max || 80);
+  const cleanDate = v => String(v == null ? '' : v).replace(/[^0-9A-Za-z .:+\-_/]/g, '').slice(0, 32);
+  function hardenReport(R) {
+    if (!R || typeof R !== 'object') return R;
+    const T = R.totals = R.totals || {};
+    for (const k of ['tokens', 'cost', 'sessions', 'active_days', 'prompts', 'tools', 'fresh', 'cache_read', 'cache_write', 'output', 'cache_share', 'models_count', 'unattributed', 'model_tokens', 'top_model_tokens', 'top_model_share', 'avg_tokens_per_active_day', 'avg_cost_per_active_day']) if (T[k] != null) T[k] = toNum(T[k]);
+    R.meta = R.meta || {};
+    R.meta.year = cleanText(R.meta.year, 12); R.meta.as_of = cleanDate(R.meta.as_of);
+    R.meta.mode = R.meta.mode === 'demo' ? 'demo' : 'local';
+    R.meta.timezone = cleanDate(R.meta.timezone || 'UTC'); R.meta.generated_at = cleanDate(R.meta.generated_at);
+    if (T.best_streak && typeof T.best_streak === 'object') { T.best_streak.days = toNum(T.best_streak.days); T.best_streak.start = cleanDate(T.best_streak.start); T.best_streak.end = cleanDate(T.best_streak.end); }
+    if (T.peak_day && typeof T.peak_day === 'object') { T.peak_day.date = cleanDate(T.peak_day.date); T.peak_day.tokens = toNum(T.peak_day.tokens); T.peak_day.cost = toNum(T.peak_day.cost); }
+    if (T.peak_month && typeof T.peak_month === 'object') { T.peak_month.month = cleanDate(T.peak_month.month); T.peak_month.tokens = toNum(T.peak_month.tokens); T.peak_month.cost = toNum(T.peak_month.cost); }
+    (Array.isArray(R.agents) ? R.agents : []).forEach(a => {
+      if (!a || typeof a !== 'object') return;
+      for (const k of ['tokens', 'cost', 'share_tokens', 'share_cost', 'active_days', 'sessions', 'fresh', 'cache_read', 'cache_write', 'output', 'unattributed', 'prompts', 'tools']) if (a[k] != null) a[k] = toNum(a[k]);
+      a.start = cleanDate(a.start); a.end = cleanDate(a.end);
+      a.monthly_tokens = (Array.isArray(a.monthly_tokens) ? a.monthly_tokens : []).slice(0, 12).map(toNum);
+      a.monthly_cost = (Array.isArray(a.monthly_cost) ? a.monthly_cost : []).slice(0, 12).map(toNum);
+    });
+    (Array.isArray(R.models) ? R.models : []).forEach(m => { if (m && typeof m === 'object') { m.tokens = toNum(m.tokens); m.share = toNum(m.share); } });
+    (Array.isArray(R.families) ? R.families : []).forEach(f => { if (f && typeof f === 'object') { f.tokens = toNum(f.tokens); f.share = toNum(f.share); } });
+    const FU = R.first_use;
+    if (FU && typeof FU === 'object') {
+      FU.day_number = toNum(FU.day_number); FU.active_days = toNum(FU.active_days); FU.first_day_tokens = toNum(FU.first_day_tokens);
+      FU.first_date = cleanDate(FU.first_date); FU.first_at = cleanDate(FU.first_at || FU.first_date);
+      (Array.isArray(FU.milestones) ? FU.milestones : []).forEach(m => { if (m && typeof m === 'object') { m.day = toNum(m.day); m.tokens = toNum(m.tokens); m.active_days = toNum(m.active_days); m.date = cleanDate(m.date); } });
+      if (FU.next_milestone && typeof FU.next_milestone === 'object') { FU.next_milestone.day = toNum(FU.next_milestone.day); FU.next_milestone.days_left = toNum(FU.next_milestone.days_left); FU.next_milestone.date = cleanDate(FU.next_milestone.date); }
+      (Array.isArray(FU.encounters) ? FU.encounters : []).forEach(e => { if (e && typeof e === 'object') { if (e.day != null) e.day = toNum(e.day); e.date = cleanDate(e.date); e.time = cleanDate(e.time); } });
+      if (FU.decade && typeof FU.decade === 'object') for (const k of ['tokens', 'sessions', 'prompts', 'tools', 'cost', 'active_days', 'start_year', 'end_year']) if (FU.decade[k] != null) FU.decade[k] = toNum(FU.decade[k]);
+    }
+    const M = R.monthly;
+    if (M && typeof M === 'object') {
+      M.tokens_total = (Array.isArray(M.tokens_total) ? M.tokens_total : []).slice(0, 12).map(toNum);
+      M.cost_total = (Array.isArray(M.cost_total) ? M.cost_total : []).slice(0, 12).map(toNum);
+      if (M.by_agent && typeof M.by_agent === 'object') for (const k of Object.keys(M.by_agent)) M.by_agent[k] = (Array.isArray(M.by_agent[k]) ? M.by_agent[k] : []).slice(0, 12).map(toNum);
+    }
+    if (R.audit && Array.isArray(R.audit.sources)) R.audit.sources.forEach(s => { if (s && typeof s === 'object') { s.days = toNum(s.days); s.tokens = toNum(s.tokens); s.cost = toNum(s.cost); } });
+    return R;
+  }
+  const safeColor = (c, fb) => /^#[0-9a-fA-F]{3,8}$/.test(String(c == null ? '' : c)) ? String(c) : (fb || '#5f6979');
+  const R = hardenReport(JSON.parse(document.getElementById('report-data').textContent));
+  const T = R.totals, FU = R.first_use || {}, MODELS = R.models || [], FAMILIES = R.families || [], MONTHLY = R.monthly || {};
+  // Colors come from report JSON (possibly hand-edited via --input): only allow plain hex values.
+  const AGENTS = (R.agents || []).map(a => Object.assign({}, a, { color: safeColor(a && a.color) }));
   const SUP = R.superlatives || {}, AUDIT = R.audit || {};
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -996,6 +1042,8 @@ table.data .muted-cell { color: var(--dim); }
   const topAgent = sortedAgents[0] || { name: '—', key: '', color: '#5f6979', tokens: 0, share_tokens: 0, cost: 0 };
   const topModel = MODELS[0] || { model: '—', tokens: 0, share: 0, family: '其他', agents: [] };
   const MODELS_COUNT = T.models_count || MODELS.length;
+  // Sum of the per-model breakdown; may be smaller than totals.tokens when totalTokens has an unattributed residual.
+  const MODEL_SUM = MODELS.reduce((s, m) => s + (Number(m.tokens) || 0), 0);
 
   /* ---------- helpers ---------- */
   const toastEl = $('#toast');
@@ -1053,6 +1101,23 @@ table.data .muted-cell { color: var(--dim); }
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
+  // totalTokens is authoritative; the four-part breakdown may not add up to it (e.g. reasoning tokens).
+  function tokenEquation() {
+    const parts = [`新输入 ${fmtTok(T.fresh)}`, `缓存读取 ${fmtTok(T.cache_read)}`, `缓存写入 ${fmtTok(T.cache_write)}`, `输出 ${fmtTok(T.output)}`];
+    const sum4 = (Number(T.fresh) || 0) + (Number(T.cache_read) || 0) + (Number(T.cache_write) || 0) + (Number(T.output) || 0);
+    const delta = T.unattributed != null ? (Number(T.unattributed) || 0) : ((Number(T.tokens) || 0) - sum4);
+    if (delta > 0) parts.push(`未拆解 / 推理 ${fmtTok(delta)}`);
+    else if (delta < 0) parts.push(`口径差 −${fmtTok(-delta)}`);
+    return { parts, delta };
+  }
+  function clipText(ctx, text, maxW) {
+    text = String(text == null ? '' : text);
+    if (maxW <= 0) return '';
+    if (ctx.measureText(text).width <= maxW) return text;
+    let lo = 0, hi = text.length;
+    while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (ctx.measureText(text.slice(0, mid) + '…').width <= maxW) lo = mid; else hi = mid - 1; }
+    return text.slice(0, Math.max(0, lo)) + '…';
+  }
 
   /* ---------- HERO ---------- */
   function renderHero() {
@@ -1062,16 +1127,27 @@ table.data .muted-cell { color: var(--dim); }
     if ($('#heroMode')) $('#heroMode').textContent = R.meta.mode === 'demo' ? 'DEMO · 合成演示数据' : 'LOCAL LOGS ONLY';
     set('heroDay', FU.day_number || '—'); set('heroFirstDate', FU.first_date || '—');
     set('heroAgentCount', String(sortedAgents.length || AGENTS.length));
-    set('heroTokensYi', String(Math.round((T.tokens || 0) / 1e8)));
-    set('heroTokensB', ((T.tokens || 0) / 1e9).toFixed(2));
+    const totalTok = Number(T.tokens) || 0;
+    const yiEl = $('#heroTokensYi');
+    if (yiEl) {
+      const em = yiEl.parentElement ? yiEl.parentElement.querySelector('em') : null;
+      if (totalTok >= 1e8) { const yi = totalTok / 1e8; yiEl.textContent = yi >= 10 ? Math.round(yi).toLocaleString('en-US') : yi.toFixed(1); if (em) em.style.display = ''; }
+      else { yiEl.textContent = fmtInt(totalTok); if (em) em.style.display = 'none'; }
+    }
+    const unit = $('#heroTokensUnit');
+    if (totalTok >= 1e9) { set('heroTokensB', (totalTok / 1e9).toFixed(2)); if (unit) unit.textContent = 'B'; }
+    else if (totalTok >= 1e6) { set('heroTokensB', (totalTok / 1e6).toFixed(2)); if (unit) unit.textContent = 'M'; }
+    else { set('heroTokensB', fmtInt(totalTok)); if (unit) unit.textContent = 'tokens'; }
     set('heroTz', (R.meta.timezone || 'UTC+08').replace('Asia/Shanghai', 'UTC+08'));
     set('heroCost', fmtUsd(T.cost, 2));
     set('heroActive', (T.active_days || 0) + ' 天');
     set('heroSessions', T.sessions != null ? fmtInt(T.sessions) : '—');
-    set('heroTokensExact', `${fmtInt(T.tokens)} tokens = 新输入 ${fmtTok(T.fresh)} + 缓存读取 ${fmtTok(T.cache_read)} + 缓存写入 ${fmtTok(T.cache_write)} + 输出 ${fmtTok(T.output)}`);
-    const promptPart = T.prompts != null ? `、<b>${fmtInt(T.prompts)} 条 prompt</b>` : '';
+    set('heroTokensExact', `${fmtInt(T.tokens)} tokens = ${tokenEquation().parts.join(' + ')}`);
+    const leadParts = [`<b>${fmtInt(T.active_days)} 个活跃日</b>`];
+    if (T.sessions != null) leadParts.push(`<b>${fmtInt(T.sessions)} 个会话</b>`);
+    if (T.prompts) leadParts.push(`<b>${fmtInt(T.prompts)} 条 prompt</b>`);
     const lead = $('#heroLead');
-    if (lead) lead.innerHTML = `从 <b>${esc(FU.first_date || '—')}</b> 第一次使用，到 <b>${esc(R.meta.as_of || '—')}</b>：<b>${fmtInt(T.active_days)} 个活跃日</b>、<b>${fmtInt(T.sessions)} 个会话</b>${promptPart}。按 API 标价折算约 <em>${fmtUsd(T.cost, 2)}</em>（不是实付）——但每一笔都带收据。`;
+    if (lead) lead.innerHTML = `从 <b>${esc(FU.first_date || '—')}</b> 第一次使用，到 <b>${esc(R.meta.as_of || '—')}</b>：${leadParts.join('、')}。按 API 标价折算约 <em>${fmtUsd(T.cost, 2)}</em>（不是实付）——但每一笔都带收据。`;
     const bars = $('#heroBars');
     if (bars) {
       const top = sortedAgents.slice(0, 5); const max = (top[0] && top[0].tokens) || 1;
@@ -1091,7 +1167,7 @@ table.data .muted-cell { color: var(--dim); }
     if (tk) {
       const items = [
         `TOTAL TOKENS <b>${fmtTok(T.tokens)}</b>`, `EST. API VALUE <b>${fmtUsd(T.cost, 2)}</b>`, `ACTIVE DAYS <b>${T.active_days}</b>`,
-        `SESSIONS <b>${fmtInt(T.sessions)}</b>`, ...(T.prompts != null ? [`PROMPTS <b>${fmtInt(T.prompts)}</b>`] : []), ...(T.tools != null ? [`TOOL CALLS <b>${fmtInt(T.tools)}</b>`] : []),
+        ...(T.sessions != null ? [`SESSIONS <b>${fmtInt(T.sessions)}</b>`] : []), ...(T.prompts ? [`PROMPTS <b>${fmtInt(T.prompts)}</b>`] : []), ...(T.tools ? [`TOOL CALLS <b>${fmtInt(T.tools)}</b>`] : []),
         `TOP MODEL <b>${esc(topModel.model)} · ${fmtPct(topModel.share)}</b>`, `TOP AGENT <b>${esc(topAgent.name)} · ${fmtPct(topAgent.share_tokens)}</b>`,
         `CACHE READ <b>${fmtPct(T.cache_share)}</b>`, `PEAK DAY <b>${T.peak_day ? T.peak_day.date + ' · ' + fmtTok(T.peak_day.tokens) : '—'}</b>`,
         `FIRST USE <b>${esc(FU.first_at || FU.first_date || '—')}</b>`, R.meta.mode === 'demo' ? 'DEMO DATA · <b>SYNTHETIC</b>' : 'LOCAL ONLY · <b>ZERO UPLOAD</b>'
@@ -1128,7 +1204,7 @@ table.data .muted-cell { color: var(--dim); }
     const ENC = byId('firstEncounters');
     if (ENC) ENC.innerHTML = (FU.encounters || []).map(e => {
       const d = (e.date || '').slice(5).replace('-', '.') || e.date;
-      const color = e.color || '#5f6979';
+      const color = safeColor(e.color);
       return `<div class="enc-item ${esc(e.kind || 'real')}">
         <div class="enc-date"><b>${esc(d)}</b><small>第 ${e.day} 天</small></div>
         <div class="enc-rail"><i style="background:${esc(color)}"></i></div>
@@ -1163,15 +1239,18 @@ table.data .muted-cell { color: var(--dim); }
   /* ---------- 01 OVERVIEW ---------- */
   function renderOverview() {
     const sub = $('#overviewSub');
-    if (sub) sub.textContent = `${R.meta.year}-01-01 至 ${R.meta.as_of}。${sortedAgents.length} 个账本、${MODELS_COUNT} 个模型；${T.active_days} 天有 token${T.prompts != null ? '，' + fmtInt(T.prompts) + ' 条 prompt' : ''}。token = 新输入 + 缓存读取 + 缓存写入 + 输出；费用是估算/记录费用的混合口径，不是实付；缺数据的月份不补零。`;
+    if (sub) sub.textContent = `${R.meta.year}-01-01 至 ${R.meta.as_of}。${sortedAgents.length} 个账本、${MODELS_COUNT} 个模型；${T.active_days} 天有 token${T.prompts ? '，' + fmtInt(T.prompts) + ' 条 prompt' : ''}。总量以 ccusage totalTokens 为准，拆解为四项（不一致时单列差额）；费用是估算/记录费用的混合口径，不是实付；缺数据的月份不补零。`;
+    const eq = tokenEquation();
+    const tokV = Number(T.tokens) || 0;
+    const tokStat = tokV >= 1e9 ? { v: T.tokens, fmt: 'b', dec: 2, unit: 'B tokens' } : tokV >= 1e6 ? { v: tokV / 1e6, fmt: 'num', dec: 2, unit: 'M tokens' } : tokV >= 1e3 ? { v: tokV / 1e3, fmt: 'num', dec: 1, unit: 'K tokens' } : { v: tokV, fmt: 'int', unit: 'tokens' };
     const stats = [
-      { k: 'TOTAL TOKENS', v: T.tokens, fmt: 'b', dec: 2, unit: 'B tokens', n: `<b>${fmtInt(T.tokens)}</b> = 新输入 ${(T.fresh / 1e9).toFixed(2)}B + 缓存读取 ${(T.cache_read / 1e9).toFixed(2)}B + 缓存写入 ${(T.cache_write / 1e9).toFixed(2)}B + 输出 ${(T.output / 1e9).toFixed(2)}B（分项四舍五入）`, accent: true },
+      { k: 'TOTAL TOKENS', ...tokStat, n: `<b>${fmtInt(T.tokens)}</b> = ${eq.parts.join(' + ')}（分项四舍五入）`, accent: true },
       { k: '估算 API 价值 · 非实付', v: T.cost, fmt: 'usd', unit: '', n: '按 API 标价估算 / 记录；不等于账单，不应用来推真实单价' },
       { k: 'ACTIVE DAYS', v: T.active_days, fmt: 'int', unit: '天', n: `覆盖 ${R.meta.year} 年；最长连续 ${T.best_streak ? T.best_streak.days : 0} 天${T.best_streak && T.best_streak.start ? `（${T.best_streak.start} → ${T.best_streak.end}）` : ''}` }
     ];
     if (T.sessions != null) stats.push({ k: 'SESSIONS', v: T.sessions, fmt: 'int', unit: '个', n: T.sessions ? `单会话均值 ${fmtTok(T.tokens / T.sessions)} tokens · 平均每次活跃 ${fmtTok(T.avg_tokens_per_active_day)}` : '—' });
-    if (T.prompts != null) stats.push({ k: 'PROMPTS', v: T.prompts, fmt: 'int', unit: '条', n: `平均每条 prompt 消耗 ${fmtTok(T.tokens / T.prompts)} tokens` });
-    if (T.tools != null) stats.push({ k: 'TOOL CALLS', v: T.tools, fmt: 'int', unit: '次', n: T.prompts != null ? `平均每条 prompt ${(T.tools / T.prompts).toFixed(1)} 次工具调用` : '工具调用总数' });
+    if (T.prompts) stats.push({ k: 'PROMPTS', v: T.prompts, fmt: 'int', unit: '条', n: `平均每条 prompt 消耗 ${fmtTok(T.tokens / T.prompts)} tokens` });
+    if (T.tools) stats.push({ k: 'TOOL CALLS', v: T.tools, fmt: 'int', unit: '次', n: T.prompts ? `平均每条 prompt ${(T.tools / T.prompts).toFixed(1)} 次工具调用` : '工具调用总数' });
     stats.push({ k: 'MODELS USED', v: MODELS_COUNT, fmt: 'int', unit: '个', n: FAMILIES.slice(0, 3).map(f => `${f.family} ${fmtPct(f.share)}`).join(' · ') });
     stats.push({ k: 'CACHE SHARE', v: T.cache_share, fmt: 'num', dec: 1, unit: '%', n: `缓存读取 ${fmtTok(T.cache_read)}，新输入只有 ${fmtTok(T.fresh)}` });
     const grid = $('#statGrid');
@@ -1192,9 +1271,9 @@ table.data .muted-cell { color: var(--dim); }
       const second = sortedAgents[1];
       const dom = FAMILIES.filter(f => !['OpenAI', 'Anthropic', 'Google'].includes(f.family)).reduce((s, f) => s + f.share, 0);
       const list = [
-        `<b>${esc(topAgent.name)} 是今年的主力工位</b>：${fmtTok(topAgent.tokens)} tokens（${fmtPct(topAgent.share_tokens)}）${second ? `，第二名 ${esc(second.name)} 以 ${fmtTok(second.tokens)} 紧随其后` : ''}。${T.tools != null ? `全年触发 <b>${fmtInt(T.tools)}</b> 次工具调用，` : ''}平均每次活跃 ${fmtTok(T.avg_tokens_per_active_day)} tokens。`,
+        `<b>${esc(topAgent.name)} 是今年的主力工位</b>：${fmtTok(topAgent.tokens)} tokens（${fmtPct(topAgent.share_tokens)}）${second ? `，第二名 ${esc(second.name)} 以 ${fmtTok(second.tokens)} 紧随其后` : ''}。${T.tools ? `全年触发 <b>${fmtInt(T.tools)}</b> 次工具调用，` : ''}平均每次活跃 ${fmtTok(T.avg_tokens_per_active_day)} tokens。`,
         `<b>${esc(topModel.model)} 当选年度模型</b>：${fmtTok(topModel.tokens)} tokens，占全年 ${fmtPct(topModel.share)}；${FAMILIES[0] ? `${esc(FAMILIES[0].family)} 家族拿下 ${fmtPct(FAMILIES[0].share)}` : ''}，OpenAI / Anthropic / Google 之外合计约 ${dom.toFixed(1)}%。`,
-        `<b>${fmtPct(T.cache_share)} 的 token 是旧账重读</b>：缓存读取 ${fmtTok(T.cache_read)}，新输入只有 ${fmtTok(T.fresh)}、输出 ${fmtTok(T.output)}。${T.prompts != null ? `平均每条 prompt 消耗 ${fmtTok(T.tokens / T.prompts)} tokens；` : ''}上下文越滚越厚，账单被缓存压住了。`,
+        `<b>${fmtPct(T.cache_share)} 的 token 是旧账重读</b>：缓存读取 ${fmtTok(T.cache_read)}，新输入只有 ${fmtTok(T.fresh)}、输出 ${fmtTok(T.output)}。${T.prompts ? `平均每条 prompt 消耗 ${fmtTok(T.tokens / T.prompts)} tokens；` : ''}上下文越滚越厚，账单被缓存压住了。${eq.delta > 0 ? `另有 ${fmtTok(eq.delta)} 是未拆解 / 推理差额，未混进四项。` : ''}`,
         `<b>节奏有高峰也有断档</b>：峰值月 ${esc(T.peak_month ? T.peak_month.month : '—')} 用了 ${fmtTok(T.peak_month ? T.peak_month.tokens : 0)}（占全年 ${fmtPct(T.peak_month ? T.peak_month.tokens / T.tokens * 100 : 0)}），峰值日 ${esc(T.peak_day ? T.peak_day.date : '—')} 单日 ${fmtTok(T.peak_day ? T.peak_day.tokens : 0)}；最长连续 ${T.best_streak ? T.best_streak.days : 0} 天${SUP.longest_gap ? `，最长断档 ${SUP.longest_gap.days} 天` : ''}。`
       ];
       findings.innerHTML = list.map((t, i) => `<div class="finding reveal" style="transition-delay:${i * 60}ms"><div class="idx">0${i + 1}</div><div class="t">${t}</div></div>`).join('');
@@ -1209,7 +1288,8 @@ table.data .muted-cell { color: var(--dim); }
       labels.forEach((_, i) => { sortedAgents.forEach(a => { totals[i] += Number(series[a.key][i]) || 0; }); });
       const max = Math.max(1, ...totals);
       const W = 1000, H = 300, padL = 56, padR = 12, padT = 16, padB = 30, cw = (W - padL - padR) / 12, ph = H - padT - padB;
-      const fmtAxis = v => mode === 'cost' ? (v >= 1000 ? '$' + (v / 1000).toFixed(1) + 'k' : '$' + Math.round(v)) : (v / 1e9).toFixed(v >= 10e9 ? 0 : 1) + 'B';
+      const fmtAxisTok = v => { if (v <= 0) return '0'; if (v >= 1e9) return (v / 1e9).toFixed(v >= 10e9 ? 0 : 1) + 'B'; if (v >= 1e6) return (v / 1e6).toFixed(v >= 10e6 ? 0 : 1) + 'M'; if (v >= 1e3) return Math.round(v / 1e3) + 'K'; return Math.round(v).toString(); };
+      const fmtAxis = v => mode === 'cost' ? (v <= 0 ? '$0' : v >= 1000 ? '$' + (v / 1000).toFixed(1) + 'k' : '$' + (v >= 10 ? Math.round(v) : v.toFixed(2))) : fmtAxisTok(v);
       const grid = [0, 0.25, 0.5, 0.75, 1].map(t => { const y = padT + ph * (1 - t); return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border-soft)"/><text x="${padL - 8}" y="${y + 3}" text-anchor="end" class="axis-label">${fmtAxis(max * t)}</text>`; }).join('');
       let bars = '';
       for (let i = 0; i < 12; i++) {
@@ -1220,7 +1300,7 @@ table.data .muted-cell { color: var(--dim); }
           const tip = `${a.name} · ${labels[i]} 月：${mode === 'cost' ? fmtUsd(v, 2) : fmtTok(v)} tokens`;
           bars += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(1, h)}" rx="2" fill="${a.color}" opacity=".92"><title>${esc(tip)}</title></rect>`;
         });
-        if (totals[i] > 0) bars += `<text x="${x + bw / 2}" y="${padT + ph - acc / max * ph - 6}" text-anchor="middle" class="axis-label" style="fill:var(--muted)">${mode === 'cost' ? '$' + Math.round(totals[i]) : (totals[i] / 1e9).toFixed(1) + 'B'}</text>`;
+        if (totals[i] > 0) bars += `<text x="${x + bw / 2}" y="${padT + ph - acc / max * ph - 6}" text-anchor="middle" class="axis-label" style="fill:var(--muted)">${mode === 'cost' ? fmtUsd(totals[i], totals[i] >= 100 ? 0 : 2) : fmtTok(totals[i])}</text>`;
         bars += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" class="axis-label">${labels[i]}月</text>`;
       }
       const chart = $('#trendChart');
@@ -1300,9 +1380,15 @@ table.data .muted-cell { color: var(--dim); }
     set('modelsCount', String(MODELS_COUNT));
     set('modelsDomestic', `国产模型占 ${dom.toFixed(1)}%`);
     const sub = $('#modelsSub');
-    if (sub) sub.textContent = `按 token 算，不按次数。${FAMILIES.slice(0, 5).map(f => `${f.family} ${fmtPct(f.share)}`).join(' · ')}。模型归属一律按每条日志里的 model 字段，不按 Agent 名字猜。`;
+    if (sub) {
+      let txt = `按 token 算，不按次数。${FAMILIES.slice(0, 5).map(f => `${f.family} ${fmtPct(f.share)}`).join(' · ')}。模型归属一律按每条日志里的 model 字段，不按 Agent 名字猜。`;
+      const gap = (Number(T.tokens) || 0) - MODEL_SUM;
+      if (MODEL_SUM > 0 && Math.abs(gap) >= 1) txt += `模型明细合计 ${fmtTok(MODEL_SUM)}，与全年总量相差 ${fmtTok(Math.abs(gap))}，差额没有归入任何模型。`;
+      sub.textContent = txt;
+    }
     const fams = FAMILIES.filter(f => f.tokens > 0);
-    makeDonut($('#familyDonut'), fams.slice(0, 8).map(f => ({ label: f.family, value: f.tokens, color: familyColor(f.family) })), fmtTok(T.tokens), 'TOKENS');
+    // Donut slices add up to the model breakdown total, not necessarily to totals.tokens.
+    makeDonut($('#familyDonut'), fams.slice(0, 8).map(f => ({ label: f.family, value: f.tokens, color: familyColor(f.family) })), fmtTok(MODEL_SUM > 0 ? MODEL_SUM : T.tokens), 'TOKENS');
     const fl = $('#familyLegend');
     if (fl) fl.innerHTML = fams.slice(0, 8).map(f => `<div class="legend-item"><i style="background:${familyColor(f.family)}"></i><span class="nm">${esc(f.family)}</span><b>${fmtTok(f.tokens)}</b><span class="pc">${fmtPct(f.share)}</span></div>`).join('');
     const king = $('#modelKing');
@@ -1320,21 +1406,23 @@ table.data .muted-cell { color: var(--dim); }
     const el = $('#receiptPaper');
     if (el) {
       const lines = sortedAgents.map(a => `<div class="rp-line"><span class="n"><i style="background:${a.color}"></i>${esc(a.name)}</span><span class="t">${fmtTok(a.tokens)} tok</span><span class="c">${fmtUsd(a.cost, 2)}</span></div>`).join('');
+      const yearHtml = esc(R.meta.year), eq = tokenEquation();
       let barcode = ''; const seed = 'agentreceipt-' + R.meta.year + '-' + T.tokens; let h = 0;
       for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
       for (let i = 0; i < 46; i++) { h = (h * 1103515245 + 12345) >>> 0; const w = [2, 2, 4, 6, 2, 8, 2, 3][h % 8]; barcode += `<i style="width:${w}px"></i>`; }
-      el.innerHTML = `<div class="rp-head"><div class="rp-brand">AI 打工结算单 · ${R.meta.year} 年度</div><div class="rp-sub">AGENTRECEIPT · ONE HUMAN × ${sortedAgents.length} AGENTS</div></div>
-        <div class="rp-meta"><span>NO. ${R.meta.year}-${String(FU.day_number || 0).padStart(3, '0')}</span><span>${esc(R.meta.as_of)} · 本地生成</span></div>
+      el.innerHTML = `<div class="rp-head"><div class="rp-brand">AI 打工结算单 · ${yearHtml} 年度</div><div class="rp-sub">AGENTRECEIPT · ONE HUMAN × ${sortedAgents.length} AGENTS</div></div>
+        <div class="rp-meta"><span>NO. ${yearHtml}-${String(FU.day_number || 0).padStart(3, '0')}</span><span>${esc(R.meta.as_of)} · 本地生成</span></div>
         <div class="rp-lines">${lines}</div><div class="rp-sep"></div>
         <div class="rp-total"><span>合计 · TOTAL</span><span class="amt">${fmtTok(T.tokens)} · ${fmtUsd(T.cost, 2)}</span></div>
         <div class="rp-kv"><span>其中缓存重读 cache read</span><b>${fmtTok(T.cache_read)} · ${fmtPct(T.cache_share)}</b></div>
         <div class="rp-kv"><span>新输入 fresh input</span><b>${fmtTok(T.fresh)}</b></div>
         <div class="rp-kv"><span>缓存写入 cache write</span><b>${fmtTok(T.cache_write)}</b></div>
         <div class="rp-kv"><span>输出 output</span><b>${fmtTok(T.output)}</b></div>
+        ${eq.delta !== 0 ? `<div class="rp-kv"><span>${eq.delta > 0 ? '未拆解 / 推理差额' : '口径差（四项之和大于总量）'}</span><b>${eq.delta > 0 ? '+' : '−'}${fmtTok(Math.abs(eq.delta))}</b></div>` : ''}
         <div class="rp-kv"><span>实付金额</span><b>???（订阅 / 免费额度 / 账号切换）</b></div>
         <div class="rp-sep"></div>
         <div class="rp-kv"><span>活跃天数 / 会话</span><b>${fmtInt(T.active_days)} 天 / ${T.sessions != null ? fmtInt(T.sessions) + ' 个' : '—'}</b></div>
-        ${T.prompts != null ? `<div class="rp-kv"><span>Prompt${T.tools != null ? ' / 工具调用' : ''}</span><b>${fmtInt(T.prompts)} 条${T.tools != null ? ` / ${fmtInt(T.tools)} 次` : ''}</b></div>` : ''}
+        ${T.prompts ? `<div class="rp-kv"><span>Prompt${T.tools ? ' / 工具调用' : ''}</span><b>${fmtInt(T.prompts)} 条${T.tools ? ` / ${fmtInt(T.tools)} 次` : ''}</b></div>` : ''}
         ${R.meta.mode === 'demo' ? '<div class="rp-kv"><span>数据属性</span><b>合成演示数据（非真实个人日志）</b></div>' : ''}
         <div class="rp-barcode">${barcode}</div>
         <div class="rp-foot">费用为 API 估算/记录费用的混合口径，不代表实际支付；分项四舍五入，合计可能相差 $0.01<br>${R.meta.mode === 'demo' ? 'DEMO DATA · ' : ''}谢谢惠顾，明年少熬点夜。</div>`;
@@ -1348,7 +1436,7 @@ table.data .muted-cell { color: var(--dim); }
       if (SUP.longest_gap) sup.push(['最长断档', `${SUP.longest_gap.days} 天`, `${SUP.longest_gap.from} → ${SUP.longest_gap.to}`]);
       if (SUP.latest_hour != null) sup.push(['最晚收工', `${String(SUP.latest_hour).padStart(2, '0')}:00 后`, `这一小时还有 ${fmtInt(SUP.latest_hour_events || 0)} 条交互事件`]);
       if (SUP.peak_cost_day) sup.push(['最烧钱的一天', fmtUsd(SUP.peak_cost_day.cost, 2), `${SUP.peak_cost_day.date} · 估算 API 价值`]);
-      if (SUP.busiest_weekday) sup.push(['最忙的星期', SUP.busiest_weekday, `按全年 token 总量 · ${SUP.busiest_weekday_note || '周一至周日'}逐日汇总`]);
+      if (SUP.busiest_weekday) sup.push(['最忙的星期', SUP.busiest_weekday, `按全年 token 总量 · ${SUP.busiest_weekday_note || '按星期几（周一至周日）'}汇总`]);
       if (T.sessions) sup.push(['单会话均值', fmtTok(T.tokens / T.sessions), `全年 ${fmtInt(T.sessions)} 个会话`]);
       if (T.best_streak) sup.push(['最长连击', `${T.best_streak.days} 天`, `${T.best_streak.start} → ${T.best_streak.end}`]);
       supEl.innerHTML = sup.slice(0, 4).map(s => `<div class="sup"><div class="sk">${esc(s[0])}</div><div class="sv">${esc(s[1])}</div><div class="sn">${esc(s[2])}</div></div>`).join('');
@@ -1359,11 +1447,13 @@ table.data .muted-cell { color: var(--dim); }
       if (!out) return;
       const raw = parseFloat(input ? input.value : '');
       if (!raw || raw <= 0) { out.innerHTML = '填个数字试试：今年到底回本了几倍？'; return; }
+      const cost = Number(T.cost) || 0;
+      if (cost <= 0) { out.innerHTML = '今年记录到的 API 估算价值是 <b>$0</b>（可能全部走免费 / 套餐额度，或日志没有价格），算不出回本倍数。'; return; }
       const rate = cur && cur.value === 'CNY' ? 7.2 : 1;
       const paidUsd = raw / rate;
-      const ratio = T.cost / paidUsd;
+      const ratio = cost / paidUsd;
       const verdict = ratio >= 10 ? '血赚，建议给 AI 加鸡腿。' : ratio >= 3 ? '值回票价，明年还能再战。' : ratio >= 1 ? '回本了，刚好没白忙。' : '没回本——但快乐无价。';
-      out.innerHTML = `API 估算价值 ${fmtUsd(T.cost, 2)} ÷ 实付 ${fmtUsd(paidUsd, 2)} ≈ <b>${ratio.toFixed(1)}×</b><br>${verdict}`;
+      out.innerHTML = `API 估算价值 ${fmtUsd(cost, 2)} ÷ 实付 ${fmtUsd(paidUsd, 2)} ≈ <b>${ratio.toFixed(1)}×</b><br>${verdict}`;
     }
     if (input) input.addEventListener('input', calcRoi);
     if (cur) cur.addEventListener('change', () => { if (sym) sym.textContent = cur.value === 'CNY' ? '¥' : '$'; calcRoi(); });
@@ -1377,16 +1467,20 @@ table.data .muted-cell { color: var(--dim); }
     const aOpts = shuffleSeeded(agentsForOpts.slice(0, Math.min(4, agentsForOpts.length)), 202601 + agentsForOpts.length);
     const modelNames = MODELS.map(m => m.model);
     const mOpts = shuffleSeeded(modelNames.slice(0, Math.min(4, modelNames.length)), 202602 + modelNames.length);
-    const costSorted = sortedAgents.length ? null : null;
     const months = (MONTHLY.labels || []).map((lab, i) => ({ lab, i, cost: (MONTHLY.cost_total || [])[i] || 0, tokens: (MONTHLY.tokens_total || [])[i] || 0 })).filter(x => x.tokens > 0 || x.cost > 0);
-    const byCost = months.slice().sort((a, b) => b.cost - a.cost); const peakM = byCost[0] || { lab: '—', cost: 0, i: 0 };
+    const useCostQ = (Number(T.cost) || 0) > 0;
+    const sortKey = useCostQ ? 'cost' : 'tokens';
+    const byPeak = months.slice().sort((a, b) => b[sortKey] - a[sortKey]); const peakM = byPeak[0] || { lab: '—', cost: 0, tokens: 0, i: 0 };
     const mLabel = lab => `${String(lab).slice(0, 4)} 年 ${parseInt(String(lab).slice(5), 10)} 月`;
-    const otherMonths = months.filter(m => m.lab !== peakM.lab).sort((a, b) => b.cost - a.cost).slice(0, 3);
+    const otherMonths = months.filter(m => m.lab !== peakM.lab).sort((a, b) => b[sortKey] - a[sortKey]).slice(0, 3);
     const monthOpts = shuffleSeeded([peakM].concat(otherMonths).map(m => m.lab), 202603 + months.length);
+    const q3 = useCostQ
+      ? { k: 'Q3 · BIGGEST BILL', q: '今年估算 API 价值最高的月份是？', opts: monthOpts.map(l => mLabel(l)), a: mLabel(peakM.lab), why: `${mLabel(peakM.lab)} 估算 ${fmtUsd(peakM.cost, 2)}，占全年估算价值的 ${fmtPct(peakM.cost / (T.cost || 1) * 100)}。` }
+      : { k: 'Q3 · BUSIEST MONTH', q: '今年 tokens 最多的月份是？', opts: monthOpts.map(l => mLabel(l)), a: mLabel(peakM.lab), why: `${mLabel(peakM.lab)} 用了 ${fmtTok(peakM.tokens)} tokens，占全年 ${fmtPct(peakM.tokens / (T.tokens || 1) * 100)}。今年记录的估算费用为 $0，所以这题改比用量。` };
     let qs = [
       { k: 'Q1 · TOP AGENT', q: '今年 token 最多的 Agent 是？', opts: aOpts, a: topAgentName, why: `${topAgentName} 吃掉 ${fmtTok(topAgent.tokens)} tokens，占全年 ${fmtPct(topAgent.share_tokens)}，估算费用 ${fmtUsd(topAgent.cost, 2)}。` },
       { k: 'Q2 · TOP MODEL', q: '今年用得最多的模型是？', opts: mOpts, a: topModel.model, why: `${topModel.model} 全年 ${fmtTok(topModel.tokens)} tokens，占 ${fmtPct(topModel.share)}；来自 ${esc(topModel.family || '')} 家族。` },
-      { k: 'Q3 · BIGGEST BILL', q: '今年估算 API 价值最高的月份是？', opts: monthOpts.map(l => mLabel(l)), a: mLabel(peakM.lab), why: `${mLabel(peakM.lab)} 估算 ${fmtUsd(peakM.cost, 2)}，占全年估算价值的 ${fmtPct(peakM.cost / (T.cost || 1) * 100)}。` }
+      q3
     ].filter(q => q.opts.length >= 2);
     if (!qs.length) { const sec = $('#guess'); if (sec) sec.style.display = 'none'; return; }
     let picked = qs.map(() => null), revealed = false;
@@ -1434,6 +1528,13 @@ table.data .muted-cell { color: var(--dim); }
   const MODEL_NAME = () => studio.hideModelNames ? '年度模型' : topModel.model;
   const YEAR = R.meta.year;
   const IS_DEMO = R.meta.mode === 'demo';
+  // Apply the studio privacy toggles to any free text that may mention money or model names.
+  const redactText = s => {
+    let out = String(s == null ? '' : s);
+    if (studio.hideUsd) out = out.replace(/[$¥€£]\s?\d[\d,]*(?:\.\d+)?/g, '••••');
+    if (studio.hideModelNames) { for (const m of MODELS.slice(0, 12)) { if (m && m.model) out = out.split(m.model).join('年度模型'); } }
+    return out;
+  };
 
   function rr(ctx, x, y, w, h, r) {
     r = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -1498,13 +1599,14 @@ table.data .muted-cell { color: var(--dim); }
     const rows = sortedAgents.slice(0, maxRows); const max = (rows[0] && rows[0].tokens) || 1;
     rows.forEach((a, i) => {
       const ry = y + i * rowH;
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = p.sub; ctx.font = `600 22px ${FONT_SANS}`;
-      ctx.fillText(a.name, x, ry);
-      ctx.textAlign = 'right'; ctx.fillStyle = p.ink; ctx.font = `700 23px ${FONT_MONO}`;
-      ctx.fillText(`${fmtTok(a.tokens)} · ${fmtPct(a.share_tokens)}`, x + W, ry);
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'right'; ctx.font = `700 23px ${FONT_MONO}`;
+      const val = `${fmtTok(a.tokens)} · ${fmtPct(a.share_tokens)}`, vw = ctx.measureText(val).width;
+      ctx.fillStyle = p.ink; ctx.fillText(val, x + W, ry);
+      ctx.textAlign = 'left'; ctx.fillStyle = p.sub; ctx.font = `600 22px ${FONT_SANS}`;
+      ctx.fillText(clipText(ctx, a.name, W - vw - 28), x, ry);
       rr(ctx, x, ry + 24, W, barH, barH / 2); ctx.fillStyle = p.track; ctx.fill();
       const bw = Math.max(8, W * a.tokens / max);
-      rr(ctx, x, ry + 24, bw, barH, barH / 2); ctx.fillStyle = a.color || p.accent; ctx.fill();
+      rr(ctx, x, ry + 24, bw, barH, barH / 2); ctx.fillStyle = safeColor(a.color, p.accent); ctx.fill();
     });
   }
   function drawPoster(ctx, W, H, p) {
@@ -1518,8 +1620,8 @@ table.data .muted-cell { color: var(--dim); }
     ctx.fillStyle = p.ink; ctx.font = `600 ${story ? 82 : 68}px ${FONT_SERIF}`;
     fitFont(ctx, `与 ${sortedAgents.length} 个 Agent 的一年`, W - M * 2, story ? 82 : 68, 600, FONT_SERIF);
     ctx.fillText(`与 ${sortedAgents.length} 个 Agent 的一年`, M, story ? 332 : 268);
-    // huge total
-    const totalStr = ((T.tokens || 0) / 1e9).toFixed(2) + 'B';
+    // huge total (adaptive units: 68.42B / 1.20M / 980K)
+    const totalStr = fmtTok(T.tokens);
     ctx.fillStyle = p.accent; ctx.font = `700 ${story ? 206 : 166}px ${FONT_MONO}`;
     fitFont(ctx, totalStr, W - M * 2, story ? 206 : 166, 700, FONT_MONO); ctx.fillText(totalStr, M - 6, story ? 536 : 408);
     ctx.fillStyle = p.sub; ctx.font = `600 23px ${FONT_MONO}`;
@@ -1535,8 +1637,8 @@ table.data .muted-cell { color: var(--dim); }
       ctx.textAlign = 'left';
     }
     // chips
-    const chips = [['ACTIVE DAYS', `${T.active_days} 天`], ['SESSIONS', fmtInt(T.sessions)], ['CACHE READ', fmtPct(T.cache_share)], ['FIRST CONTACT', `第 ${FU.day_number || '—'} 天`]];
-    drawChips(ctx, M, story ? 704 : 556, W - M * 2, p, chips, 4, story ? 124 : 108);
+    const chips = [['ACTIVE DAYS', `${T.active_days} 天`], ...(T.sessions != null ? [['SESSIONS', fmtInt(T.sessions)]] : []), ['CACHE READ', fmtPct(T.cache_share)], ['FIRST CONTACT', `第 ${FU.day_number || '—'} 天`]];
+    drawChips(ctx, M, story ? 704 : 556, W - M * 2, p, chips, chips.length, story ? 124 : 108);
     // agents
     ctx.textAlign = 'left'; ctx.fillStyle = p.accent2; ctx.font = `700 20px ${FONT_MONO}`; ctx.fillText('THE LEDGERS · 谁在替你打工', M, story ? 952 : 786);
     drawAgentBars(ctx, M, story ? 1008 : 832, W - M * 2, p, Math.min(4, sortedAgents.length), story ? 88 : 68, story ? 14 : 12);
@@ -1550,8 +1652,10 @@ table.data .muted-cell { color: var(--dim); }
     const fy = story ? H - 350 : H - 236;
     ctx.strokeStyle = p.line; ctx.beginPath(); ctx.moveTo(M, fy); ctx.lineTo(W - M, fy); ctx.stroke();
     ctx.textAlign = 'left'; ctx.fillStyle = p.accent; ctx.font = `700 19px ${FONT_MONO}`; ctx.fillText(`年度人格 · ${(R.persona && R.persona.en) || 'THE ORCHESTRATOR'}`, M, fy + 36);
-    ctx.fillStyle = p.ink; ctx.font = `600 54px ${FONT_SERIF}`; ctx.fillText((R.persona && R.persona.name) || '多线编排者', M, fy + 96);
-    ctx.fillStyle = p.sub; ctx.font = `500 20px ${FONT_MONO}`; ctx.fillText((R.persona && R.persona.tagline) || '验证驱动 · 成本敏感 · 多线并行', M, fy + 140);
+    const pName = (R.persona && R.persona.name) || '多线编排者';
+    ctx.fillStyle = p.ink; ctx.font = `600 54px ${FONT_SERIF}`; fitFont(ctx, pName, W - M * 2, 54, 600, FONT_SERIF); ctx.fillText(pName, M, fy + 96);
+    const pTag = redactText((R.persona && R.persona.tagline) || '验证驱动 · 成本敏感 · 多线并行');
+    ctx.fillStyle = p.sub; ctx.font = `500 20px ${FONT_MONO}`; ctx.fillText(clipText(ctx, pTag, W - M * 2), M, fy + 140);
     if (demoStamp) { ctx.textAlign = 'right'; ctx.fillStyle = p.accent2; ctx.font = `600 19px ${FONT_MONO}`; ctx.fillText(demoStamp, W - M, fy + 36); }
     drawFooter(ctx, W, H, M, p);
   }
@@ -1559,9 +1663,9 @@ table.data .muted-cell { color: var(--dim); }
     const M = 60; drawBg(ctx, W, H, p); drawBrand(ctx, W, M, p, 70);
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = p.accent; ctx.font = `700 18px ${FONT_MONO}`; ctx.fillText(`ANNUAL AI CODING YEARBOOK · ${YEAR}`, M, 148);
     ctx.fillStyle = p.ink; ctx.font = `600 46px ${FONT_SERIF}`; fitFont(ctx, `与 ${sortedAgents.length} 个 Agent 的一年`, W - M * 2, 46, 600, FONT_SERIF); ctx.fillText(`与 ${sortedAgents.length} 个 Agent 的一年`, M, 204);
-    const totalStr = ((T.tokens || 0) / 1e9).toFixed(2) + 'B';
-    ctx.fillStyle = p.accent; ctx.font = `700 132px ${FONT_MONO}`; ctx.fillText(totalStr, M - 4, 314);
-    ctx.fillStyle = p.sub; ctx.font = `600 19px ${FONT_MONO}`; ctx.fillText(`TOTAL TOKENS · ${T.active_days} 活跃日 · ${fmtInt(T.sessions)} 会话`, M, 388);
+    const totalStr = fmtTok(T.tokens);
+    ctx.fillStyle = p.accent; ctx.font = `700 132px ${FONT_MONO}`; fitFont(ctx, totalStr, W - M * 2 - 260, 132, 700, FONT_MONO); ctx.fillText(totalStr, M - 4, 314);
+    ctx.fillStyle = p.sub; ctx.font = `600 19px ${FONT_MONO}`; ctx.fillText(`TOTAL TOKENS · ${T.active_days} 活跃日${T.sessions != null ? ` · ${fmtInt(T.sessions)} 会话` : ''}`, M, 388);
     if (!studio.hideUsd) { ctx.textAlign = 'right'; ctx.fillStyle = p.ink; ctx.font = `700 30px ${FONT_MONO}`; ctx.fillText(fmtUsd(T.cost, 2), W - M, 300); ctx.fillStyle = p.dim; ctx.font = `500 16px ${FONT_MONO}`; ctx.fillText('EST. API VALUE', W - M, 332); }
     ctx.textAlign = 'left';
     drawAgentBars(ctx, M, 442, W - M * 2, p, Math.min(4, sortedAgents.length), 58, 10);
@@ -1572,7 +1676,8 @@ table.data .muted-cell { color: var(--dim); }
     ctx.fillStyle = p.ink; ctx.font = `700 26px ${FONT_MONO}`; fitFont(ctx, MODEL_NAME(), W - M * 2 - 240, 26, 700, FONT_MONO); ctx.fillText(MODEL_NAME(), M + 18, fy + 52);
     ctx.textAlign = 'right'; ctx.fillStyle = p.accent2; ctx.font = `700 21px ${FONT_MONO}`; ctx.fillText(`${fmtTok(topModel.tokens)} · ${fmtPct(topModel.share)}`, W - M - 18, fy + 40);
     ctx.textAlign = 'left'; ctx.fillStyle = p.accent; ctx.font = `700 17px ${FONT_MONO}`; ctx.fillText(`年度人格 · ${(R.persona && R.persona.en) || 'THE ORCHESTRATOR'}`, M, fy + 114);
-    ctx.fillStyle = p.ink; ctx.font = `600 44px ${FONT_SERIF}`; ctx.fillText((R.persona && R.persona.name) || '多线编排者', M, fy + 160);
+    const sqName = (R.persona && R.persona.name) || '多线编排者';
+    ctx.fillStyle = p.ink; ctx.font = `600 44px ${FONT_SERIF}`; fitFont(ctx, sqName, W - M * 2, 44, 600, FONT_SERIF); ctx.fillText(sqName, M, fy + 160);
     if (IS_DEMO) { ctx.textAlign = 'right'; ctx.fillStyle = p.accent2; ctx.font = `600 16px ${FONT_MONO}`; ctx.fillText('DEMO DATA · 合成演示', W - M, fy + 114); }
     ctx.strokeStyle = p.line; ctx.beginPath(); ctx.moveTo(M, H - 74); ctx.lineTo(W - M, H - 74); ctx.stroke();
     ctx.textAlign = 'left'; ctx.fillStyle = p.dim; ctx.font = `500 16px ${FONT_MONO}`; ctx.fillText('LOCAL ONLY · ZERO UPLOAD · NO PROMPTS', M, H - 44);
@@ -1596,13 +1701,18 @@ table.data .muted-cell { color: var(--dim); }
       ctx.fillStyle = p.sub; ctx.font = `600 28px ${FONT_MONO}`; ctx.fillText(`TOTAL TOKENS · ${YEAR}`, M, 820);
       ctx.strokeStyle = p.line; ctx.beginPath(); ctx.moveTo(M, 900); ctx.lineTo(W - M, 900); ctx.stroke();
       ctx.fillStyle = p.sub; ctx.font = `500 30px ${FONT_SANS}`;
-      ctx.fillText(`${T.active_days} 个活跃日 · ${fmtInt(T.sessions)} 个会话 · ${MODELS_COUNT} 个模型`, M, 960);
+      ctx.fillText(`${T.active_days} 个活跃日${T.sessions != null ? ` · ${fmtInt(T.sessions)} 个会话` : ''} · ${MODELS_COUNT} 个模型`, M, 960);
       ctx.fillText(`第一次使用：${FU.first_at || FU.first_date}（第 ${FU.day_number} 天）`, M, 1016);
       ctx.fillStyle = p.accent2; ctx.font = `700 28px ${FONT_MONO}`; ctx.fillText('YOUR AI CODING YEAR, WITH RECEIPTS.', M, 1110);
       foot();
     } else if (idx === 1) {
       title('先看三笔账。', 300, 74);
-      const rows = [['TOTAL TOKENS', fmtTok(T.tokens), '全年总量，含缓存读取'], ['EST. API VALUE', fmtUsd(T.cost, 2), '估算价值，不是实付'], ['ACTIVE DAYS', `${T.active_days} 天`, `最长连续 ${T.best_streak ? T.best_streak.days : 0} 天`], ['CACHE SHARE', fmtPct(T.cache_share), `缓存读取 ${fmtTok(T.cache_read)}`]];
+      const rows = [
+        ['TOTAL TOKENS', fmtTok(T.tokens), '全年总量，含缓存读取'],
+        ...(studio.hideUsd ? [] : [['EST. API VALUE', fmtUsd(T.cost, 2), '估算价值，不是实付']]),
+        ['ACTIVE DAYS', `${T.active_days} 天`, `最长连续 ${T.best_streak ? T.best_streak.days : 0} 天`],
+        ['CACHE SHARE', fmtPct(T.cache_share), `缓存读取 ${fmtTok(T.cache_read)}`]
+      ];
       rows.forEach((r, i) => {
         const y = 420 + i * 170; rr(ctx, M, y, W - M * 2, 140, 20); ctx.fillStyle = hexA(p.panel, .92); ctx.fill(); ctx.strokeStyle = p.line; ctx.lineWidth = 2; ctx.stroke();
         ctx.textAlign = 'left'; ctx.fillStyle = p.dim; ctx.font = `600 21px ${FONT_MONO}`; ctx.fillText(r[0], M + 26, y + 38);
@@ -1620,11 +1730,12 @@ table.data .muted-cell { color: var(--dim); }
       ctx.fillStyle = p.accent2; ctx.font = `700 30px ${FONT_MONO}`; ctx.fillText('MODEL OF THE YEAR', M, 420);
       ctx.fillStyle = p.ink; ctx.font = `700 74px ${FONT_MONO}`; fitFont(ctx, MODEL_NAME(), W - M * 2, 74, 700, FONT_MONO); ctx.fillText(MODEL_NAME(), M, 520);
       ctx.fillStyle = p.accent; ctx.font = `700 64px ${FONT_MONO}`; ctx.fillText(`${fmtTok(topModel.tokens)} · ${fmtPct(topModel.share)}`, M, 612);
-      ctx.fillStyle = p.sub; ctx.font = `500 24px ${FONT_MONO}`; ctx.fillText(`${topModel.family || ''} · 按日志 model 字段归属`, M, 668);
+      ctx.fillStyle = p.sub; ctx.font = `500 24px ${FONT_MONO}`; ctx.fillText(studio.hideModelNames ? '模型家族已隐藏 · 按 token 排序' : `${topModel.family || ''} · 按日志 model 字段归属`, M, 668);
       const top = MODELS.slice(0, 5); const max = (top[0] && top[0].tokens) || 1;
       top.forEach((m, i) => {
         const y = 770 + i * 92;
-        ctx.textAlign = 'left'; ctx.fillStyle = p.ink; ctx.font = `600 25px ${FONT_MONO}`; fitFont(ctx, m.model, 560, 25, 600, FONT_MONO); ctx.fillText(m.model, M, y);
+        const mLabel = studio.hideModelNames ? `模型 #${i + 1}` : m.model;
+        ctx.textAlign = 'left'; ctx.fillStyle = p.ink; ctx.font = `600 25px ${FONT_MONO}`; fitFont(ctx, mLabel, 560, 25, 600, FONT_MONO); ctx.fillText(mLabel, M, y);
         ctx.textAlign = 'right'; ctx.fillStyle = p.sub; ctx.font = `600 22px ${FONT_MONO}`; ctx.fillText(`${fmtTok(m.tokens)} · ${fmtPct(m.share)}`, W - M, y);
         rr(ctx, M, y + 22, W - M * 2, 12, 6); ctx.fillStyle = p.track; ctx.fill(); rr(ctx, M, y + 22, Math.max(6, (W - M * 2) * m.tokens / max), 12, 6); ctx.fillStyle = familyColor(m.family); ctx.fill();
       });
@@ -1657,8 +1768,9 @@ table.data .muted-cell { color: var(--dim); }
       ctx.fillStyle = p.accent; ctx.font = `700 28px ${FONT_MONO}`; ctx.fillText(`年度人格 · ${(R.persona && R.persona.en) || 'THE ORCHESTRATOR'}`, M, 330);
       ctx.fillStyle = p.ink; ctx.font = `600 116px ${FONT_SERIF}`; fitFont(ctx, (R.persona && R.persona.name) || '多线编排者', W - M * 2, 116, 600, FONT_SERIF); ctx.fillText((R.persona && R.persona.name) || '多线编排者', M, 490);
       ctx.fillStyle = p.sub; ctx.font = `500 30px ${FONT_SANS}`;
-      wrapLines(ctx, (R.persona && R.persona.tagline) || '', W - M * 2, 2).forEach((l, i) => ctx.fillText(l, M, 590 + i * 48));
-      const traits = (R.persona && R.persona.traits) || [];
+      wrapLines(ctx, redactText((R.persona && R.persona.tagline) || ''), W - M * 2, 2).forEach((l, i) => ctx.fillText(l, M, 590 + i * 48));
+      // Traits that quote a currency amount are dropped while "hide USD" is on.
+      const traits = ((R.persona && R.persona.traits) || []).filter(t => !studio.hideUsd || !/[$¥€£]\s?\d/.test(String(t))).map(redactText);
       traits.slice(0, 4).forEach((t, i) => {
         const y = 740 + i * 112; rr(ctx, M, y, W - M * 2, 88, 18); ctx.fillStyle = hexA(p.panel, .92); ctx.fill(); ctx.strokeStyle = p.line; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = p.accent; ctx.font = `700 22px ${FONT_MONO}`; ctx.fillText(String(i + 1).padStart(2, '0'), M + 24, y + 44);
@@ -1689,7 +1801,7 @@ table.data .muted-cell { color: var(--dim); }
     if (!studioCanvas || !studioCtx) return;
     const f = FORMATS[studio.format]; if (studioCanvas.width !== f.w || studioCanvas.height !== f.h) { studioCanvas.width = f.w; studioCanvas.height = f.h; }
     const p = themeById(studio.theme); drawShareCard(studioCtx, studio.format, p);
-    const label = $('#studioPreviewLabel'); if (label) label.textContent = `${f.label} · ${p.name.toUpperCase()}${studio.hideUsd ? ' · NO USD' : ''}`;
+    const label = $('#studioPreviewLabel'); if (label) label.textContent = `${f.label} · ${p.name.toUpperCase()}${studio.hideUsd ? ' · NO USD' : ''}${studio.hideModelNames ? ' · NO MODEL NAMES' : ''}`;
     $$('#formatTabs button').forEach(b => { const on = b.dataset.format === studio.format; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     $$('#themeList .theme-btn').forEach(b => { const on = b.dataset.theme === studio.theme; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
@@ -1749,7 +1861,7 @@ table.data .muted-cell { color: var(--dim); }
 
   /* ---------- 6s REEL ---------- */
   const REEL_DURATION = 6.4;
-  const reel = { raf: 0, playing: false, recording: false, recorder: null, chunks: [], audioCtx: null };
+  const reel = { raf: 0, playing: false, recording: false, recorder: null, chunks: [], audioCtx: null, stream: null };
   function drawReelFrame(ctx, W, H, t, p) {
     drawBg(ctx, W, H, p);
     const M = 44; const prog = Math.min(1, t / REEL_DURATION);
@@ -1775,8 +1887,8 @@ table.data .muted-cell { color: var(--dim); }
     if (t >= 1.2 && t < 2.7) {
       const a = sceneAlpha(1.2, 2.7); ctx.globalAlpha = a; const k = Math.min(1, (t - 1.2) / 0.9), e = 1 - Math.pow(1 - k, 3);
       ctx.textAlign = 'center'; ctx.fillStyle = p.sub; ctx.font = `600 18px ${FONT_MONO}`; ctx.fillText('TOTAL TOKENS · 全年总量', cx, 320);
-      const val = T.tokens * e; ctx.fillStyle = p.accent; ctx.font = `700 88px ${FONT_MONO}`; ctx.fillText((val / 1e9).toFixed(2) + 'B', cx, 430);
-      ctx.fillStyle = p.ink; ctx.font = `500 22px ${FONT_SANS}`; ctx.fillText(`${T.active_days} 个活跃日 · ${fmtInt(T.sessions)} 个会话 · ${MODELS_COUNT} 个模型`, cx, 520);
+      const val = T.tokens * e; ctx.fillStyle = p.accent; ctx.font = `700 88px ${FONT_MONO}`; fitFont(ctx, fmtTok(val), W - 88, 88, 700, FONT_MONO); ctx.fillText(fmtTok(val), cx, 430);
+      ctx.fillStyle = p.ink; ctx.font = `500 22px ${FONT_SANS}`; ctx.fillText(`${T.active_days} 个活跃日${T.sessions != null ? ` · ${fmtInt(T.sessions)} 个会话` : ''} · ${MODELS_COUNT} 个模型`, cx, 520);
       if (!studio.hideUsd) { ctx.fillStyle = p.sub; ctx.font = `600 20px ${FONT_MONO}`; ctx.fillText(`EST. API VALUE ${fmtUsd(T.cost, 2)} · 非实付`, cx, 568); }
       ctx.globalAlpha = 1;
     }
@@ -1786,10 +1898,14 @@ table.data .muted-cell { color: var(--dim); }
       ctx.textAlign = 'left'; ctx.fillStyle = p.accent; ctx.font = `700 16px ${FONT_MONO}`; ctx.fillText('THE LEDGERS · 谁在替你打工', M + 8, 310);
       const rows = sortedAgents.slice(0, 4); const max = (rows[0] && rows[0].tokens) || 1;
       rows.forEach((ag, i) => {
-        const y = 376 + i * 112; ctx.fillStyle = p.ink; ctx.font = `700 25px ${FONT_SANS}`; ctx.fillText(ag.name, M + 8, y);
-        ctx.textAlign = 'right'; ctx.fillStyle = p.accent; ctx.font = `700 22px ${FONT_MONO}`; ctx.fillText(`${fmtTok(ag.tokens)} · ${fmtPct(ag.share_tokens)}`, W - M - 8, y);
+        const y = 376 + i * 112;
+        ctx.textAlign = 'right'; ctx.fillStyle = p.accent; ctx.font = `700 22px ${FONT_MONO}`;
+        const val = `${fmtTok(ag.tokens)} · ${fmtPct(ag.share_tokens)}`, vw = ctx.measureText(val).width;
+        ctx.fillText(val, W - M - 8, y);
+        ctx.textAlign = 'left'; ctx.fillStyle = p.ink; ctx.font = `700 25px ${FONT_SANS}`;
+        ctx.fillText(clipText(ctx, ag.name, W - M * 2 - 16 - vw - 24), M + 8, y);
         rr(ctx, M + 8, y + 24, W - M * 2 - 16, 16, 8); ctx.fillStyle = p.track; ctx.fill();
-        rr(ctx, M + 8, y + 24, Math.max(10, (W - M * 2 - 16) * ag.tokens / max * e), 16, 8); ctx.fillStyle = ag.color || p.accent; ctx.fill(); ctx.textAlign = 'left';
+        rr(ctx, M + 8, y + 24, Math.max(10, (W - M * 2 - 16) * ag.tokens / max * e), 16, 8); ctx.fillStyle = safeColor(ag.color, p.accent); ctx.fill();
       });
       ctx.globalAlpha = 1;
     }
@@ -1809,7 +1925,7 @@ table.data .muted-cell { color: var(--dim); }
       const a = sceneAlpha(5.3, 7); ctx.globalAlpha = a; ctx.textAlign = 'center';
       ctx.fillStyle = p.accent; ctx.font = `700 17px ${FONT_MONO}`; ctx.fillText(`年度人格 · ${(R.persona && R.persona.en) || 'THE ORCHESTRATOR'}`, cx, 340);
       ctx.fillStyle = p.ink; ctx.font = `600 58px ${FONT_SERIF}`; fitFont(ctx, (R.persona && R.persona.name) || '多线编排者', W - 80, 58, 600, FONT_SERIF); ctx.fillText((R.persona && R.persona.name) || '多线编排者', cx, 426);
-      ctx.fillStyle = p.sub; ctx.font = `500 21px ${FONT_SANS}`; wrapLines(ctx, (R.persona && R.persona.tagline) || '', W - 110, 2).forEach((l, i) => ctx.fillText(l, cx, 496 + i * 32));
+      ctx.fillStyle = p.sub; ctx.font = `500 21px ${FONT_SANS}`; wrapLines(ctx, redactText((R.persona && R.persona.tagline) || ''), W - 110, 2).forEach((l, i) => ctx.fillText(l, cx, 496 + i * 32));
       ctx.fillStyle = p.accent; ctx.font = `700 24px ${FONT_MONO}`; ctx.fillText('这本账，带收据。', cx, 620);
       ctx.fillStyle = p.sub; ctx.font = `500 16px ${FONT_MONO}`; ctx.fillText('LOCAL ONLY · ZERO UPLOAD · OPEN SOURCE', cx, 758);
       ctx.fillStyle = p.ink; ctx.font = `600 17px ${FONT_MONO}`; ctx.fillText('github.com/emmmdty/agentreceipt', cx, 792);
@@ -1839,10 +1955,21 @@ table.data .muted-cell { color: var(--dim); }
     for (const m of list) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} }
     return '';
   }
+  // Single cleanup path for success, encoder error, start failure and re-entry: cancels the
+  // loop, stops every media track, closes the AudioContext (killing oscillators) and resets UI.
+  function cleanupReel() {
+    cancelAnimationFrame(reel.raf); reel.playing = false; reel.recording = false;
+    if (reel.stream) {
+      try { reel.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); } catch (e) {}
+      reel.stream = null;
+    }
+    if (reel.audioCtx) { try { reel.audioCtx.close(); } catch (e) {} reel.audioCtx = null; }
+    reel.recorder = null;
+    const btn = $('#recordReel'); if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || '● 录制 6 秒 Reel'; }
+  }
   async function recordReel() {
-    const c = $('#reelCanvas'); const status = $('#reelStatus'); if (!c) return;
-    if (reel.recording) return;
-    if (reel.playing) { cancelAnimationFrame(reel.raf); reel.playing = false; }
+    const c = $('#reelCanvas'); const status = $('#reelStatus'); if (!c || reel.recording) return;
+    cancelAnimationFrame(reel.raf); reel.playing = false;
     if (typeof MediaRecorder === 'undefined' || !c.captureStream) { if (status) status.textContent = '当前浏览器不支持画布录制，请用 Chrome / Edge / Firefox，或先下载故事套图 ZIP。'; toast('当前浏览器不支持录制'); return; }
     const mime = pickMime(); if (!mime) { if (status) status.textContent = '没有可用的视频编码器，请换 Chrome / Edge / Firefox 再试。'; return; }
     const p = themeById(studio.theme); const ctx = c.getContext('2d'); const W = c.width, H = c.height;
@@ -1853,26 +1980,48 @@ table.data .muted-cell { color: var(--dim); }
       if (AC) {
         audioCtx = new AC(); const dest = audioCtx.createMediaStreamDestination(); const gain = audioCtx.createGain(); gain.gain.value = 0.06; gain.connect(dest);
         [220, 330, 440].forEach((f, i) => { const o = audioCtx.createOscillator(); o.type = i === 2 ? 'triangle' : 'sine'; o.frequency.value = f; const g = audioCtx.createGain(); g.gain.value = 0.35; o.connect(g); g.connect(gain); o.start(); o.stop(audioCtx.currentTime + REEL_DURATION); });
-        const at = stream.getAudioTracks(); if (dest.stream.getAudioTracks()[0]) at.push(dest.stream.getAudioTracks()[0]);
         stream = new MediaStream([...stream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
       }
-    } catch (e) { audioCtx = null; }
-    let recorder; try { recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 }); } catch (e) { try { recorder = new MediaRecorder(stream); } catch (e2) { if (status) status.textContent = '录制初始化失败：' + e2.message; return; } }
-    reel.recording = true; reel.chunks = []; reel.recorder = recorder; reel.audioCtx = audioCtx;
-    const btn = $('#recordReel'); if (btn) { btn.disabled = true; btn.dataset.old = btn.textContent; btn.textContent = '● 录制中 0.0s'; }
+    } catch (e) {
+      audioCtx = null;
+      try { stream.getTracks().forEach(t => t.stop()); } catch (x) {}
+      stream = c.captureStream(30);
+    }
+    let recorder;
+    try { recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 }); }
+    catch (e) {
+      try { recorder = new MediaRecorder(stream); }
+      catch (e2) {
+        try { stream.getTracks().forEach(t => t.stop()); } catch (x) {}
+        try { if (audioCtx) audioCtx.close(); } catch (x) {}
+        if (status) status.textContent = '录制初始化失败：' + e2.message;
+        toast('录制初始化失败');
+        return;
+      }
+    }
+    reel.recording = true; reel.chunks = []; reel.recorder = recorder; reel.audioCtx = audioCtx; reel.stream = stream;
+    const btn = $('#recordReel'); if (btn) { btn.disabled = true; btn.dataset.label = btn.dataset.label || btn.textContent; btn.textContent = '● 录制中 0.0s'; }
+    let start = 0, failed = false;
     const tick = () => { if (btn && reel.recording) btn.textContent = `● 录制中 ${Math.min(REEL_DURATION, (performance.now() - start) / 1000).toFixed(1)}s`; };
     recorder.ondataavailable = e => { if (e.data && e.data.size) reel.chunks.push(e.data); };
-    recorder.onstop = () => {
-      reel.recording = false; cancelAnimationFrame(reel.raf); reel.playing = false;
-      const blob = new Blob(reel.chunks, { type: mime.split(';')[0] }); const ext = mime.includes('mp4') ? 'mp4' : 'webm';
-      if (blob.size > 0) { downloadBlob(blob, `agentreceipt-${YEAR}-reel.${ext}`); if (status) status.textContent = `✓ 已导出 ${ext.toUpperCase()}（${(blob.size / 1024 / 1024).toFixed(1)} MB），已开始下载。`; toast('Reel 已生成'); }
-      else if (status) status.textContent = '录制结果为空，请换浏览器或降低页面负载后重试。';
-      if (btn) { btn.disabled = false; btn.textContent = btn.dataset.old || '● 录制 6 秒 Reel'; }
-      if (reel.audioCtx) { try { reel.audioCtx.close(); } catch (e) {} reel.audioCtx = null; }
+    recorder.onerror = e => {
+      failed = true; const msg = (e && e.error && e.error.message) || '未知错误';
+      if (status) status.textContent = '录制出错：' + msg + '。请换 Chrome / Edge / Firefox，或先下载故事套图 ZIP。'; toast('Reel 录制失败');
+      try { if (recorder.state !== 'inactive') recorder.stop(); } catch (x) {}
+      cleanupReel();
     };
-    drawReelFrame(ctx, W, H, 0, p); recorder.start(200);
-    const start = performance.now();
-    function loop(now) { if (!reel.recording) return; const t = (now - start) / 1000; drawReelFrame(ctx, W, H, Math.min(t, REEL_DURATION), p); tick(); if (t < REEL_DURATION) reel.raf = requestAnimationFrame(loop); else { try { recorder.stop(); } catch (e) { reel.recording = false; } } }
+    recorder.onstop = () => {
+      if (!failed) {
+        const blob = new Blob(reel.chunks, { type: mime.split(';')[0] }); const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+        if (blob.size > 0) { downloadBlob(blob, `agentreceipt-${YEAR}-reel.${ext}`); if (status) status.textContent = `✓ 已导出 ${ext.toUpperCase()}（${(blob.size / 1024 / 1024).toFixed(1)} MB），已开始下载。`; toast('Reel 已生成'); }
+        else if (status) status.textContent = '录制结果为空，请换浏览器或降低页面负载后重试。';
+      }
+      cleanupReel();
+    };
+    try { drawReelFrame(ctx, W, H, 0, p); recorder.start(200); }
+    catch (e) { if (status) status.textContent = '无法开始录制：' + e.message; toast('Reel 录制失败'); cleanupReel(); return; }
+    start = performance.now();
+    function loop(now) { if (!reel.recording) return; const t = (now - start) / 1000; drawReelFrame(ctx, W, H, Math.min(t, REEL_DURATION), p); tick(); if (t < REEL_DURATION) reel.raf = requestAnimationFrame(loop); else { try { recorder.stop(); } catch (e) { failed = true; cleanupReel(); } } }
     reel.raf = requestAnimationFrame(loop);
   }
   function initReel() {
@@ -1888,7 +2037,7 @@ table.data .muted-cell { color: var(--dim); }
   /* ---------- 07 METHOD ---------- */
   function renderMethod() {
     const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-    set('auditTokenRule', AUDIT.token_rule || 'total = 新输入 + 缓存读取 + 缓存写入 + 输出。');
+    set('auditTokenRule', AUDIT.token_rule || 'total 以 ccusage totalTokens 为准；四项拆解 = 新输入 + 缓存读取 + 缓存写入 + 输出，差额单列为未拆解 / 推理。');
     set('auditCostRule', AUDIT.cost_rule || '费用按 API 标价估算，不是实付。');
     const checks = $('#auditChecks');
     if (checks) checks.innerHTML = (AUDIT.checks || []).map(c => `<div class="audit-check"><i>✓</i><span><b>${esc(c.label)}</b> ${esc(c.value)}</span></div>`).join('');

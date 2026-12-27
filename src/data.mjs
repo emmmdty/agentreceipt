@@ -142,15 +142,16 @@ export function buildReportFromSources(results, opts = {}) {
     const dates = days.map(d => d.date).sort();
     let sessions = null;
     if (res.sessionsKnown && (res.sessions || []).length > 0) { sessions = res.sessions.filter(s => num(s.totalTokens) > 0).length; sessionsKnownAny = true; sessionsSum += sessions; }
+    const aTok = Math.round(tokens), aFresh = Math.round(comp.fresh), aCr = Math.round(comp.cache_read), aCw = Math.round(comp.cache_write), aOut = Math.round(comp.output);
     agents.push({
       key: res.key, name: meta.name, short: meta.short || meta.name, color: meta.color || '#5f6979', description: meta.desc || `通过 ccusage 读取的本地来源（${meta.name}）。`,
-      tokens: Math.round(tokens), cost, share_tokens: 0, share_cost: 0, active_days: activeDays, sessions,
+      tokens: aTok, cost, share_tokens: 0, share_cost: 0, active_days: activeDays, sessions,
       start: dates[0], end: dates[dates.length - 1], monthly_tokens, monthly_cost, monthly_avg_cost: round2(cost / Math.max(1, activeDays)),
       avg_tokens_per_active_day: Math.round(tokens / Math.max(1, activeDays)),
-      fresh: Math.round(comp.fresh), cache_read: Math.round(comp.cache_read), cache_write: Math.round(comp.cache_write), output: Math.round(comp.output),
+      fresh: aFresh, cache_read: aCr, cache_write: aCw, output: aOut, unattributed: aTok - (aFresh + aCr + aCw + aOut),
       top_models: [...localModels.values()].sort((a, b) => b.tokens - a.tokens).slice(0, 8).map(m => ({ model: m.model, tokens: Math.round(m.tokens), family: m.family }))
     });
-    auditSources.push({ key: res.key, name: meta.name, status: 'counted', days: activeDays, tokens: Math.round(tokens), cost, note: meta.note + (sessions != null ? ` · ${fmtInt(sessions)} 个有用量会话` : '') });
+    auditSources.push({ key: res.key, name: meta.name, status: 'counted', days: activeDays, tokens: aTok, cost, note: meta.note + (sessions != null ? ` · ${fmtInt(sessions)} 个有用量会话` : '') + ((aTok - (aFresh + aCr + aCw + aOut)) ? ` · totalTokens 与四项之和相差 ${fmtInt(aTok - (aFresh + aCr + aCw + aOut))}` : '') });
   });
   if (!agents.length) return null;
 
@@ -185,11 +186,12 @@ export function buildReportFromSources(results, opts = {}) {
 
   // models & families
   const modelsAll = [...modelAgg.values()].sort((a, b) => b.tokens - a.tokens);
-  const modelTotal = modelsAll.reduce((s, m) => s + m.tokens, 0) || 1;
-  const models = modelsAll.map(m => ({ model: m.model, family: m.family, tokens: Math.round(m.tokens), share: round2(m.tokens / modelTotal * 100), fresh: Math.round(m.fresh), cache_read: Math.round(m.cache_read), cache_write: Math.round(m.cache_write), output: Math.round(m.output), agents: [...m.agents] }));
+  const shareDen = totalTokens || 1;
+  const models = modelsAll.map(m => ({ model: m.model, family: m.family, tokens: Math.round(m.tokens), share: round2(m.tokens / shareDen * 100), fresh: Math.round(m.fresh), cache_read: Math.round(m.cache_read), cache_write: Math.round(m.cache_write), output: Math.round(m.output), agents: [...m.agents] }));
+  const modelSum = models.reduce((s, m) => s + m.tokens, 0);
   const famMap = new Map();
   for (const m of models) { const f = famMap.get(m.family) || { family: m.family, tokens: 0, share: 0, color: FAMILY_COLORS[m.family] || '#5f6979' }; f.tokens += m.tokens; famMap.set(m.family, f); }
-  const families = [...famMap.values()].sort((a, b) => b.tokens - a.tokens).map(f => ({ ...f, tokens: Math.round(f.tokens), share: round2(f.tokens / modelTotal * 100) }));
+  const families = [...famMap.values()].sort((a, b) => b.tokens - a.tokens).map(f => ({ ...f, tokens: Math.round(f.tokens), share: round2(f.tokens / shareDen * 100) }));
   const topModel = models[0] || { model: '—', tokens: 0, share: 0, family: '其他', agents: [] };
   const topAgent = agents[0];
 
@@ -199,7 +201,7 @@ export function buildReportFromSources(results, opts = {}) {
   const dowTotals = Array(7).fill(0); for (const d of daily) { dowTotals[new Date(d.date + 'T00:00:00Z').getUTCDay()] += d.tokens; }
   const busiestDow = dowTotals.indexOf(Math.max(...dowTotals));
   const superlatives = {
-    longest_gap: longestGap, busiest_weekday: DOW[busiestDow], busiest_weekday_note: '按自然周',
+    longest_gap: longestGap, busiest_weekday: DOW[busiestDow], busiest_weekday_note: '按星期几（周一至周日）',
     peak_cost_day: peakCostDay ? { date: peakCostDay.date, cost: peakCostDay.cost } : null,
     avg_tokens_per_session: sessionsKnownAny && sessionsSum > 0 ? Math.round(totalTokens / sessionsSum) : null
   };
@@ -240,6 +242,7 @@ export function buildReportFromSources(results, opts = {}) {
       top_agent: topAgent.key, top_agent_name: topAgent.name,
       best_streak: best, current_streak,
       fresh: totalFresh, cache_read: totalCr, cache_write: totalCw, output: totalOut, cache_share: cacheShare,
+      unattributed: totalTokens - (totalFresh + totalCr + totalCw + totalOut), model_tokens: modelSum,
       models_count: models.length
     },
     agents, families, models, monthly: { labels: monthlyLabels, tokens_total, cost_total, by_agent },

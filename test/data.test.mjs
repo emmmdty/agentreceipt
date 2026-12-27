@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildReportFromSources, extractDay, addDays, diffDays, formatNow, tzParts } from '../src/data.mjs';
 import { modelFamily, pickPersona } from '../src/schema.mjs';
+import { assertSafeSource } from '../src/ccusage.mjs';
 
 test('date helpers and timezone formatting', () => {
   assert.equal(addDays('2026-01-06', 99), '2026-04-15');
@@ -75,12 +76,44 @@ test('buildReportFromSources normalizes multiple sources with fallbacks', () => 
   const auditKeys = R.audit.sources.map(s => s.key + ':' + s.status);
   assert.deepEqual(auditKeys, ['claude:counted', 'pi:counted', 'gemini:not_found', 'claude:not_found']);
   assert.equal(R.persona.name, '稳健建造者');
-  assert.equal(R.audit.token_rule.includes('total = 新输入'), true);
+  assert.equal(R.totals.unattributed, 0);
+  assert.equal(R.totals.model_tokens, 900);
+  assert.equal(R.agents[0].unattributed, 0);
+  assert.equal(R.superlatives.busiest_weekday_note, '按星期几（周一至周日）');
+  assert.equal(R.audit.token_rule.includes('totalTokens'), true);
+  assert.equal(R.audit.token_rule.includes('未拆解'), true);
+});
+
+test('unattributed residual (e.g. reasoning tokens) is disclosed, not silently rebalanced', () => {
+  const results = [
+    { key: 'opencode', sessionsKnown: false, sessions: [], daily: [
+      { date: '2026-05-01', totalTokens: 1000, totalCost: 0, inputTokens: 100, outputTokens: 100, cacheReadTokens: 700, cacheCreationTokens: 0,
+        modelBreakdowns: [{ modelName: 'deepseek-v4.1-flash', inputTokens: 100, outputTokens: 100, cacheReadTokens: 700, cacheCreationTokens: 0 }] }
+    ] }
+  ];
+  const R = buildReportFromSources(results, { year: 2026, timezone: 'UTC', now: new Date('2026-05-02T12:00:00Z'), asOf: '2026-05-02' });
+  assert.equal(R.totals.tokens, 1000);
+  assert.equal(R.totals.fresh + R.totals.cache_read + R.totals.cache_write + R.totals.output, 900);
+  assert.equal(R.totals.unattributed, 100);
+  assert.equal(R.agents[0].unattributed, 100);
+  assert.equal(R.totals.model_tokens, 900);
+  // shares are relative to the annual total (1000), so the breakdown sums to 90% and the 100 residual is visible
+  assert.equal(R.models[0].share, 90);
+  assert.equal(R.families[0].share, 90);
+  assert.match(R.audit.sources[0].note, /相差 100/);
 });
 
 test('buildReportFromSources returns null when nothing counted', () => {
   const R = buildReportFromSources([{ key: 'gemini', daily: [], sessions: [], sessionsKnown: false }], { year: 2026, timezone: 'UTC', now: new Date('2026-12-27T12:00:00Z') });
   assert.equal(R, null);
+});
+
+test('ccusage source names are allowlisted (no shell metacharacters)', () => {
+  assert.doesNotThrow(() => assertSafeSource('claude'));
+  assert.doesNotThrow(() => assertSafeSource('opencode_go-v2'));
+  for (const bad of ['claude & echo pwn', 'claude;calc', '$(whoami)', 'a b', '', '../x', 'claude\nnewline']) {
+    assert.throws(() => assertSafeSource(bad), /Invalid ccusage source name/, bad);
+  }
 });
 
 test('persona rules', () => {

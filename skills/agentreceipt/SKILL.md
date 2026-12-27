@@ -50,8 +50,8 @@ If the repository is already cloned locally, `node bin/agentreceipt.mjs ...` fro
 Top-level keys:
 
 - `meta`: `brand`, `title`, `year`, `generated_at`, `as_of`, `mode` (`local` | `demo`), `timezone`, `tool_version`, `ccusage_version`, `disclaimer`
-- `totals`: `tokens`, `cost`, `sessions` (may be `null`), `active_days`, `prompts` (nullable), `tools` (nullable), `peak_day`, `peak_month`, `avg_tokens_per_active_day`, `avg_cost_per_active_day`, `top_model`, `top_model_tokens`, `top_model_share`, `top_agent`, `top_agent_name`, `best_streak`, `current_streak`, `fresh`, `cache_read`, `cache_write`, `output`, `cache_share`, `models_count`
-- `agents[]`: `key`, `name`, `short`, `color`, `description`, `tokens`, `cost`, `share_tokens`, `share_cost`, `active_days`, `sessions` (nullable), `start`, `end`, `monthly_tokens[12]`, `monthly_cost[12]`, `top_models[]`, `fresh`, `cache_read`, `cache_write`, `output`
+- `totals`: `tokens`, `cost`, `sessions` (may be `null`), `active_days`, `prompts` (nullable), `tools` (nullable), `peak_day`, `peak_month`, `avg_tokens_per_active_day`, `avg_cost_per_active_day`, `top_model`, `top_model_tokens`, `top_model_share`, `top_agent`, `top_agent_name`, `best_streak`, `current_streak`, `fresh`, `cache_read`, `cache_write`, `output`, `cache_share`, `unattributed`, `model_tokens`, `models_count`
+- `agents[]`: `key`, `name`, `short`, `color`, `description`, `tokens`, `cost`, `share_tokens`, `share_cost`, `active_days`, `sessions` (nullable), `start`, `end`, `monthly_tokens[12]`, `monthly_cost[12]`, `top_models[]`, `fresh`, `cache_read`, `cache_write`, `output`, `unattributed`
 - `families[]`: `family`, `tokens`, `share`, `color`
 - `models[]`: `model`, `family`, `tokens`, `share`, `agents[]`
 - `monthly`: `labels[12]`, `tokens_total[12]`, `cost_total[12]`, `by_agent{key: [12]}`
@@ -61,13 +61,14 @@ Top-level keys:
 - `persona`: `name`, `en`, `tagline`, `traits[]`
 - `audit`: `token_rule`, `cost_rule`, `sources[]` (`key`, `name`, `status`: `counted` | `not_found`, `days`, `tokens`, `cost`, `note`), `checks[]`, `limitations[]`
 
-Invariants the renderer relies on: `totals.tokens ≈ sum(agents[].tokens)`, `sum(agents[].monthly_tokens)` per month equals `monthly.tokens_total`, `first_use.day_number` counts the first-use day as day 1, milestone days are 1/100/200/300 plus the current day. Keep `meta.mode` as `local` unless the data is synthetic, in which case use `demo` (the report then shows a DEMO banner/stamp).
+Invariants the renderer relies on: `totals.tokens = sum(agents[].tokens)`, `sum(agents[].monthly_tokens)` per month equals `monthly.tokens_total`, `first_use.day_number` counts the first-use day as day 1, milestone days are 1/100/200/300 plus the current day. `totals.unattributed = totals.tokens − (fresh + cache_read + cache_write + output)` records reasoning-token / basis differences from `totalTokens` (keep it, do not rebalance); `totals.model_tokens = sum(models[].tokens)` may differ from `totals.tokens` and is displayed separately. Model/family `share` values are percentages of `totals.tokens`. Keep `meta.mode` as `local` unless the data is synthetic, in which case use `demo` (the report then shows a DEMO banner/stamp). `meta.year` should be a 4-digit year. Colors must be plain hex (`#rrggbb`); unknown values fall back to a default.
 
 ## Privacy rules for agents
 
 - Never paste raw prompts, code, project paths, session IDs, usernames or keys into shared reports or chat.
 - `--demo` output uses synthetic data; label it as demo when sharing and keep `meta.mode = "demo"`.
-- The report HTML embeds the full report JSON. Inspect it before sending if you used custom `--input` data.
+- The report HTML embeds the full report JSON. Inspect it before sending if you used custom `--input` data. (The renderer escapes the title/description and coerces numbers, dates, colors and years inside the page, but it does not censor free-text fields such as agent descriptions.)
+- The CLI rejects invalid `--year`, `--timezone`, `--source`, unknown flags and missing values with exit code 2; treat non-zero exits as real failures instead of retrying blindly.
 - Do not edit the user's original agent logs. AgentReceipt only invokes `ccusage` in read-only mode.
 
 ## Verification checklist

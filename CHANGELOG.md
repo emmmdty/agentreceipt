@@ -2,9 +2,22 @@
 
 All notable changes to AgentReceipt. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] — 2026-12-27
+## [0.1.0] — 2026-12-28
 
-First public release.
+First public release. Includes fixes from the pre-release external review (hy4-flash):
+
+### Fixed (pre-release review)
+- Privacy toggles now apply to every share artifact: hiding USD drops the cost row in story card 2 and redacts currency amounts in persona copy; hiding model names replaces top-5 model labels with `模型 #n` and redacts model names in persona copy (story cards, poster/story/square cards, reel frames).
+- `--no-sessions` no longer renders "0 个会话" as fact in the hero, ticker, receipt, canvas cards or reel; unknown session counts are omitted or shown as `—`.
+- Token accounting is explicit about residuals: `totals.unattributed` (totalTokens − four-part breakdown, e.g. reasoning tokens) and `totals.model_tokens` (sum of model breakdowns) are reported; hero, stat card, receipt and model section show/annotate the difference instead of printing a false equality, and the family donut centers on the model-breakdown total. Model/family shares are relative to the annual total.
+- Security: removed Windows `shell: true` command execution by invoking npm's `npx-cli.js` through the current Node binary (falls back to `npx.cmd` with validated args); `--source` values are allowlisted (`[a-z0-9_-]`), `--timezone` is validated; `--year`, `--timezone`, `--source`, missing flag values, unknown flags and `--input` files now fail loudly with exit codes 2/1.
+- `--input` hardening: HTML title/description are escaped in `src/render.mjs`; the browser bundle coerces numbers/dates and sanitizes year, colors (hex-only) and inline styles before rendering, so hostile report JSON cannot inject script or attributes.
+- Reel recorder now has a single cleanup path for success, `onerror`, start failure and init failure: loop cancelled, media tracks stopped, AudioContext closed, button and status always reset.
+- Adaptive units for small scans across hero, stat card, chart axis, poster, square and reel (`1.20M` / `300K` instead of `0.00B`); long agent names are clipped with an ellipsis on canvas cards and reel frames; persona names auto-fit.
+- Quiz Q3 falls back to "tokens 最多的月份" when all recorded costs are `$0`; ROI explains when estimated value is `$0`; zero `prompts`/`tools` no longer produce `Infinity`.
+- Demo data: agents and models now carry a full four-part token breakdown that reconciles with totals; removed the misleading "备份里捞回" Pi tag and the "按自然周" weekday label.
+- `npm test` now uses portable `node --test` discovery (fixes Linux CI) and covers residual token math, hostile metadata escaping, source allowlisting, app.js syntax and demo component consistency.
+- Docs: clarified that `npx ccusage@20.1.4` may need network on first run (npm cache), documented residual tokens and privacy toggle coverage.
 
 ### Added
 - Zero-dependency Node CLI (`agentreceipt`, Node >= 20): `--year`, `--source`, `--timezone`, `--out`, `--no-open`, `--no-sessions`, `--json`, `--input`, `--demo`, `--help`, `--version`.

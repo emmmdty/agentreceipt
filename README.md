@@ -44,7 +44,7 @@ npx github:emmmdty/agentreceipt --year 2026
 
 ## 快速开始
 
-环境要求：**Node.js >= 20**。首次运行需要联网下载 npm 包（仓库本身 + `ccusage@20.1.4`），之后扫描和报告都是离线本地完成。
+环境要求：**Node.js >= 20**。扫描通过 `npx` 调用 `ccusage@20.1.4`：首次运行需要联网下载（仓库本身 + ccusage），之后若 npm 缓存已有该版本即可离线扫描。**报告本身完全离线**——生成的 HTML 不发起任何网络请求。
 
 ```bash
 # 1) 合成演示：不需要安装任何编码 Agent，也不会读取你的日志
@@ -72,10 +72,12 @@ node bin/agentreceipt.mjs --demo --out demo.html
 | `--no-open` | 生成后不自动打开浏览器（`CI` 环境下也会跳过） |
 | `--no-sessions` | 跳过会话数扫描，速度更快（报告中会话相关卡片自动隐藏或显示 `—`） |
 | `--json` | 输出规范化后的 report JSON；配合 `--out` 写入文件，其余日志走 stderr |
-| `--input <file>` | 不做扫描，直接用已有 report JSON 渲染 HTML |
+| `--input <file>` | 不做扫描，直接用已有 report JSON 渲染 HTML（会校验结构；可疑字段在页面内收敛/转义） |
 | `--demo` | 使用内置合成演示数据，**不读取本地日志** |
 | `--help`, `-h` | 帮助 |
 | `--version`, `-v` | 版本号 |
+
+非法 `--year` / `--timezone` / `--source`、缺失参数值或未知选项会以退出码 `2` 报错，不会静默回退；`--input` 文件不存在或不是合法报告时以退出码 `1` 报错。`--source` 只接受 `[a-z0-9_-]` 名称。
 
 示例：
 
@@ -160,9 +162,9 @@ Agent 排行 + 环形占比 + 可点击的 Agent 详情（月度曲线、主要�
 
 - **3 种版式**：海报 `1080×1440`、故事 `1080×1920`、方形 `1080×1080`
 - **5 套配色**：Neon Ledger、Editorial Paper、Sunset Tape、Green Terminal、Midnight Ocean
-- **两个隐私开关**：隐藏金额、隐藏模型名
+- **两个隐私开关**：隐藏金额、隐藏模型名 —— 同时作用于 PNG、8 张故事套图 ZIP、Reel，以及人格文案里引用的金额 / 模型名
 - **下载当前 PNG**、**下载 8 张故事套图 ZIP**（纯 JS 打包，store 模式 + CRC32，无第三方库）
-- **6 秒竖屏 Reel**（约 6.4s）：实时预览；用 `MediaRecorder` 录制画布并导出 WebM（浏览器支持时可能是 MP4），附一段很轻的 WebAudio 和弦提示音
+- **6 秒竖屏 Reel**（约 6.4s）：实时预览；用 `MediaRecorder` 录制画布并导出 WebM（浏览器支持时可能是 MP4），附一段很轻的 WebAudio 和弦提示音；不支持的浏览器或编码失败时会明确提示并干净复位，不会卡在“录制中”
 - 故事套图 8 张：`COVER → THE NUMBERS → THE AGENTS → THE MODELS → FIRST CONTACT → THE MONTHS → THE PERSONA → OUTRO`
 
 | 海报 · Neon Ledger | 故事 · Editorial Paper | 方形 · Sunset Tape |
@@ -184,7 +186,7 @@ Token 口径、费用口径、为什么是本地、来源覆盖表（每个来�
 
 ## 口径与限制
 
-- **Token 口径**：`total = 新输入 + 缓存读取 + 缓存写入 + 输出`，全部来自各工具本地日志里记录的 provider usage 字段（不是本地 tokenizer 估算）。AgentReceipt 直接使用 `ccusage` 给出的 `totalTokens`，模型明细按 `modelBreakdowns` 汇总。多数来源四项相加与 `totalTokens` 一致；OpenCode / Antigravity 等可能包含 reasoning token，详见报告内「方法」章节。
+- **Token 口径**：总量以 `ccusage` 各来源的 `totalTokens` 为准；四项拆解 = 新输入 + 缓存读取 + 缓存写入 + 输出，全部来自各工具本地日志里记录的 provider usage 字段（不是本地 tokenizer 估算）。多数来源四项之和等于 `totalTokens`；OpenCode / Antigravity 等来源可能包含 reasoning token 或采用不同口径，两者差额会**单列为「未拆解 / 推理差额」**（`totals.unattributed`），不强行配平。模型排行按 `modelBreakdowns` 汇总，模型明细合计（`totals.model_tokens`）与全年总量的差额不归入任何模型，模型份额按全年总量计算。
 - **费用口径**：`ccusage` 按 API 标价计算的估算价值（或日志里记录的 `costUSD`），**不是账单**。订阅、免费额度、账号池和中转站都会让真实支出与估算差很多，也不应拿费用占比反推真实单价。
 - **初遇时间**：本地扫描精确到日（`YYYY-MM-DD`）；演示数据带有完整时刻。你可以在 `--input` 自定义数据里给出任意精度的 `first_use.first_at`。
 - **会话数**：只统计 `totalTokens > 0` 的会话；使用 `--no-sessions` 时不会猜测会话数。
@@ -202,6 +204,7 @@ Token 口径、费用口径、为什么是本地、来源覆盖表（每个来�
 - 写入报告的只有：汇总数字、Agent/模型名称、日期、百分比、你填入的本地 ROI 数值（不写回磁盘）。
 - **不会写入报告的**：prompt 正文、代码内容、项目名/路径、会话 ID、用户名、主机名。
 - 页面内不加载远程字体、脚本、图片或统计像素；字体（Manrope、Geist Mono）以 base64 内联。
+- 用 `--input` 渲染外部 report JSON 时，HTML 标题/描述会转义，页面内对数字、日期、颜色、年份等字段做类型收敛与转义，避免被恶意构造的 JSON 注入脚本。
 - 仓库中的 `assets/demo-data.json` 与 `docs/index.html` 是**合成演示数据**，与作者个人日志无关。
 
 ---
@@ -258,6 +261,7 @@ CI：[`.github/workflows/ci.yml`](.github/workflows/ci.yml) 在 Node 20 / 22 上
 - [ ] Reel 导出 MP4 的浏览器覆盖与更丰富的动画分镜
 - [ ] 英文界面（当前报告 UI 为中文；CLI 帮助为英文）
 - [ ] `--since` / `--until` 自定义起止日期与多年对比
+- [ ] 更多 DOM / Canvas 自动化回归测试（目前隐私开关、长名称、小数据等在浏览器中人工 + 脚本验证；仓库测试覆盖数据、渲染、ZIP 与 CLI）
 
 ---
 

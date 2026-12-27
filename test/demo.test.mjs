@@ -30,10 +30,20 @@ test('demo totals reconcile across agents, models, families and daily data', () 
   assert.equal(R.daily.reduce((s, d) => s + d.tokens, 0), T.tokens);
   assert.ok(Math.abs(R.daily.reduce((s, d) => s + d.cost, 0) - T.cost) < 0.5);
   assert.equal(T.fresh + T.cache_read + T.cache_write + T.output, T.tokens);
+  assert.equal(T.unattributed, 0);
+  assert.equal(T.model_tokens, T.tokens);
   for (const a of R.agents) {
     assert.equal(a.monthly_tokens.reduce((s, v) => s + v, 0), a.tokens, `${a.key} monthly tokens`);
     assert.ok(Math.abs(a.monthly_cost.reduce((s, v) => s + v, 0) - a.cost) < 0.02, `${a.key} monthly cost`);
+    assert.equal(a.fresh + a.cache_read + a.cache_write + a.output, a.tokens, `${a.key} four-part breakdown`);
+    assert.equal(a.unattributed, 0);
   }
+  for (const k of ['fresh', 'cache_read', 'cache_write', 'output']) {
+    assert.equal(R.agents.reduce((s, a) => s + a[k], 0), T[k], `agents ${k} sum`);
+    assert.equal(R.models.reduce((s, m) => s + m[k], 0), T[k], `models ${k} sum`);
+  }
+  for (const m of R.models) assert.equal(m.fresh + m.cache_read + m.cache_write + m.output, m.tokens, `${m.model} four-part breakdown`);
+  assert.equal(R.superlatives.busiest_weekday_note.includes('星期'), true);
   assert.equal(R.monthly.labels.length, 12);
   assert.equal(R.monthly.tokens_total.reduce((s, v) => s + v, 0), T.tokens);
   assert.equal(T.top_model, R.models[0].model);
@@ -55,6 +65,7 @@ test('demo first-use timeline and audit sources are consistent', () => {
   assert.equal(FU.next_milestone.date, '2027-02-09');
   assert.equal(FU.encounters.length, 8);
   assert.equal(FU.encounters[0].date, '2026-01-06');
+  assert.equal(FU.encounters.some(e => /备份/.test(String(e.tag) + String(e.note))), false, 'demo must not claim to read backups');
   assert.equal(FU.decade.tokens, R.totals.tokens * 10);
   assert.equal(R.persona.name, '上下文炼金术士');
   const counted = R.audit.sources.filter(s => s.status === 'counted');

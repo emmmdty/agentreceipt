@@ -1,8 +1,25 @@
 // Read-only adapter around ccusage (https://github.com/ccusage/ccusage).
 // All local parsing is delegated to ccusage; this module normalizes its JSON.
+import fs from 'node:fs';
+import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { CCUSAGE_VERSION } from './schema.mjs';
 import { extractDay } from './data.mjs';
+
+// Prefer npm's JS entry point next to the running node binary: it avoids .cmd/shell
+// quoting issues on Windows (and Node's DEP0190 warning) and behaves the same everywhere.
+function npxCommand() {
+  const binDir = path.dirname(process.execPath);
+  const candidates = [
+    path.join(binDir, 'node_modules', 'npm', 'bin', 'npx-cli.js'),
+    path.resolve(binDir, '..', 'lib', 'node_modules', 'npm', 'bin', 'npx-cli.js')
+  ];
+  for (const cli of candidates) {
+    if (fs.existsSync(cli)) return { cmd: process.execPath, prefix: [cli], shell: false };
+  }
+  if (process.platform === 'win32') return { cmd: 'npx.cmd', prefix: [], shell: true };
+  return { cmd: 'npx', prefix: [], shell: false };
+}
 
 function parseJsonLoose(text) {
   const s = String(text || '');
@@ -12,11 +29,11 @@ function parseJsonLoose(text) {
 }
 
 export function runCcusage(args, opts = {}) {
-  const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+  const np = npxCommand();
   const env = { ...process.env, DO_NOT_TRACK: '1', NO_COLOR: '1', FORCE_COLOR: '0', ...(opts.env || {}) };
-  const res = spawnSync(npx, ['--yes', `ccusage@${CCUSAGE_VERSION}`, ...args], {
+  const res = spawnSync(np.cmd, [...np.prefix, '--yes', `ccusage@${CCUSAGE_VERSION}`, ...args], {
     encoding: 'utf8', timeout: opts.timeout || 180000, maxBuffer: 128 * 1024 * 1024, env,
-    cwd: opts.cwd || undefined, shell: process.platform === 'win32'
+    cwd: opts.cwd || undefined, shell: np.shell, windowsHide: true
   });
   if (res.error) return { ok: false, error: res.error.message };
   const data = parseJsonLoose(res.stdout);
@@ -24,7 +41,13 @@ export function runCcusage(args, opts = {}) {
   return { ok: true, data, status: res.status };
 }
 
+const SAFE_SOURCE = /^[a-z0-9][a-z0-9_-]*$/;
+export function assertSafeSource(source) {
+  if (!SAFE_SOURCE.test(String(source))) throw new Error(`Invalid ccusage source name: ${JSON.stringify(source)}`);
+}
+
 export function fetchDaily(source, { year, timezone, timeout } = {}) {
+  assertSafeSource(source);
   const args = [source, 'daily', '--json', '--offline', '--timezone', timezone || 'UTC',
     '--since', `${year}-01-01`, '--until', `${year}-12-31`];
   const r = runCcusage(args, { timeout });
@@ -34,6 +57,7 @@ export function fetchDaily(source, { year, timezone, timeout } = {}) {
 }
 
 export function fetchSessions(source, { year, timezone, timeout } = {}) {
+  assertSafeSource(source);
   const args = [source, 'session', '--json', '--offline', '--timezone', timezone || 'UTC',
     '--since', `${year}-01-01`, '--until', `${year}-12-31`];
   const r = runCcusage(args, { timeout });
@@ -49,6 +73,7 @@ export function fetchSessions(source, { year, timezone, timeout } = {}) {
 export function scanLocal({ year, timezone, sources, log = () => {}, timeout, sessions = true } = {}) {
   const out = [];
   for (const source of sources) {
+    assertSafeSource(source);
     log(`  · ${source} …`);
     const daily = fetchDaily(source, { year, timezone, timeout });
     if (!daily.ok) {

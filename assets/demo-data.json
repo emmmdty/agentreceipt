@@ -47,6 +47,8 @@
     "cache_write": 2260000,
     "output": 155200000,
     "cache_share": 95.84,
+    "unattributed": 0,
+    "model_tokens": 68420000000,
     "models_count": 17
   },
   "agents": [
@@ -126,10 +128,11 @@
           "family": "OpenCode Go · HY4"
         }
       ],
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0
+      "fresh": 1300000000,
+      "cache_read": 27278800000,
+      "cache_write": 1200000,
+      "output": 70000000,
+      "unattributed": 0
     },
     {
       "key": "codex",
@@ -202,10 +205,11 @@
           "family": "DeepSeek"
         }
       ],
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0
+      "fresh": 850000000,
+      "cache_read": 20484400000,
+      "cache_write": 600000,
+      "output": 45000000,
+      "unattributed": 0
     },
     {
       "key": "opencode",
@@ -278,10 +282,11 @@
           "family": "MiniMax"
         }
       ],
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0
+      "fresh": 420000000,
+      "cache_read": 13669700000,
+      "cache_write": 300000,
+      "output": 30000000,
+      "unattributed": 0
     },
     {
       "key": "antigravity",
@@ -344,10 +349,11 @@
           "family": "Google"
         }
       ],
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0
+      "fresh": 90000000,
+      "cache_read": 2763880000,
+      "cache_write": 120000,
+      "output": 6000000,
+      "unattributed": 0
     },
     {
       "key": "dsh",
@@ -400,10 +406,11 @@
           "family": "DeepSeek"
         }
       ],
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0
+      "fresh": 28000000,
+      "cache_read": 1158970000,
+      "cache_write": 30000,
+      "output": 3000000,
+      "unattributed": 0
     },
     {
       "key": "pi",
@@ -471,10 +478,11 @@
           "family": "DeepSeek"
         }
       ],
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0
+      "fresh": 2000000,
+      "cache_read": 216790000,
+      "cache_write": 10000,
+      "output": 1200000,
+      "unattributed": 0
     }
   ],
   "families": [
@@ -545,10 +553,10 @@
       "family": "Anthropic",
       "tokens": 16960000000,
       "share": 24.79,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 666799182,
+      "cache_read": 16254169518,
+      "cache_write": 560210,
+      "output": 38471090,
       "agents": [
         "claude",
         "antigravity"
@@ -559,10 +567,10 @@
       "family": "DeepSeek",
       "tokens": 11590000000,
       "share": 16.94,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 455672318,
+      "cache_read": 11107654758,
+      "cache_write": 382833,
+      "output": 26290091,
       "agents": [
         "claude",
         "codex",
@@ -575,10 +583,10 @@
       "family": "OpenAI",
       "tokens": 8900000000,
       "share": 13.01,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 349912306,
+      "cache_read": 8529605467,
+      "cache_write": 293978,
+      "output": 20188249,
       "agents": [
         "codex"
       ]
@@ -588,10 +596,10 @@
       "family": "OpenAI",
       "tokens": 6400000000,
       "share": 9.35,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 251622333,
+      "cache_read": 6133648874,
+      "cache_write": 211400,
+      "output": 14517393,
       "agents": [
         "codex"
       ]
@@ -601,10 +609,10 @@
       "family": "Anthropic",
       "tokens": 5600000000,
       "share": 8.18,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 220169541,
+      "cache_read": 5366942765,
+      "cache_write": 184975,
+      "output": 12702719,
       "agents": [
         "claude"
       ]
@@ -614,10 +622,10 @@
       "family": "智谱 GLM",
       "tokens": 5110000000,
       "share": 7.47,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 200904706,
+      "cache_read": 4897335273,
+      "cache_write": 168790,
+      "output": 11591231,
       "agents": [
         "claude",
         "opencode",
@@ -629,10 +637,10 @@
       "family": "OpenAI",
       "tokens": 3200000000,
       "share": 4.68,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 125811166,
+      "cache_read": 3066824438,
+      "cache_write": 105700,
+      "output": 7258696,
       "agents": [
         "codex"
       ]
@@ -642,10 +650,10 @@
       "family": "Anthropic",
       "tokens": 3100000000,
       "share": 4.53,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 121879567,
+      "cache_read": 2970986174,
+      "cache_write": 102397,
+      "output": 7031862,
       "agents": [
         "claude"
       ]
@@ -655,10 +663,10 @@
       "family": "Google",
       "tokens": 2620000000,
       "share": 3.83,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 103007892,
+      "cache_read": 2510962508,
+      "cache_write": 86542,
+      "output": 5943058,
       "agents": [
         "antigravity"
       ]
@@ -668,10 +676,10 @@
       "family": "OpenAI",
       "tokens": 1780000000,
       "share": 2.6,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 69982461,
+      "cache_read": 1705921093,
+      "cache_write": 58796,
+      "output": 4037650,
       "agents": [
         "codex"
       ]
@@ -681,10 +689,10 @@
       "family": "DeepSeek",
       "tokens": 1350000000,
       "share": 1.97,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 53076586,
+      "cache_read": 1293816560,
+      "cache_write": 44592,
+      "output": 3062262,
       "agents": [
         "opencode",
         "pi"
@@ -695,10 +703,10 @@
       "family": "小米 MiMo",
       "tokens": 720000000,
       "share": 1.05,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 28307512,
+      "cache_read": 690035498,
+      "cache_write": 23783,
+      "output": 1633207,
       "agents": [
         "opencode"
       ]
@@ -708,10 +716,10 @@
       "family": "MiniMax",
       "tokens": 500000000,
       "share": 0.73,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 19657995,
+      "cache_read": 479191318,
+      "cache_write": 16516,
+      "output": 1134171,
       "agents": [
         "opencode"
       ]
@@ -721,10 +729,10 @@
       "family": "OpenCode Go · HY4",
       "tokens": 400000000,
       "share": 0.58,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 15726396,
+      "cache_read": 383353054,
+      "cache_write": 13213,
+      "output": 907337,
       "agents": [
         "claude"
       ]
@@ -734,10 +742,10 @@
       "family": "Google",
       "tokens": 80000000,
       "share": 0.12,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 3145279,
+      "cache_read": 76670611,
+      "cache_write": 2643,
+      "output": 181467,
       "agents": [
         "antigravity"
       ]
@@ -747,10 +755,10 @@
       "family": "月之暗面",
       "tokens": 60000000,
       "share": 0.09,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 2358959,
+      "cache_read": 57502958,
+      "cache_write": 1982,
+      "output": 136101,
       "agents": [
         "pi"
       ]
@@ -760,10 +768,10 @@
       "family": "豆包",
       "tokens": 50000000,
       "share": 0.07,
-      "fresh": 0,
-      "cache_read": 0,
-      "cache_write": 0,
-      "output": 0,
+      "fresh": 1965801,
+      "cache_read": 47919133,
+      "cache_write": 1650,
+      "output": 113416,
       "agents": [
         "pi"
       ]
@@ -2245,8 +2253,8 @@
         "name": "Pi",
         "date": "2026-04-02",
         "time": "20:11:07",
-        "tag": "备份里捞回",
-        "kind": "backup",
+        "tag": "短期试水",
+        "kind": "real",
         "color": "#f47fb2",
         "note": "Pi 首条会话；4–5 月短期试水，34 个会话、0.22B tokens、4 个模型",
         "day": 87
@@ -2315,7 +2323,7 @@
       "to": "2026-01-30"
     },
     "busiest_weekday": "周五",
-    "busiest_weekday_note": "按自然周",
+    "busiest_weekday_note": "按星期几（周一至周日）",
     "peak_cost_day": {
       "date": "2026-11-28",
       "cost": 864.76
@@ -2336,7 +2344,7 @@
     ]
   },
   "audit": {
-    "token_rule": "total = 新输入 + 缓存读取 + 缓存写入 + 输出。所有 token 都来自各工具本地日志中记录的 provider usage 字段（不是本地 tokenizer 估算）；各来源按同一公式归一后汇总。部分来源的 totalTokens 可能包含 reasoning/thinking token，详见页面审计表与数据来源备注。",
+    "token_rule": "total 以 ccusage 各来源的 totalTokens 为准；四项拆解 = 新输入 + 缓存读取 + 缓存写入 + 输出，全部来自各工具本地日志中记录的 provider usage 字段（不是本地 tokenizer 估算）。多数来源四项之和等于 totalTokens；OpenCode / Antigravity 等来源的 totalTokens 可能包含 reasoning token 或采用不同口径，差额列为「未拆解 / 推理差额」，不强行配平。模型排行按 modelBreakdowns 汇总，其合计与 totalTokens 的差额不会归入任何模型。",
     "cost_rule": "费用是“混合口径”的估算价值：通过 ccusage 按 API 标价计算（ccusage 的内置价格表），不是订阅实付，也不包含免费额度、套餐内含时长或中转站折扣。不能横向用费用占比推真实单价。",
     "sources": [
       {

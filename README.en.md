@@ -30,9 +30,9 @@ Most AI wrapped reports tell you **how many tokens** you used. AgentReceipt trie
 
 - **Receipts for every number** — token breakdown (fresh input + cache read + cache write + output), cost rule, per-source audit table (status, active days, notes) and known limitations.
 - **Recomputable** — the full report JSON is embedded in the HTML; export it with `--json`, re-render it with `--input`.
-- **Local by default** — no sign-in, no API keys, no telemetry, no external requests from the report. Only aggregate usage numbers, agent/model names and dates are written to the report (no prompts, paths, session IDs or usernames).
+- **Local by default** — no sign-in, no API keys, no telemetry, no external requests from the report. Only aggregate usage numbers, agent/model names and dates are written to the report (no prompts, paths, session IDs or usernames). The CLI validates flags (`--year`, `--timezone`, `--source`) and sends strict allowlisted source names to `ccusage`; HTML from `--input` JSON is escaped and coerced before rendering.
 - **A story, not just a number** — 8 chapters: First Contact → Overview & editor's note → Agent ledgers → Model spectrum → Annual receipt + plan ROI calculator → Guess-your-year quiz → Share studio → Method & audit.
-- **Share studio built in** — 3 formats × 5 themes drawn on Canvas, PNG download, 8-card story ZIP (pure-JS store-method zip), and a ~6s vertical reel rendered live and recorded locally via `MediaRecorder` (WebM; MP4 where the browser supports it), with a subtle WebAudio chime.
+- **Share studio built in** — 3 formats × 5 themes drawn on Canvas, PNG download, 8-card story ZIP (pure-JS store-method zip), and a ~6s vertical reel rendered live and recorded locally via `MediaRecorder` (WebM; MP4 where the browser supports it), with a subtle WebAudio chime. The "hide USD" / "hide model names" toggles apply to every output (PNG, all 8 story cards, reel frames, and any money/model names quoted in persona copy). Unsupported browsers or encoder errors fail with a clear message and reset cleanly.
 - **Zero runtime dependencies** — Node.js >= 20, one `npx` command. Log parsing is delegated to `ccusage@20.1.4`.
 - **Synthetic demo data** — `scripts/build-demo.mjs` generates deterministic demo data (68.42B tokens, 6 agents, $24,480.65 API-estimated value, 5,842 sessions, 251 active days — all fabricated) so anyone can explore the full report without touching local logs.
 
@@ -68,7 +68,7 @@ Defaults: `claude`, `codex`, `opencode`, `antigravity`, `dsh`, `pi`, `gemini`, `
 
 ## Methodology & limits
 
-- **Token rule:** `total = fresh input + cache read + cache write + output`, taken from provider usage fields recorded in local logs (not a local tokenizer estimate). AgentReceipt uses `ccusage`'s `totalTokens` directly and aggregates model details from `modelBreakdowns`. Some sources (e.g. OpenCode / Antigravity) may include reasoning tokens in `totalTokens`.
+- **Token rule:** the annual total is `ccusage`'s `totalTokens` per source. The four-part breakdown is fresh input + cache read + cache write + output, taken from provider usage fields recorded in local logs (not a local tokenizer estimate). Most sources add up exactly; some (e.g. OpenCode / Antigravity) may include reasoning tokens or use a different basis, so any difference is reported explicitly as `未拆解 / 推理差额` (`totals.unattributed`), never silently rebalanced. Model bars are aggregated from `modelBreakdowns`; their sum (`totals.model_tokens`) may differ from the annual total and is shown separately, while model shares are relative to the annual total.
 - **Cost rule:** API-price estimate (or logged `costUSD`), **not a bill**. Subscriptions, free tiers, account pools and routers can make real spend very different.
 - **First use:** local scans know the date (`YYYY-MM-DD`); the synthetic demo includes a full timestamp. Custom `--input` data may provide any precision.
 - **Sessions:** only sessions with `totalTokens > 0` are counted; `--no-sessions` never guesses.

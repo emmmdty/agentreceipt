@@ -97,7 +97,7 @@ export function pickPersona({ agentsCount = 0, cacheShare = 0, topShare = 0, act
   };
 }
 
-export const TOKEN_RULE = 'total = 新输入 + 缓存读取 + 缓存写入 + 输出。所有 token 都来自各工具本地日志中记录的 provider usage 字段（不是本地 tokenizer 估算）；各来源按同一公式归一后汇总。部分来源的 totalTokens 可能包含 reasoning/thinking token，详见页面审计表与数据来源备注。';
+export const TOKEN_RULE = 'total 以 ccusage 各来源的 totalTokens 为准；四项拆解 = 新输入 + 缓存读取 + 缓存写入 + 输出，全部来自各工具本地日志中记录的 provider usage 字段（不是本地 tokenizer 估算）。多数来源四项之和等于 totalTokens；OpenCode / Antigravity 等来源的 totalTokens 可能包含 reasoning token 或采用不同口径，差额列为「未拆解 / 推理差额」，不强行配平。模型排行按 modelBreakdowns 汇总，其合计与 totalTokens 的差额不会归入任何模型。';
 export const COST_RULE = '费用是“混合口径”的估算价值：通过 ccusage 按 API 标价计算（ccusage 的内置价格表），不是订阅实付，也不包含免费额度、套餐内含时长或中转站折扣。不能横向用费用占比推真实单价。';
 
 export const AUDIT_LIMITS = [

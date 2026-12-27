@@ -35,6 +35,25 @@ test('CLI --demo renders HTML and writes report JSON', () => {
   assert.equal(data.meta.mode, 'demo');
 });
 
+test('CLI rejects invalid --year and --timezone before scanning', () => {
+  const y = spawnSync(process.execPath, [bin, '--year', 'abc', '--no-open'], { encoding: 'utf8' });
+  assert.equal(y.status, 2); assert.match(y.stderr, /Invalid --year/);
+  const t = spawnSync(process.execPath, [bin, '--timezone', 'Mars/Olympus', '--no-open'], { encoding: 'utf8' });
+  assert.equal(t.status, 2); assert.match(t.stderr, /Invalid --timezone/);
+  const u = spawnSync(process.execPath, [bin, '--bogus-flag'], { encoding: 'utf8' });
+  assert.equal(u.status, 2); assert.match(u.stderr, /Unknown option/);
+  const mv = spawnSync(process.execPath, [bin, '--out'], { encoding: 'utf8' });
+  assert.equal(mv.status, 2); assert.match(mv.stderr, /Missing value for --out/);
+  const src = spawnSync(process.execPath, [bin, '--source', 'claude & echo pwn', '--no-open'], { encoding: 'utf8' });
+  assert.equal(src.status, 2); assert.match(src.stderr, /Invalid --source/);
+  const dy = spawnSync(process.execPath, [bin, '--demo', '--year', 'bogus', '--no-open'], { encoding: 'utf8' });
+  assert.equal(dy.status, 2); assert.match(dy.stderr, /Invalid --year/);
+  const dt = spawnSync(process.execPath, [bin, '--demo', '--timezone', 'Not/AZone', '--no-open'], { encoding: 'utf8' });
+  assert.equal(dt.status, 2); assert.match(dt.stderr, /Invalid --timezone/);
+  const ni = spawnSync(process.execPath, [bin, '--input', path.join(tmp, 'does-not-exist.json'), '--no-open'], { encoding: 'utf8' });
+  assert.equal(ni.status, 1); assert.match(ni.stderr, /Input file not found/);
+});
+
 test('CLI --input renders a custom report JSON', () => {
   const input = path.join(tmp, 'demo.json');
   const out = path.join(tmp, 'from-input.html');

@@ -35,20 +35,41 @@ How it works:
   studio and a 6-second WebM reel recorder. Nothing is uploaded. No API keys needed.
 `;
 
+function fail(msg, code = 2) { console.error(msg); process.exit(code); }
+
 function parseArgs(argv) {
   const a = { _: [] };
   const need = new Set(['--year', '--source', '--timezone', '--out', '--input']);
   for (let i = 0; i < argv.length; i++) {
     const x = argv[i];
-    if (need.has(x)) { a[x.slice(2)] = argv[++i]; continue; }
+    if (need.has(x)) {
+      const v = argv[i + 1];
+      if (v == null || v.startsWith('-')) fail(`Missing value for ${x}\nRun with --help for usage.`);
+      a[x.slice(2)] = v; i++; continue;
+    }
     if (x === '--no-open') a.open = false;
     else if (x === '--no-sessions') a.sessions = false;
     else if (x === '--json') a.json = true;
     else if (x === '--demo') a.demo = true;
     else if (x === '--help' || x === '-h') a.help = true;
     else if (x === '--version' || x === '-v') a.version = true;
-    else if (x.startsWith('-')) { console.error(`Unknown option: ${x}\n`); console.error(HELP); process.exit(2); }
+    else if (x.startsWith('-')) fail(`Unknown option: ${x}\nRun with --help for usage.`);
     else a._.push(x);
+  }
+  return a;
+}
+
+function validateArgs(a) {
+  if (a.year != null && !/^\d{4}$/.test(String(a.year))) fail(`Invalid --year: ${a.year} (expected YYYY, e.g. 2026)`);
+  if (a.timezone != null) {
+    let ok = /^[A-Za-z0-9_+\-/]+$/.test(a.timezone);
+    if (ok) { try { new Intl.DateTimeFormat('en-US', { timeZone: a.timezone }); } catch { ok = false; } }
+    if (!ok) fail(`Invalid --timezone: ${a.timezone} (expected an IANA name like Asia/Shanghai)`);
+  }
+  if (a.source != null) {
+    const list = String(a.source).split(',').map(s => s.trim()).filter(Boolean);
+    if (!list.length || list.some(s => !/^[a-z0-9][a-z0-9_-]*$/.test(s))) fail(`Invalid --source: ${a.source} (expected comma-separated names like claude,codex)`);
+    a.sourceList = list;
   }
   return a;
 }
@@ -78,22 +99,24 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) { console.log(HELP); return; }
   if (args.version) { console.log(VERSION); return; }
-  const log = (...x) => { if (args.json) console.error(...x); else console.log(...x); };
+  validateArgs(args);
 
   let R;
   if (args.input) {
-    R = JSON.parse(fs.readFileSync(args.input, 'utf8'));
+    if (!fs.existsSync(args.input)) fail(`Input file not found: ${args.input}`, 1);
+    try { R = JSON.parse(fs.readFileSync(args.input, 'utf8')); }
+    catch (e) { fail(`Invalid JSON in ${args.input}: ${e.message}`, 1); }
+    if (!R || typeof R !== 'object' || !R.meta || !R.totals || !Array.isArray(R.agents)) fail(`Input JSON does not look like an AgentReceipt report (missing meta / totals / agents).`, 1);
   } else if (args.demo) {
     const demoPath = path.join(ROOT, 'assets', 'demo-data.json');
-    if (!fs.existsSync(demoPath)) { console.error('Demo data missing. Run: npm run demo:build'); process.exit(1); }
+    if (!fs.existsSync(demoPath)) fail('Demo data missing. Run: npm run demo:build', 1);
     R = JSON.parse(fs.readFileSync(demoPath, 'utf8'));
     R.meta.mode = 'demo';
   } else {
     const tz = args.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
     const today = formatDateInTz(new Date(), tz);
-    const year = Number(args.year) || Number(today.slice(0, 4));
-    if (!/^\d{4}$/.test(String(year))) { console.error('Invalid --year'); process.exit(2); }
-    const sources = (args.source ? String(args.source).split(',').map(s => s.trim()).filter(Boolean) : DEFAULT_SOURCES);
+    const year = args.year != null ? Number(args.year) : Number(today.slice(0, 4));
+    const sources = args.sourceList || DEFAULT_SOURCES;
     if (!args.json) console.log(`Scanning local logs via ccusage@20.1.4 (${year}, ${tz}) …`);
     const results = scanLocal({ year, timezone: tz, sources, log: (...x) => console.error(...x), sessions: args.sessions !== false });
     R = buildReportFromSources(results, { year, timezone: tz, now: new Date() });

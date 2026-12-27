@@ -21,9 +21,15 @@ export function renderHtml(data, opts = {}) {
     .replace('/*__CSS__*/', () => css)
     .replace('/*__JS__*/', () => js)
     .replace('__REPORT_JSON__', () => json);
+  // meta.year and other metadata can come from a hand-edited --input file: never interpolate raw.
+  const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const yearText = String(year);
+  const tokenB = (Number(data.totals && data.totals.tokens) / 1e9).toFixed(2);
+  const agentCount = Array.isArray(data.agents) ? data.agents.length : 0;
+  const description = `AgentReceipt — ${yearText} 年 AI 编程年度报告：${tokenB}B tokens，${agentCount} 个 Agent。本地生成、零上传、可复算，含分享工作室与 6 秒 Reel。`;
   html = html
-    .replace(/<title>[^<]*<\/title>/, `<title>AgentReceipt · ${year} AI 编程年度报告${demo ? '（演示）' : ''}</title>`)
-    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="AgentReceipt — ${year} 年 AI 编程年度报告：${(Number(data.totals.tokens) / 1e9).toFixed(2)}B tokens，${data.agents.length} 个 Agent。本地生成、零上传、可复算，含分享工作室与 6 秒 Reel。">`);
+    .replace(/<title>[^<]*<\/title>/, () => `<title>AgentReceipt · ${escHtml(yearText)} AI 编程年度报告${demo ? '（演示）' : ''}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${escHtml(description)}">`);
   return html;
 }
 

@@ -4,8 +4,54 @@
    ============================================================ */
 (function () {
   'use strict';
-  const R = JSON.parse(document.getElementById('report-data').textContent);
-  const T = R.totals, FU = R.first_use || {}, AGENTS = (R.agents || []).slice(), MODELS = R.models || [], FAMILIES = R.families || [], MONTHLY = R.monthly || {};
+  // Report JSON may come from a hand-edited --input file. Coerce every value that is
+  // interpolated into markup or attributes (numbers, dates, year) before rendering.
+  const toNum = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
+  const cleanText = (v, max) => String(v == null ? '' : v).replace(/[<>&"'`]/g, '').slice(0, max || 80);
+  const cleanDate = v => String(v == null ? '' : v).replace(/[^0-9A-Za-z .:+\-_/]/g, '').slice(0, 32);
+  function hardenReport(R) {
+    if (!R || typeof R !== 'object') return R;
+    const T = R.totals = R.totals || {};
+    for (const k of ['tokens', 'cost', 'sessions', 'active_days', 'prompts', 'tools', 'fresh', 'cache_read', 'cache_write', 'output', 'cache_share', 'models_count', 'unattributed', 'model_tokens', 'top_model_tokens', 'top_model_share', 'avg_tokens_per_active_day', 'avg_cost_per_active_day']) if (T[k] != null) T[k] = toNum(T[k]);
+    R.meta = R.meta || {};
+    R.meta.year = cleanText(R.meta.year, 12); R.meta.as_of = cleanDate(R.meta.as_of);
+    R.meta.mode = R.meta.mode === 'demo' ? 'demo' : 'local';
+    R.meta.timezone = cleanDate(R.meta.timezone || 'UTC'); R.meta.generated_at = cleanDate(R.meta.generated_at);
+    if (T.best_streak && typeof T.best_streak === 'object') { T.best_streak.days = toNum(T.best_streak.days); T.best_streak.start = cleanDate(T.best_streak.start); T.best_streak.end = cleanDate(T.best_streak.end); }
+    if (T.peak_day && typeof T.peak_day === 'object') { T.peak_day.date = cleanDate(T.peak_day.date); T.peak_day.tokens = toNum(T.peak_day.tokens); T.peak_day.cost = toNum(T.peak_day.cost); }
+    if (T.peak_month && typeof T.peak_month === 'object') { T.peak_month.month = cleanDate(T.peak_month.month); T.peak_month.tokens = toNum(T.peak_month.tokens); T.peak_month.cost = toNum(T.peak_month.cost); }
+    (Array.isArray(R.agents) ? R.agents : []).forEach(a => {
+      if (!a || typeof a !== 'object') return;
+      for (const k of ['tokens', 'cost', 'share_tokens', 'share_cost', 'active_days', 'sessions', 'fresh', 'cache_read', 'cache_write', 'output', 'unattributed', 'prompts', 'tools']) if (a[k] != null) a[k] = toNum(a[k]);
+      a.start = cleanDate(a.start); a.end = cleanDate(a.end);
+      a.monthly_tokens = (Array.isArray(a.monthly_tokens) ? a.monthly_tokens : []).slice(0, 12).map(toNum);
+      a.monthly_cost = (Array.isArray(a.monthly_cost) ? a.monthly_cost : []).slice(0, 12).map(toNum);
+    });
+    (Array.isArray(R.models) ? R.models : []).forEach(m => { if (m && typeof m === 'object') { m.tokens = toNum(m.tokens); m.share = toNum(m.share); } });
+    (Array.isArray(R.families) ? R.families : []).forEach(f => { if (f && typeof f === 'object') { f.tokens = toNum(f.tokens); f.share = toNum(f.share); } });
+    const FU = R.first_use;
+    if (FU && typeof FU === 'object') {
+      FU.day_number = toNum(FU.day_number); FU.active_days = toNum(FU.active_days); FU.first_day_tokens = toNum(FU.first_day_tokens);
+      FU.first_date = cleanDate(FU.first_date); FU.first_at = cleanDate(FU.first_at || FU.first_date);
+      (Array.isArray(FU.milestones) ? FU.milestones : []).forEach(m => { if (m && typeof m === 'object') { m.day = toNum(m.day); m.tokens = toNum(m.tokens); m.active_days = toNum(m.active_days); m.date = cleanDate(m.date); } });
+      if (FU.next_milestone && typeof FU.next_milestone === 'object') { FU.next_milestone.day = toNum(FU.next_milestone.day); FU.next_milestone.days_left = toNum(FU.next_milestone.days_left); FU.next_milestone.date = cleanDate(FU.next_milestone.date); }
+      (Array.isArray(FU.encounters) ? FU.encounters : []).forEach(e => { if (e && typeof e === 'object') { if (e.day != null) e.day = toNum(e.day); e.date = cleanDate(e.date); e.time = cleanDate(e.time); } });
+      if (FU.decade && typeof FU.decade === 'object') for (const k of ['tokens', 'sessions', 'prompts', 'tools', 'cost', 'active_days', 'start_year', 'end_year']) if (FU.decade[k] != null) FU.decade[k] = toNum(FU.decade[k]);
+    }
+    const M = R.monthly;
+    if (M && typeof M === 'object') {
+      M.tokens_total = (Array.isArray(M.tokens_total) ? M.tokens_total : []).slice(0, 12).map(toNum);
+      M.cost_total = (Array.isArray(M.cost_total) ? M.cost_total : []).slice(0, 12).map(toNum);
+      if (M.by_agent && typeof M.by_agent === 'object') for (const k of Object.keys(M.by_agent)) M.by_agent[k] = (Array.isArray(M.by_agent[k]) ? M.by_agent[k] : []).slice(0, 12).map(toNum);
+    }
+    if (R.audit && Array.isArray(R.audit.sources)) R.audit.sources.forEach(s => { if (s && typeof s === 'object') { s.days = toNum(s.days); s.tokens = toNum(s.tokens); s.cost = toNum(s.cost); } });
+    return R;
+  }
+  const safeColor = (c, fb) => /^#[0-9a-fA-F]{3,8}$/.test(String(c == null ? '' : c)) ? String(c) : (fb || '#5f6979');
+  const R = hardenReport(JSON.parse(document.getElementById('report-data').textContent));
+  const T = R.totals, FU = R.first_use || {}, MODELS = R.models || [], FAMILIES = R.families || [], MONTHLY = R.monthly || {};
+  // Colors come from report JSON (possibly hand-edited via --input): only allow plain hex values.
+  const AGENTS = (R.agents || []).map(a => Object.assign({}, a, { color: safeColor(a && a.color) }));
   const SUP = R.superlatives || {}, AUDIT = R.audit || {};
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
@@ -34,6 +80,8 @@
   const topAgent = sortedAgents[0] || { name: '—', key: '', color: '#5f6979', tokens: 0, share_tokens: 0, cost: 0 };
   const topModel = MODELS[0] || { model: '—', tokens: 0, share: 0, family: '其他', agents: [] };
   const MODELS_COUNT = T.models_count || MODELS.length;
+  // Sum of the per-model breakdown; may be smaller than totals.tokens when totalTokens has an unattributed residual.
+  const MODEL_SUM = MODELS.reduce((s, m) => s + (Number(m.tokens) || 0), 0);
 
   /* ---------- helpers ---------- */
   const toastEl = $('#toast');
@@ -91,6 +139,23 @@
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
+  // totalTokens is authoritative; the four-part breakdown may not add up to it (e.g. reasoning tokens).
+  function tokenEquation() {
+    const parts = [`新输入 ${fmtTok(T.fresh)}`, `缓存读取 ${fmtTok(T.cache_read)}`, `缓存写入 ${fmtTok(T.cache_write)}`, `输出 ${fmtTok(T.output)}`];
+    const sum4 = (Number(T.fresh) || 0) + (Number(T.cache_read) || 0) + (Number(T.cache_write) || 0) + (Number(T.output) || 0);
+    const delta = T.unattributed != null ? (Number(T.unattributed) || 0) : ((Number(T.tokens) || 0) - sum4);
+    if (delta > 0) parts.push(`未拆解 / 推理 ${fmtTok(delta)}`);
+    else if (delta < 0) parts.push(`口径差 −${fmtTok(-delta)}`);
+    return { parts, delta };
+  }
+  function clipText(ctx, text, maxW) {
+    text = String(text == null ? '' : text);
+    if (maxW <= 0) return '';
+    if (ctx.measureText(text).width <= maxW) return text;
+    let lo = 0, hi = text.length;
+    while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); if (ctx.measureText(text.slice(0, mid) + '…').width <= maxW) lo = mid; else hi = mid - 1; }
+    return text.slice(0, Math.max(0, lo)) + '…';
+  }
 
   /* ---------- HERO ---------- */
   function renderHero() {
@@ -100,16 +165,27 @@
     if ($('#heroMode')) $('#heroMode').textContent = R.meta.mode === 'demo' ? 'DEMO · 合成演示数据' : 'LOCAL LOGS ONLY';
     set('heroDay', FU.day_number || '—'); set('heroFirstDate', FU.first_date || '—');
     set('heroAgentCount', String(sortedAgents.length || AGENTS.length));
-    set('heroTokensYi', String(Math.round((T.tokens || 0) / 1e8)));
-    set('heroTokensB', ((T.tokens || 0) / 1e9).toFixed(2));
+    const totalTok = Number(T.tokens) || 0;
+    const yiEl = $('#heroTokensYi');
+    if (yiEl) {
+      const em = yiEl.parentElement ? yiEl.parentElement.querySelector('em') : null;
+      if (totalTok >= 1e8) { const yi = totalTok / 1e8; yiEl.textContent = yi >= 10 ? Math.round(yi).toLocaleString('en-US') : yi.toFixed(1); if (em) em.style.display = ''; }
+      else { yiEl.textContent = fmtInt(totalTok); if (em) em.style.display = 'none'; }
+    }
+    const unit = $('#heroTokensUnit');
+    if (totalTok >= 1e9) { set('heroTokensB', (totalTok / 1e9).toFixed(2)); if (unit) unit.textContent = 'B'; }
+    else if (totalTok >= 1e6) { set('heroTokensB', (totalTok / 1e6).toFixed(2)); if (unit) unit.textContent = 'M'; }
+    else { set('heroTokensB', fmtInt(totalTok)); if (unit) unit.textContent = 'tokens'; }
     set('heroTz', (R.meta.timezone || 'UTC+08').replace('Asia/Shanghai', 'UTC+08'));
     set('heroCost', fmtUsd(T.cost, 2));
     set('heroActive', (T.active_days || 0) + ' 天');
     set('heroSessions', T.sessions != null ? fmtInt(T.sessions) : '—');
-    set('heroTokensExact', `${fmtInt(T.tokens)} tokens = 新输入 ${fmtTok(T.fresh)} + 缓存读取 ${fmtTok(T.cache_read)} + 缓存写入 ${fmtTok(T.cache_write)} + 输出 ${fmtTok(T.output)}`);
-    const promptPart = T.prompts != null ? `、<b>${fmtInt(T.prompts)} 条 prompt</b>` : '';
+    set('heroTokensExact', `${fmtInt(T.tokens)} tokens = ${tokenEquation().parts.join(' + ')}`);
+    const leadParts = [`<b>${fmtInt(T.active_days)} 个活跃日</b>`];
+    if (T.sessions != null) leadParts.push(`<b>${fmtInt(T.sessions)} 个会话</b>`);
+    if (T.prompts) leadParts.push(`<b>${fmtInt(T.prompts)} 条 prompt</b>`);
     const lead = $('#heroLead');
-    if (lead) lead.innerHTML = `从 <b>${esc(FU.first_date || '—')}</b> 第一次使用，到 <b>${esc(R.meta.as_of || '—')}</b>：<b>${fmtInt(T.active_days)} 个活跃日</b>、<b>${fmtInt(T.sessions)} 个会话</b>${promptPart}。按 API 标价折算约 <em>${fmtUsd(T.cost, 2)}</em>（不是实付）——但每一笔都带收据。`;
+    if (lead) lead.innerHTML = `从 <b>${esc(FU.first_date || '—')}</b> 第一次使用，到 <b>${esc(R.meta.as_of || '—')}</b>：${leadParts.join('、')}。按 API 标价折算约 <em>${fmtUsd(T.cost, 2)}</em>（不是实付）——但每一笔都带收据。`;
     const bars = $('#heroBars');
     if (bars) {
       const top = sortedAgents.slice(0, 5); const max = (top[0] && top[0].tokens) || 1;
@@ -129,7 +205,7 @@
     if (tk) {
       const items = [
         `TOTAL TOKENS <b>${fmtTok(T.tokens)}</b>`, `EST. API VALUE <b>${fmtUsd(T.cost, 2)}</b>`, `ACTIVE DAYS <b>${T.active_days}</b>`,
-        `SESSIONS <b>${fmtInt(T.sessions)}</b>`, ...(T.prompts != null ? [`PROMPTS <b>${fmtInt(T.prompts)}</b>`] : []), ...(T.tools != null ? [`TOOL CALLS <b>${fmtInt(T.tools)}</b>`] : []),
+        ...(T.sessions != null ? [`SESSIONS <b>${fmtInt(T.sessions)}</b>`] : []), ...(T.prompts ? [`PROMPTS <b>${fmtInt(T.prompts)}</b>`] : []), ...(T.tools ? [`TOOL CALLS <b>${fmtInt(T.tools)}</b>`] : []),
         `TOP MODEL <b>${esc(topModel.model)} · ${fmtPct(topModel.share)}</b>`, `TOP AGENT <b>${esc(topAgent.name)} · ${fmtPct(topAgent.share_tokens)}</b>`,
         `CACHE READ <b>${fmtPct(T.cache_share)}</b>`, `PEAK DAY <b>${T.peak_day ? T.peak_day.date + ' · ' + fmtTok(T.peak_day.tokens) : '—'}</b>`,
         `FIRST USE <b>${esc(FU.first_at || FU.first_date || '—')}</b>`, R.meta.mode === 'demo' ? 'DEMO DATA · <b>SYNTHETIC</b>' : 'LOCAL ONLY · <b>ZERO UPLOAD</b>'
@@ -166,7 +242,7 @@
     const ENC = byId('firstEncounters');
     if (ENC) ENC.innerHTML = (FU.encounters || []).map(e => {
       const d = (e.date || '').slice(5).replace('-', '.') || e.date;
-      const color = e.color || '#5f6979';
+      const color = safeColor(e.color);
       return `<div class="enc-item ${esc(e.kind || 'real')}">
         <div class="enc-date"><b>${esc(d)}</b><small>第 ${e.day} 天</small></div>
         <div class="enc-rail"><i style="background:${esc(color)}"></i></div>
@@ -201,15 +277,18 @@
   /* ---------- 01 OVERVIEW ---------- */
   function renderOverview() {
     const sub = $('#overviewSub');
-    if (sub) sub.textContent = `${R.meta.year}-01-01 至 ${R.meta.as_of}。${sortedAgents.length} 个账本、${MODELS_COUNT} 个模型；${T.active_days} 天有 token${T.prompts != null ? '，' + fmtInt(T.prompts) + ' 条 prompt' : ''}。token = 新输入 + 缓存读取 + 缓存写入 + 输出；费用是估算/记录费用的混合口径，不是实付；缺数据的月份不补零。`;
+    if (sub) sub.textContent = `${R.meta.year}-01-01 至 ${R.meta.as_of}。${sortedAgents.length} 个账本、${MODELS_COUNT} 个模型；${T.active_days} 天有 token${T.prompts ? '，' + fmtInt(T.prompts) + ' 条 prompt' : ''}。总量以 ccusage totalTokens 为准，拆解为四项（不一致时单列差额）；费用是估算/记录费用的混合口径，不是实付；缺数据的月份不补零。`;
+    const eq = tokenEquation();
+    const tokV = Number(T.tokens) || 0;
+    const tokStat = tokV >= 1e9 ? { v: T.tokens, fmt: 'b', dec: 2, unit: 'B tokens' } : tokV >= 1e6 ? { v: tokV / 1e6, fmt: 'num', dec: 2, unit: 'M tokens' } : tokV >= 1e3 ? { v: tokV / 1e3, fmt: 'num', dec: 1, unit: 'K tokens' } : { v: tokV, fmt: 'int', unit: 'tokens' };
     const stats = [
-      { k: 'TOTAL TOKENS', v: T.tokens, fmt: 'b', dec: 2, unit: 'B tokens', n: `<b>${fmtInt(T.tokens)}</b> = 新输入 ${(T.fresh / 1e9).toFixed(2)}B + 缓存读取 ${(T.cache_read / 1e9).toFixed(2)}B + 缓存写入 ${(T.cache_write / 1e9).toFixed(2)}B + 输出 ${(T.output / 1e9).toFixed(2)}B（分项四舍五入）`, accent: true },
+      { k: 'TOTAL TOKENS', ...tokStat, n: `<b>${fmtInt(T.tokens)}</b> = ${eq.parts.join(' + ')}（分项四舍五入）`, accent: true },
       { k: '估算 API 价值 · 非实付', v: T.cost, fmt: 'usd', unit: '', n: '按 API 标价估算 / 记录；不等于账单，不应用来推真实单价' },
       { k: 'ACTIVE DAYS', v: T.active_days, fmt: 'int', unit: '天', n: `覆盖 ${R.meta.year} 年；最长连续 ${T.best_streak ? T.best_streak.days : 0} 天${T.best_streak && T.best_streak.start ? `（${T.best_streak.start} → ${T.best_streak.end}）` : ''}` }
     ];
     if (T.sessions != null) stats.push({ k: 'SESSIONS', v: T.sessions, fmt: 'int', unit: '个', n: T.sessions ? `单会话均值 ${fmtTok(T.tokens / T.sessions)} tokens · 平均每次活跃 ${fmtTok(T.avg_tokens_per_active_day)}` : '—' });
-    if (T.prompts != null) stats.push({ k: 'PROMPTS', v: T.prompts, fmt: 'int', unit: '条', n: `平均每条 prompt 消耗 ${fmtTok(T.tokens / T.prompts)} tokens` });
-    if (T.tools != null) stats.push({ k: 'TOOL CALLS', v: T.tools, fmt: 'int', unit: '次', n: T.prompts != null ? `平均每条 prompt ${(T.tools / T.prompts).toFixed(1)} 次工具调用` : '工具调用总数' });
+    if (T.prompts) stats.push({ k: 'PROMPTS', v: T.prompts, fmt: 'int', unit: '条', n: `平均每条 prompt 消耗 ${fmtTok(T.tokens / T.prompts)} tokens` });
+    if (T.tools) stats.push({ k: 'TOOL CALLS', v: T.tools, fmt: 'int', unit: '次', n: T.prompts ? `平均每条 prompt ${(T.tools / T.prompts).toFixed(1)} 次工具调用` : '工具调用总数' });
     stats.push({ k: 'MODELS USED', v: MODELS_COUNT, fmt: 'int', unit: '个', n: FAMILIES.slice(0, 3).map(f => `${f.family} ${fmtPct(f.share)}`).join(' · ') });
     stats.push({ k: 'CACHE SHARE', v: T.cache_share, fmt: 'num', dec: 1, unit: '%', n: `缓存读取 ${fmtTok(T.cache_read)}，新输入只有 ${fmtTok(T.fresh)}` });
     const grid = $('#statGrid');
@@ -230,9 +309,9 @@
       const second = sortedAgents[1];
       const dom = FAMILIES.filter(f => !['OpenAI', 'Anthropic', 'Google'].includes(f.family)).reduce((s, f) => s + f.share, 0);
       const list = [
-        `<b>${esc(topAgent.name)} 是今年的主力工位</b>：${fmtTok(topAgent.tokens)} tokens（${fmtPct(topAgent.share_tokens)}）${second ? `，第二名 ${esc(second.name)} 以 ${fmtTok(second.tokens)} 紧随其后` : ''}。${T.tools != null ? `全年触发 <b>${fmtInt(T.tools)}</b> 次工具调用，` : ''}平均每次活跃 ${fmtTok(T.avg_tokens_per_active_day)} tokens。`,
+        `<b>${esc(topAgent.name)} 是今年的主力工位</b>：${fmtTok(topAgent.tokens)} tokens（${fmtPct(topAgent.share_tokens)}）${second ? `，第二名 ${esc(second.name)} 以 ${fmtTok(second.tokens)} 紧随其后` : ''}。${T.tools ? `全年触发 <b>${fmtInt(T.tools)}</b> 次工具调用，` : ''}平均每次活跃 ${fmtTok(T.avg_tokens_per_active_day)} tokens。`,
         `<b>${esc(topModel.model)} 当选年度模型</b>：${fmtTok(topModel.tokens)} tokens，占全年 ${fmtPct(topModel.share)}；${FAMILIES[0] ? `${esc(FAMILIES[0].family)} 家族拿下 ${fmtPct(FAMILIES[0].share)}` : ''}，OpenAI / Anthropic / Google 之外合计约 ${dom.toFixed(1)}%。`,
-        `<b>${fmtPct(T.cache_share)} 的 token 是旧账重读</b>：缓存读取 ${fmtTok(T.cache_read)}，新输入只有 ${fmtTok(T.fresh)}、输出 ${fmtTok(T.output)}。${T.prompts != null ? `平均每条 prompt 消耗 ${fmtTok(T.tokens / T.prompts)} tokens；` : ''}上下文越滚越厚，账单被缓存压住了。`,
+        `<b>${fmtPct(T.cache_share)} 的 token 是旧账重读</b>：缓存读取 ${fmtTok(T.cache_read)}，新输入只有 ${fmtTok(T.fresh)}、输出 ${fmtTok(T.output)}。${T.prompts ? `平均每条 prompt 消耗 ${fmtTok(T.tokens / T.prompts)} tokens；` : ''}上下文越滚越厚，账单被缓存压住了。${eq.delta > 0 ? `另有 ${fmtTok(eq.delta)} 是未拆解 / 推理差额，未混进四项。` : ''}`,
         `<b>节奏有高峰也有断档</b>：峰值月 ${esc(T.peak_month ? T.peak_month.month : '—')} 用了 ${fmtTok(T.peak_month ? T.peak_month.tokens : 0)}（占全年 ${fmtPct(T.peak_month ? T.peak_month.tokens / T.tokens * 100 : 0)}），峰值日 ${esc(T.peak_day ? T.peak_day.date : '—')} 单日 ${fmtTok(T.peak_day ? T.peak_day.tokens : 0)}；最长连续 ${T.best_streak ? T.best_streak.days : 0} 天${SUP.longest_gap ? `，最长断档 ${SUP.longest_gap.days} 天` : ''}。`
       ];
       findings.innerHTML = list.map((t, i) => `<div class="finding reveal" style="transition-delay:${i * 60}ms"><div class="idx">0${i + 1}</div><div class="t">${t}</div></div>`).join('');
@@ -247,7 +326,8 @@
       labels.forEach((_, i) => { sortedAgents.forEach(a => { totals[i] += Number(series[a.key][i]) || 0; }); });
       const max = Math.max(1, ...totals);
       const W = 1000, H = 300, padL = 56, padR = 12, padT = 16, padB = 30, cw = (W - padL - padR) / 12, ph = H - padT - padB;
-      const fmtAxis = v => mode === 'cost' ? (v >= 1000 ? '$' + (v / 1000).toFixed(1) + 'k' : '$' + Math.round(v)) : (v / 1e9).toFixed(v >= 10e9 ? 0 : 1) + 'B';
+      const fmtAxisTok = v => { if (v <= 0) return '0'; if (v >= 1e9) return (v / 1e9).toFixed(v >= 10e9 ? 0 : 1) + 'B'; if (v >= 1e6) return (v / 1e6).toFixed(v >= 10e6 ? 0 : 1) + 'M'; if (v >= 1e3) return Math.round(v / 1e3) + 'K'; return Math.round(v).toString(); };
+      const fmtAxis = v => mode === 'cost' ? (v <= 0 ? '$0' : v >= 1000 ? '$' + (v / 1000).toFixed(1) + 'k' : '$' + (v >= 10 ? Math.round(v) : v.toFixed(2))) : fmtAxisTok(v);
       const grid = [0, 0.25, 0.5, 0.75, 1].map(t => { const y = padT + ph * (1 - t); return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border-soft)"/><text x="${padL - 8}" y="${y + 3}" text-anchor="end" class="axis-label">${fmtAxis(max * t)}</text>`; }).join('');
       let bars = '';
       for (let i = 0; i < 12; i++) {
@@ -258,7 +338,7 @@
           const tip = `${a.name} · ${labels[i]} 月：${mode === 'cost' ? fmtUsd(v, 2) : fmtTok(v)} tokens`;
           bars += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(1, h)}" rx="2" fill="${a.color}" opacity=".92"><title>${esc(tip)}</title></rect>`;
         });
-        if (totals[i] > 0) bars += `<text x="${x + bw / 2}" y="${padT + ph - acc / max * ph - 6}" text-anchor="middle" class="axis-label" style="fill:var(--muted)">${mode === 'cost' ? '$' + Math.round(totals[i]) : (totals[i] / 1e9).toFixed(1) + 'B'}</text>`;
+        if (totals[i] > 0) bars += `<text x="${x + bw / 2}" y="${padT + ph - acc / max * ph - 6}" text-anchor="middle" class="axis-label" style="fill:var(--muted)">${mode === 'cost' ? fmtUsd(totals[i], totals[i] >= 100 ? 0 : 2) : fmtTok(totals[i])}</text>`;
         bars += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" class="axis-label">${labels[i]}月</text>`;
       }
       const chart = $('#trendChart');
@@ -338,9 +418,15 @@
     set('modelsCount', String(MODELS_COUNT));
     set('modelsDomestic', `国产模型占 ${dom.toFixed(1)}%`);
     const sub = $('#modelsSub');
-    if (sub) sub.textContent = `按 token 算，不按次数。${FAMILIES.slice(0, 5).map(f => `${f.family} ${fmtPct(f.share)}`).join(' · ')}。模型归属一律按每条日志里的 model 字段，不按 Agent 名字猜。`;
+    if (sub) {
+      let txt = `按 token 算，不按次数。${FAMILIES.slice(0, 5).map(f => `${f.family} ${fmtPct(f.share)}`).join(' · ')}。模型归属一律按每条日志里的 model 字段，不按 Agent 名字猜。`;
+      const gap = (Number(T.tokens) || 0) - MODEL_SUM;
+      if (MODEL_SUM > 0 && Math.abs(gap) >= 1) txt += `模型明细合计 ${fmtTok(MODEL_SUM)}，与全年总量相差 ${fmtTok(Math.abs(gap))}，差额没有归入任何模型。`;
+      sub.textContent = txt;
+    }
     const fams = FAMILIES.filter(f => f.tokens > 0);
-    makeDonut($('#familyDonut'), fams.slice(0, 8).map(f => ({ label: f.family, value: f.tokens, color: familyColor(f.family) })), fmtTok(T.tokens), 'TOKENS');
+    // Donut slices add up to the model breakdown total, not necessarily to totals.tokens.
+    makeDonut($('#familyDonut'), fams.slice(0, 8).map(f => ({ label: f.family, value: f.tokens, color: familyColor(f.family) })), fmtTok(MODEL_SUM > 0 ? MODEL_SUM : T.tokens), 'TOKENS');
     const fl = $('#familyLegend');
     if (fl) fl.innerHTML = fams.slice(0, 8).map(f => `<div class="legend-item"><i style="background:${familyColor(f.family)}"></i><span class="nm">${esc(f.family)}</span><b>${fmtTok(f.tokens)}</b><span class="pc">${fmtPct(f.share)}</span></div>`).join('');
     const king = $('#modelKing');
@@ -358,21 +444,23 @@
     const el = $('#receiptPaper');
     if (el) {
       const lines = sortedAgents.map(a => `<div class="rp-line"><span class="n"><i style="background:${a.color}"></i>${esc(a.name)}</span><span class="t">${fmtTok(a.tokens)} tok</span><span class="c">${fmtUsd(a.cost, 2)}</span></div>`).join('');
+      const yearHtml = esc(R.meta.year), eq = tokenEquation();
       let barcode = ''; const seed = 'agentreceipt-' + R.meta.year + '-' + T.tokens; let h = 0;
       for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
       for (let i = 0; i < 46; i++) { h = (h * 1103515245 + 12345) >>> 0; const w = [2, 2, 4, 6, 2, 8, 2, 3][h % 8]; barcode += `<i style="width:${w}px"></i>`; }
-      el.innerHTML = `<div class="rp-head"><div class="rp-brand">AI 打工结算单 · ${R.meta.year} 年度</div><div class="rp-sub">AGENTRECEIPT · ONE HUMAN × ${sortedAgents.length} AGENTS</div></div>
-        <div class="rp-meta"><span>NO. ${R.meta.year}-${String(FU.day_number || 0).padStart(3, '0')}</span><span>${esc(R.meta.as_of)} · 本地生成</span></div>
+      el.innerHTML = `<div class="rp-head"><div class="rp-brand">AI 打工结算单 · ${yearHtml} 年度</div><div class="rp-sub">AGENTRECEIPT · ONE HUMAN × ${sortedAgents.length} AGENTS</div></div>
+        <div class="rp-meta"><span>NO. ${yearHtml}-${String(FU.day_number || 0).padStart(3, '0')}</span><span>${esc(R.meta.as_of)} · 本地生成</span></div>
         <div class="rp-lines">${lines}</div><div class="rp-sep"></div>
         <div class="rp-total"><span>合计 · TOTAL</span><span class="amt">${fmtTok(T.tokens)} · ${fmtUsd(T.cost, 2)}</span></div>
         <div class="rp-kv"><span>其中缓存重读 cache read</span><b>${fmtTok(T.cache_read)} · ${fmtPct(T.cache_share)}</b></div>
         <div class="rp-kv"><span>新输入 fresh input</span><b>${fmtTok(T.fresh)}</b></div>
         <div class="rp-kv"><span>缓存写入 cache write</span><b>${fmtTok(T.cache_write)}</b></div>
         <div class="rp-kv"><span>输出 output</span><b>${fmtTok(T.output)}</b></div>
+        ${eq.delta !== 0 ? `<div class="rp-kv"><span>${eq.delta > 0 ? '未拆解 / 推理差额' : '口径差（四项之和大于总量）'}</span><b>${eq.delta > 0 ? '+' : '−'}${fmtTok(Math.abs(eq.delta))}</b></div>` : ''}
         <div class="rp-kv"><span>实付金额</span><b>???（订阅 / 免费额度 / 账号切换）</b></div>
         <div class="rp-sep"></div>
         <div class="rp-kv"><span>活跃天数 / 会话</span><b>${fmtInt(T.active_days)} 天 / ${T.sessions != null ? fmtInt(T.sessions) + ' 个' : '—'}</b></div>
-        ${T.prompts != null ? `<div class="rp-kv"><span>Prompt${T.tools != null ? ' / 工具调用' : ''}</span><b>${fmtInt(T.prompts)} 条${T.tools != null ? ` / ${fmtInt(T.tools)} 次` : ''}</b></div>` : ''}
+        ${T.prompts ? `<div class="rp-kv"><span>Prompt${T.tools ? ' / 工具调用' : ''}</span><b>${fmtInt(T.prompts)} 条${T.tools ? ` / ${fmtInt(T.tools)} 次` : ''}</b></div>` : ''}
         ${R.meta.mode === 'demo' ? '<div class="rp-kv"><span>数据属性</span><b>合成演示数据（非真实个人日志）</b></div>' : ''}
         <div class="rp-barcode">${barcode}</div>
         <div class="rp-foot">费用为 API 估算/记录费用的混合口径，不代表实际支付；分项四舍五入，合计可能相差 $0.01<br>${R.meta.mode === 'demo' ? 'DEMO DATA · ' : ''}谢谢惠顾，明年少熬点夜。</div>`;
@@ -386,7 +474,7 @@
       if (SUP.longest_gap) sup.push(['最长断档', `${SUP.longest_gap.days} 天`, `${SUP.longest_gap.from} → ${SUP.longest_gap.to}`]);
       if (SUP.latest_hour != null) sup.push(['最晚收工', `${String(SUP.latest_hour).padStart(2, '0')}:00 后`, `这一小时还有 ${fmtInt(SUP.latest_hour_events || 0)} 条交互事件`]);
       if (SUP.peak_cost_day) sup.push(['最烧钱的一天', fmtUsd(SUP.peak_cost_day.cost, 2), `${SUP.peak_cost_day.date} · 估算 API 价值`]);
-      if (SUP.busiest_weekday) sup.push(['最忙的星期', SUP.busiest_weekday, `按全年 token 总量 · ${SUP.busiest_weekday_note || '周一至周日'}逐日汇总`]);
+      if (SUP.busiest_weekday) sup.push(['最忙的星期', SUP.busiest_weekday, `按全年 token 总量 · ${SUP.busiest_weekday_note || '按星期几（周一至周日）'}汇总`]);
       if (T.sessions) sup.push(['单会话均值', fmtTok(T.tokens / T.sessions), `全年 ${fmtInt(T.sessions)} 个会话`]);
       if (T.best_streak) sup.push(['最长连击', `${T.best_streak.days} 天`, `${T.best_streak.start} → ${T.best_streak.end}`]);
       supEl.innerHTML = sup.slice(0, 4).map(s => `<div class="sup"><div class="sk">${esc(s[0])}</div><div class="sv">${esc(s[1])}</div><div class="sn">${esc(s[2])}</div></div>`).join('');
@@ -397,11 +485,13 @@
       if (!out) return;
       const raw = parseFloat(input ? input.value : '');
       if (!raw || raw <= 0) { out.innerHTML = '填个数字试试：今年到底回本了几倍？'; return; }
+      const cost = Number(T.cost) || 0;
+      if (cost <= 0) { out.innerHTML = '今年记录到的 API 估算价值是 <b>$0</b>（可能全部走免费 / 套餐额度，或日志没有价格），算不出回本倍数。'; return; }
       const rate = cur && cur.value === 'CNY' ? 7.2 : 1;
       const paidUsd = raw / rate;
-      const ratio = T.cost / paidUsd;
+      const ratio = cost / paidUsd;
       const verdict = ratio >= 10 ? '血赚，建议给 AI 加鸡腿。' : ratio >= 3 ? '值回票价，明年还能再战。' : ratio >= 1 ? '回本了，刚好没白忙。' : '没回本——但快乐无价。';
-      out.innerHTML = `API 估算价值 ${fmtUsd(T.cost, 2)} ÷ 实付 ${fmtUsd(paidUsd, 2)} ≈ <b>${ratio.toFixed(1)}×</b><br>${verdict}`;
+      out.innerHTML = `API 估算价值 ${fmtUsd(cost, 2)} ÷ 实付 ${fmtUsd(paidUsd, 2)} ≈ <b>${ratio.toFixed(1)}×</b><br>${verdict}`;
     }
     if (input) input.addEventListener('input', calcRoi);
     if (cur) cur.addEventListener('change', () => { if (sym) sym.textContent = cur.value === 'CNY' ? '¥' : '$'; calcRoi(); });
@@ -415,16 +505,20 @@
     const aOpts = shuffleSeeded(agentsForOpts.slice(0, Math.min(4, agentsForOpts.length)), 202601 + agentsForOpts.length);
     const modelNames = MODELS.map(m => m.model);
     const mOpts = shuffleSeeded(modelNames.slice(0, Math.min(4, modelNames.length)), 202602 + modelNames.length);
-    const costSorted = sortedAgents.length ? null : null;
     const months = (MONTHLY.labels || []).map((lab, i) => ({ lab, i, cost: (MONTHLY.cost_total || [])[i] || 0, tokens: (MONTHLY.tokens_total || [])[i] || 0 })).filter(x => x.tokens > 0 || x.cost > 0);
-    const byCost = months.slice().sort((a, b) => b.cost - a.cost); const peakM = byCost[0] || { lab: '—', cost: 0, i: 0 };
+    const useCostQ = (Number(T.cost) || 0) > 0;
+    const sortKey = useCostQ ? 'cost' : 'tokens';
+    const byPeak = months.slice().sort((a, b) => b[sortKey] - a[sortKey]); const peakM = byPeak[0] || { lab: '—', cost: 0, tokens: 0, i: 0 };
     const mLabel = lab => `${String(lab).slice(0, 4)} 年 ${parseInt(String(lab).slice(5), 10)} 月`;
-    const otherMonths = months.filter(m => m.lab !== peakM.lab).sort((a, b) => b.cost - a.cost).slice(0, 3);
+    const otherMonths = months.filter(m => m.lab !== peakM.lab).sort((a, b) => b[sortKey] - a[sortKey]).slice(0, 3);
     const monthOpts = shuffleSeeded([peakM].concat(otherMonths).map(m => m.lab), 202603 + months.length);
+    const q3 = useCostQ
+      ? { k: 'Q3 · BIGGEST BILL', q: '今年估算 API 价值最高的月份是？', opts: monthOpts.map(l => mLabel(l)), a: mLabel(peakM.lab), why: `${mLabel(peakM.lab)} 估算 ${fmtUsd(peakM.cost, 2)}，占全年估算价值的 ${fmtPct(peakM.cost / (T.cost || 1) * 100)}。` }
+      : { k: 'Q3 · BUSIEST MONTH', q: '今年 tokens 最多的月份是？', opts: monthOpts.map(l => mLabel(l)), a: mLabel(peakM.lab), why: `${mLabel(peakM.lab)} 用了 ${fmtTok(peakM.tokens)} tokens，占全年 ${fmtPct(peakM.tokens / (T.tokens || 1) * 100)}。今年记录的估算费用为 $0，所以这题改比用量。` };
     let qs = [
       { k: 'Q1 · TOP AGENT', q: '今年 token 最多的 Agent 是？', opts: aOpts, a: topAgentName, why: `${topAgentName} 吃掉 ${fmtTok(topAgent.tokens)} tokens，占全年 ${fmtPct(topAgent.share_tokens)}，估算费用 ${fmtUsd(topAgent.cost, 2)}。` },
       { k: 'Q2 · TOP MODEL', q: '今年用得最多的模型是？', opts: mOpts, a: topModel.model, why: `${topModel.model} 全年 ${fmtTok(topModel.tokens)} tokens，占 ${fmtPct(topModel.share)}；来自 ${esc(topModel.family || '')} 家族。` },
-      { k: 'Q3 · BIGGEST BILL', q: '今年估算 API 价值最高的月份是？', opts: monthOpts.map(l => mLabel(l)), a: mLabel(peakM.lab), why: `${mLabel(peakM.lab)} 估算 ${fmtUsd(peakM.cost, 2)}，占全年估算价值的 ${fmtPct(peakM.cost / (T.cost || 1) * 100)}。` }
+      q3
     ].filter(q => q.opts.length >= 2);
     if (!qs.length) { const sec = $('#guess'); if (sec) sec.style.display = 'none'; return; }
     let picked = qs.map(() => null), revealed = false;
@@ -472,6 +566,13 @@
   const MODEL_NAME = () => studio.hideModelNames ? '年度模型' : topModel.model;
   const YEAR = R.meta.year;
   const IS_DEMO = R.meta.mode === 'demo';
+  // Apply the studio privacy toggles to any free text that may mention money or model names.
+  const redactText = s => {
+    let out = String(s == null ? '' : s);
+    if (studio.hideUsd) out = out.replace(/[$¥€£]\s?\d[\d,]*(?:\.\d+)?/g, '••••');
+    if (studio.hideModelNames) { for (const m of MODELS.slice(0, 12)) { if (m && m.model) out = out.split(m.model).join('年度模型'); } }
+    return out;
+  };
 
   function rr(ctx, x, y, w, h, r) {
     r = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -536,13 +637,14 @@
     const rows = sortedAgents.slice(0, maxRows); const max = (rows[0] && rows[0].tokens) || 1;
     rows.forEach((a, i) => {
       const ry = y + i * rowH;
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = p.sub; ctx.font = `600 22px ${FONT_SANS}`;
-      ctx.fillText(a.name, x, ry);
-      ctx.textAlign = 'right'; ctx.fillStyle = p.ink; ctx.font = `700 23px ${FONT_MONO}`;
-      ctx.fillText(`${fmtTok(a.tokens)} · ${fmtPct(a.share_tokens)}`, x + W, ry);
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'right'; ctx.font = `700 23px ${FONT_MONO}`;
+      const val = `${fmtTok(a.tokens)} · ${fmtPct(a.share_tokens)}`, vw = ctx.measureText(val).width;
+      ctx.fillStyle = p.ink; ctx.fillText(val, x + W, ry);
+      ctx.textAlign = 'left'; ctx.fillStyle = p.sub; ctx.font = `600 22px ${FONT_SANS}`;
+      ctx.fillText(clipText(ctx, a.name, W - vw - 28), x, ry);
       rr(ctx, x, ry + 24, W, barH, barH / 2); ctx.fillStyle = p.track; ctx.fill();
       const bw = Math.max(8, W * a.tokens / max);
-      rr(ctx, x, ry + 24, bw, barH, barH / 2); ctx.fillStyle = a.color || p.accent; ctx.fill();
+      rr(ctx, x, ry + 24, bw, barH, barH / 2); ctx.fillStyle = safeColor(a.color, p.accent); ctx.fill();
     });
   }
   function drawPoster(ctx, W, H, p) {
@@ -556,8 +658,8 @@
     ctx.fillStyle = p.ink; ctx.font = `600 ${story ? 82 : 68}px ${FONT_SERIF}`;
     fitFont(ctx, `与 ${sortedAgents.length} 个 Agent 的一年`, W - M * 2, story ? 82 : 68, 600, FONT_SERIF);
     ctx.fillText(`与 ${sortedAgents.length} 个 Agent 的一年`, M, story ? 332 : 268);
-    // huge total
-    const totalStr = ((T.tokens || 0) / 1e9).toFixed(2) + 'B';
+    // huge total (adaptive units: 68.42B / 1.20M / 980K)
+    const totalStr = fmtTok(T.tokens);
     ctx.fillStyle = p.accent; ctx.font = `700 ${story ? 206 : 166}px ${FONT_MONO}`;
     fitFont(ctx, totalStr, W - M * 2, story ? 206 : 166, 700, FONT_MONO); ctx.fillText(totalStr, M - 6, story ? 536 : 408);
     ctx.fillStyle = p.sub; ctx.font = `600 23px ${FONT_MONO}`;
@@ -573,8 +675,8 @@
       ctx.textAlign = 'left';
     }
     // chips
-    const chips = [['ACTIVE DAYS', `${T.active_days} 天`], ['SESSIONS', fmtInt(T.sessions)], ['CACHE READ', fmtPct(T.cache_share)], ['FIRST CONTACT', `第 ${FU.day_number || '—'} 天`]];
-    drawChips(ctx, M, story ? 704 : 556, W - M * 2, p, chips, 4, story ? 124 : 108);
+    const chips = [['ACTIVE DAYS', `${T.active_days} 天`], ...(T.sessions != null ? [['SESSIONS', fmtInt(T.sessions)]] : []), ['CACHE READ', fmtPct(T.cache_share)], ['FIRST CONTACT', `第 ${FU.day_number || '—'} 天`]];
+    drawChips(ctx, M, story ? 704 : 556, W - M * 2, p, chips, chips.length, story ? 124 : 108);
     // agents
     ctx.textAlign = 'left'; ctx.fillStyle = p.accent2; ctx.font = `700 20px ${FONT_MONO}`; ctx.fillText('THE LEDGERS · 谁在替你打工', M, story ? 952 : 786);
     drawAgentBars(ctx, M, story ? 1008 : 832, W - M * 2, p, Math.min(4, sortedAgents.length), story ? 88 : 68, story ? 14 : 12);
@@ -588,8 +690,10 @@
     const fy = story ? H - 350 : H - 236;
     ctx.strokeStyle = p.line; ctx.beginPath(); ctx.moveTo(M, fy); ctx.lineTo(W - M, fy); ctx.stroke();
     ctx.textAlign = 'left'; ctx.fillStyle = p.accent; ctx.font = `700 19px ${FONT_MONO}`; ctx.fillText(`年度人格 · ${(R.persona && R.persona.en) || 'THE ORCHESTRATOR'}`, M, fy + 36);
-    ctx.fillStyle = p.ink; ctx.font = `600 54px ${FONT_SERIF}`; ctx.fillText((R.persona && R.persona.name) || '多线编排者', M, fy + 96);
-    ctx.fillStyle = p.sub; ctx.font = `500 20px ${FONT_MONO}`; ctx.fillText((R.persona && R.persona.tagline) || '验证驱动 · 成本敏感 · 多线并行', M, fy + 140);
+    const pName = (R.persona && R.persona.name) || '多线编排者';
+    ctx.fillStyle = p.ink; ctx.font = `600 54px ${FONT_SERIF}`; fitFont(ctx, pName, W - M * 2, 54, 600, FONT_SERIF); ctx.fillText(pName, M, fy + 96);
+    const pTag = redactText((R.persona && R.persona.tagline) || '验证驱动 · 成本敏感 · 多线并行');
+    ctx.fillStyle = p.sub; ctx.font = `500 20px ${FONT_MONO}`; ctx.fillText(clipText(ctx, pTag, W - M * 2), M, fy + 140);
     if (demoStamp) { ctx.textAlign = 'right'; ctx.fillStyle = p.accent2; ctx.font = `600 19px ${FONT_MONO}`; ctx.fillText(demoStamp, W - M, fy + 36); }
     drawFooter(ctx, W, H, M, p);
   }
@@ -597,9 +701,9 @@
     const M = 60; drawBg(ctx, W, H, p); drawBrand(ctx, W, M, p, 70);
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = p.accent; ctx.font = `700 18px ${FONT_MONO}`; ctx.fillText(`ANNUAL AI CODING YEARBOOK · ${YEAR}`, M, 148);
     ctx.fillStyle = p.ink; ctx.font = `600 46px ${FONT_SERIF}`; fitFont(ctx, `与 ${sortedAgents.length} 个 Agent 的一年`, W - M * 2, 46, 600, FONT_SERIF); ctx.fillText(`与 ${sortedAgents.length} 个 Agent 的一年`, M, 204);
-    const totalStr = ((T.tokens || 0) / 1e9).toFixed(2) + 'B';
-    ctx.fillStyle = p.accent; ctx.font = `700 132px ${FONT_MONO}`; ctx.fillText(totalStr, M - 4, 314);
-    ctx.fillStyle = p.sub; ctx.font = `600 19px ${FONT_MONO}`; ctx.fillText(`TOTAL TOKENS · ${T.active_days} 活跃日 · ${fmtInt(T.sessions)} 会话`, M, 388);
+    const totalStr = fmtTok(T.tokens);
+    ctx.fillStyle = p.accent; ctx.font = `700 132px ${FONT_MONO}`; fitFont(ctx, totalStr, W - M * 2 - 260, 132, 700, FONT_MONO); ctx.fillText(totalStr, M - 4, 314);
+    ctx.fillStyle = p.sub; ctx.font = `600 19px ${FONT_MONO}`; ctx.fillText(`TOTAL TOKENS · ${T.active_days} 活跃日${T.sessions != null ? ` · ${fmtInt(T.sessions)} 会话` : ''}`, M, 388);
     if (!studio.hideUsd) { ctx.textAlign = 'right'; ctx.fillStyle = p.ink; ctx.font = `700 30px ${FONT_MONO}`; ctx.fillText(fmtUsd(T.cost, 2), W - M, 300); ctx.fillStyle = p.dim; ctx.font = `500 16px ${FONT_MONO}`; ctx.fillText('EST. API VALUE', W - M, 332); }
     ctx.textAlign = 'left';
     drawAgentBars(ctx, M, 442, W - M * 2, p, Math.min(4, sortedAgents.length), 58, 10);
@@ -610,7 +714,8 @@
     ctx.fillStyle = p.ink; ctx.font = `700 26px ${FONT_MONO}`; fitFont(ctx, MODEL_NAME(), W - M * 2 - 240, 26, 700, FONT_MONO); ctx.fillText(MODEL_NAME(), M + 18, fy + 52);
     ctx.textAlign = 'right'; ctx.fillStyle = p.accent2; ctx.font = `700 21px ${FONT_MONO}`; ctx.fillText(`${fmtTok(topModel.tokens)} · ${fmtPct(topModel.share)}`, W - M - 18, fy + 40);
     ctx.textAlign = 'left'; ctx.fillStyle = p.accent; ctx.font = `700 17px ${FONT_MONO}`; ctx.fillText(`年度人格 · ${(R.persona && R.persona.en) || 'THE ORCHESTRATOR'}`, M, fy + 114);
-    ctx.fillStyle = p.ink; ctx.font = `600 44px ${FONT_SERIF}`; ctx.fillText((R.persona && R.persona.name) || '多线编排者', M, fy + 160);
+    const sqName = (R.persona && R.persona.name) || '多线编排者';
+    ctx.fillStyle = p.ink; ctx.font = `600 44px ${FONT_SERIF}`; fitFont(ctx, sqName, W - M * 2, 44, 600, FONT_SERIF); ctx.fillText(sqName, M, fy + 160);
     if (IS_DEMO) { ctx.textAlign = 'right'; ctx.fillStyle = p.accent2; ctx.font = `600 16px ${FONT_MONO}`; ctx.fillText('DEMO DATA · 合成演示', W - M, fy + 114); }
     ctx.strokeStyle = p.line; ctx.beginPath(); ctx.moveTo(M, H - 74); ctx.lineTo(W - M, H - 74); ctx.stroke();
     ctx.textAlign = 'left'; ctx.fillStyle = p.dim; ctx.font = `500 16px ${FONT_MONO}`; ctx.fillText('LOCAL ONLY · ZERO UPLOAD · NO PROMPTS', M, H - 44);
@@ -634,13 +739,18 @@
       ctx.fillStyle = p.sub; ctx.font = `600 28px ${FONT_MONO}`; ctx.fillText(`TOTAL TOKENS · ${YEAR}`, M, 820);
       ctx.strokeStyle = p.line; ctx.beginPath(); ctx.moveTo(M, 900); ctx.lineTo(W - M, 900); ctx.stroke();
       ctx.fillStyle = p.sub; ctx.font = `500 30px ${FONT_SANS}`;
-      ctx.fillText(`${T.active_days} 个活跃日 · ${fmtInt(T.sessions)} 个会话 · ${MODELS_COUNT} 个模型`, M, 960);
+      ctx.fillText(`${T.active_days} 个活跃日${T.sessions != null ? ` · ${fmtInt(T.sessions)} 个会话` : ''} · ${MODELS_COUNT} 个模型`, M, 960);
       ctx.fillText(`第一次使用：${FU.first_at || FU.first_date}（第 ${FU.day_number} 天）`, M, 1016);
       ctx.fillStyle = p.accent2; ctx.font = `700 28px ${FONT_MONO}`; ctx.fillText('YOUR AI CODING YEAR, WITH RECEIPTS.', M, 1110);
       foot();
     } else if (idx === 1) {
       title('先看三笔账。', 300, 74);
-      const rows = [['TOTAL TOKENS', fmtTok(T.tokens), '全年总量，含缓存读取'], ['EST. API VALUE', fmtUsd(T.cost, 2), '估算价值，不是实付'], ['ACTIVE DAYS', `${T.active_days} 天`, `最长连续 ${T.best_streak ? T.best_streak.days : 0} 天`], ['CACHE SHARE', fmtPct(T.cache_share), `缓存读取 ${fmtTok(T.cache_read)}`]];
+      const rows = [
+        ['TOTAL TOKENS', fmtTok(T.tokens), '全年总量，含缓存读取'],
+        ...(studio.hideUsd ? [] : [['EST. API VALUE', fmtUsd(T.cost, 2), '估算价值，不是实付']]),
+        ['ACTIVE DAYS', `${T.active_days} 天`, `最长连续 ${T.best_streak ? T.best_streak.days : 0} 天`],
+        ['CACHE SHARE', fmtPct(T.cache_share), `缓存读取 ${fmtTok(T.cache_read)}`]
+      ];
       rows.forEach((r, i) => {
         const y = 420 + i * 170; rr(ctx, M, y, W - M * 2, 140, 20); ctx.fillStyle = hexA(p.panel, .92); ctx.fill(); ctx.strokeStyle = p.line; ctx.lineWidth = 2; ctx.stroke();
         ctx.textAlign = 'left'; ctx.fillStyle = p.dim; ctx.font = `600 21px ${FONT_MONO}`; ctx.fillText(r[0], M + 26, y + 38);
@@ -658,11 +768,12 @@
       ctx.fillStyle = p.accent2; ctx.font = `700 30px ${FONT_MONO}`; ctx.fillText('MODEL OF THE YEAR', M, 420);
       ctx.fillStyle = p.ink; ctx.font = `700 74px ${FONT_MONO}`; fitFont(ctx, MODEL_NAME(), W - M * 2, 74, 700, FONT_MONO); ctx.fillText(MODEL_NAME(), M, 520);
       ctx.fillStyle = p.accent; ctx.font = `700 64px ${FONT_MONO}`; ctx.fillText(`${fmtTok(topModel.tokens)} · ${fmtPct(topModel.share)}`, M, 612);
-      ctx.fillStyle = p.sub; ctx.font = `500 24px ${FONT_MONO}`; ctx.fillText(`${topModel.family || ''} · 按日志 model 字段归属`, M, 668);
+      ctx.fillStyle = p.sub; ctx.font = `500 24px ${FONT_MONO}`; ctx.fillText(studio.hideModelNames ? '模型家族已隐藏 · 按 token 排序' : `${topModel.family || ''} · 按日志 model 字段归属`, M, 668);
       const top = MODELS.slice(0, 5); const max = (top[0] && top[0].tokens) || 1;
       top.forEach((m, i) => {
         const y = 770 + i * 92;
-        ctx.textAlign = 'left'; ctx.fillStyle = p.ink; ctx.font = `600 25px ${FONT_MONO}`; fitFont(ctx, m.model, 560, 25, 600, FONT_MONO); ctx.fillText(m.model, M, y);
+        const mLabel = studio.hideModelNames ? `模型 #${i + 1}` : m.model;
+        ctx.textAlign = 'left'; ctx.fillStyle = p.ink; ctx.font = `600 25px ${FONT_MONO}`; fitFont(ctx, mLabel, 560, 25, 600, FONT_MONO); ctx.fillText(mLabel, M, y);
         ctx.textAlign = 'right'; ctx.fillStyle = p.sub; ctx.font = `600 22px ${FONT_MONO}`; ctx.fillText(`${fmtTok(m.tokens)} · ${fmtPct(m.share)}`, W - M, y);
         rr(ctx, M, y + 22, W - M * 2, 12, 6); ctx.fillStyle = p.track; ctx.fill(); rr(ctx, M, y + 22, Math.max(6, (W - M * 2) * m.tokens / max), 12, 6); ctx.fillStyle = familyColor(m.family); ctx.fill();
       });
@@ -695,8 +806,9 @@
       ctx.fillStyle = p.accent; ctx.font = `700 28px ${FONT_MONO}`; ctx.fillText(`年度人格 · ${(R.persona && R.persona.en) || 'THE ORCHESTRATOR'}`, M, 330);
       ctx.fillStyle = p.ink; ctx.font = `600 116px ${FONT_SERIF}`; fitFont(ctx, (R.persona && R.persona.name) || '多线编排者', W - M * 2, 116, 600, FONT_SERIF); ctx.fillText((R.persona && R.persona.name) || '多线编排者', M, 490);
       ctx.fillStyle = p.sub; ctx.font = `500 30px ${FONT_SANS}`;
-      wrapLines(ctx, (R.persona && R.persona.tagline) || '', W - M * 2, 2).forEach((l, i) => ctx.fillText(l, M, 590 + i * 48));
-      const traits = (R.persona && R.persona.traits) || [];
+      wrapLines(ctx, redactText((R.persona && R.persona.tagline) || ''), W - M * 2, 2).forEach((l, i) => ctx.fillText(l, M, 590 + i * 48));
+      // Traits that quote a currency amount are dropped while "hide USD" is on.
+      const traits = ((R.persona && R.persona.traits) || []).filter(t => !studio.hideUsd || !/[$¥€£]\s?\d/.test(String(t))).map(redactText);
       traits.slice(0, 4).forEach((t, i) => {
         const y = 740 + i * 112; rr(ctx, M, y, W - M * 2, 88, 18); ctx.fillStyle = hexA(p.panel, .92); ctx.fill(); ctx.strokeStyle = p.line; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = p.accent; ctx.font = `700 22px ${FONT_MONO}`; ctx.fillText(String(i + 1).padStart(2, '0'), M + 24, y + 44);
@@ -727,7 +839,7 @@
     if (!studioCanvas || !studioCtx) return;
     const f = FORMATS[studio.format]; if (studioCanvas.width !== f.w || studioCanvas.height !== f.h) { studioCanvas.width = f.w; studioCanvas.height = f.h; }
     const p = themeById(studio.theme); drawShareCard(studioCtx, studio.format, p);
-    const label = $('#studioPreviewLabel'); if (label) label.textContent = `${f.label} · ${p.name.toUpperCase()}${studio.hideUsd ? ' · NO USD' : ''}`;
+    const label = $('#studioPreviewLabel'); if (label) label.textContent = `${f.label} · ${p.name.toUpperCase()}${studio.hideUsd ? ' · NO USD' : ''}${studio.hideModelNames ? ' · NO MODEL NAMES' : ''}`;
     $$('#formatTabs button').forEach(b => { const on = b.dataset.format === studio.format; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     $$('#themeList .theme-btn').forEach(b => { const on = b.dataset.theme === studio.theme; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
@@ -787,7 +899,7 @@
 
   /* ---------- 6s REEL ---------- */
   const REEL_DURATION = 6.4;
-  const reel = { raf: 0, playing: false, recording: false, recorder: null, chunks: [], audioCtx: null };
+  const reel = { raf: 0, playing: false, recording: false, recorder: null, chunks: [], audioCtx: null, stream: null };
   function drawReelFrame(ctx, W, H, t, p) {
     drawBg(ctx, W, H, p);
     const M = 44; const prog = Math.min(1, t / REEL_DURATION);
@@ -813,8 +925,8 @@
     if (t >= 1.2 && t < 2.7) {
       const a = sceneAlpha(1.2, 2.7); ctx.globalAlpha = a; const k = Math.min(1, (t - 1.2) / 0.9), e = 1 - Math.pow(1 - k, 3);
       ctx.textAlign = 'center'; ctx.fillStyle = p.sub; ctx.font = `600 18px ${FONT_MONO}`; ctx.fillText('TOTAL TOKENS · 全年总量', cx, 320);
-      const val = T.tokens * e; ctx.fillStyle = p.accent; ctx.font = `700 88px ${FONT_MONO}`; ctx.fillText((val / 1e9).toFixed(2) + 'B', cx, 430);
-      ctx.fillStyle = p.ink; ctx.font = `500 22px ${FONT_SANS}`; ctx.fillText(`${T.active_days} 个活跃日 · ${fmtInt(T.sessions)} 个会话 · ${MODELS_COUNT} 个模型`, cx, 520);
+      const val = T.tokens * e; ctx.fillStyle = p.accent; ctx.font = `700 88px ${FONT_MONO}`; fitFont(ctx, fmtTok(val), W - 88, 88, 700, FONT_MONO); ctx.fillText(fmtTok(val), cx, 430);
+      ctx.fillStyle = p.ink; ctx.font = `500 22px ${FONT_SANS}`; ctx.fillText(`${T.active_days} 个活跃日${T.sessions != null ? ` · ${fmtInt(T.sessions)} 个会话` : ''} · ${MODELS_COUNT} 个模型`, cx, 520);
       if (!studio.hideUsd) { ctx.fillStyle = p.sub; ctx.font = `600 20px ${FONT_MONO}`; ctx.fillText(`EST. API VALUE ${fmtUsd(T.cost, 2)} · 非实付`, cx, 568); }
       ctx.globalAlpha = 1;
     }
@@ -824,10 +936,14 @@
       ctx.textAlign = 'left'; ctx.fillStyle = p.accent; ctx.font = `700 16px ${FONT_MONO}`; ctx.fillText('THE LEDGERS · 谁在替你打工', M + 8, 310);
       const rows = sortedAgents.slice(0, 4); const max = (rows[0] && rows[0].tokens) || 1;
       rows.forEach((ag, i) => {
-        const y = 376 + i * 112; ctx.fillStyle = p.ink; ctx.font = `700 25px ${FONT_SANS}`; ctx.fillText(ag.name, M + 8, y);
-        ctx.textAlign = 'right'; ctx.fillStyle = p.accent; ctx.font = `700 22px ${FONT_MONO}`; ctx.fillText(`${fmtTok(ag.tokens)} · ${fmtPct(ag.share_tokens)}`, W - M - 8, y);
+        const y = 376 + i * 112;
+        ctx.textAlign = 'right'; ctx.fillStyle = p.accent; ctx.font = `700 22px ${FONT_MONO}`;
+        const val = `${fmtTok(ag.tokens)} · ${fmtPct(ag.share_tokens)}`, vw = ctx.measureText(val).width;
+        ctx.fillText(val, W - M - 8, y);
+        ctx.textAlign = 'left'; ctx.fillStyle = p.ink; ctx.font = `700 25px ${FONT_SANS}`;
+        ctx.fillText(clipText(ctx, ag.name, W - M * 2 - 16 - vw - 24), M + 8, y);
         rr(ctx, M + 8, y + 24, W - M * 2 - 16, 16, 8); ctx.fillStyle = p.track; ctx.fill();
-        rr(ctx, M + 8, y + 24, Math.max(10, (W - M * 2 - 16) * ag.tokens / max * e), 16, 8); ctx.fillStyle = ag.color || p.accent; ctx.fill(); ctx.textAlign = 'left';
+        rr(ctx, M + 8, y + 24, Math.max(10, (W - M * 2 - 16) * ag.tokens / max * e), 16, 8); ctx.fillStyle = safeColor(ag.color, p.accent); ctx.fill();
       });
       ctx.globalAlpha = 1;
     }
@@ -847,7 +963,7 @@
       const a = sceneAlpha(5.3, 7); ctx.globalAlpha = a; ctx.textAlign = 'center';
       ctx.fillStyle = p.accent; ctx.font = `700 17px ${FONT_MONO}`; ctx.fillText(`年度人格 · ${(R.persona && R.persona.en) || 'THE ORCHESTRATOR'}`, cx, 340);
       ctx.fillStyle = p.ink; ctx.font = `600 58px ${FONT_SERIF}`; fitFont(ctx, (R.persona && R.persona.name) || '多线编排者', W - 80, 58, 600, FONT_SERIF); ctx.fillText((R.persona && R.persona.name) || '多线编排者', cx, 426);
-      ctx.fillStyle = p.sub; ctx.font = `500 21px ${FONT_SANS}`; wrapLines(ctx, (R.persona && R.persona.tagline) || '', W - 110, 2).forEach((l, i) => ctx.fillText(l, cx, 496 + i * 32));
+      ctx.fillStyle = p.sub; ctx.font = `500 21px ${FONT_SANS}`; wrapLines(ctx, redactText((R.persona && R.persona.tagline) || ''), W - 110, 2).forEach((l, i) => ctx.fillText(l, cx, 496 + i * 32));
       ctx.fillStyle = p.accent; ctx.font = `700 24px ${FONT_MONO}`; ctx.fillText('这本账，带收据。', cx, 620);
       ctx.fillStyle = p.sub; ctx.font = `500 16px ${FONT_MONO}`; ctx.fillText('LOCAL ONLY · ZERO UPLOAD · OPEN SOURCE', cx, 758);
       ctx.fillStyle = p.ink; ctx.font = `600 17px ${FONT_MONO}`; ctx.fillText('github.com/emmmdty/agentreceipt', cx, 792);
@@ -877,10 +993,21 @@
     for (const m of list) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} }
     return '';
   }
+  // Single cleanup path for success, encoder error, start failure and re-entry: cancels the
+  // loop, stops every media track, closes the AudioContext (killing oscillators) and resets UI.
+  function cleanupReel() {
+    cancelAnimationFrame(reel.raf); reel.playing = false; reel.recording = false;
+    if (reel.stream) {
+      try { reel.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); } catch (e) {}
+      reel.stream = null;
+    }
+    if (reel.audioCtx) { try { reel.audioCtx.close(); } catch (e) {} reel.audioCtx = null; }
+    reel.recorder = null;
+    const btn = $('#recordReel'); if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label || '● 录制 6 秒 Reel'; }
+  }
   async function recordReel() {
-    const c = $('#reelCanvas'); const status = $('#reelStatus'); if (!c) return;
-    if (reel.recording) return;
-    if (reel.playing) { cancelAnimationFrame(reel.raf); reel.playing = false; }
+    const c = $('#reelCanvas'); const status = $('#reelStatus'); if (!c || reel.recording) return;
+    cancelAnimationFrame(reel.raf); reel.playing = false;
     if (typeof MediaRecorder === 'undefined' || !c.captureStream) { if (status) status.textContent = '当前浏览器不支持画布录制，请用 Chrome / Edge / Firefox，或先下载故事套图 ZIP。'; toast('当前浏览器不支持录制'); return; }
     const mime = pickMime(); if (!mime) { if (status) status.textContent = '没有可用的视频编码器，请换 Chrome / Edge / Firefox 再试。'; return; }
     const p = themeById(studio.theme); const ctx = c.getContext('2d'); const W = c.width, H = c.height;
@@ -891,26 +1018,48 @@
       if (AC) {
         audioCtx = new AC(); const dest = audioCtx.createMediaStreamDestination(); const gain = audioCtx.createGain(); gain.gain.value = 0.06; gain.connect(dest);
         [220, 330, 440].forEach((f, i) => { const o = audioCtx.createOscillator(); o.type = i === 2 ? 'triangle' : 'sine'; o.frequency.value = f; const g = audioCtx.createGain(); g.gain.value = 0.35; o.connect(g); g.connect(gain); o.start(); o.stop(audioCtx.currentTime + REEL_DURATION); });
-        const at = stream.getAudioTracks(); if (dest.stream.getAudioTracks()[0]) at.push(dest.stream.getAudioTracks()[0]);
         stream = new MediaStream([...stream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
       }
-    } catch (e) { audioCtx = null; }
-    let recorder; try { recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 }); } catch (e) { try { recorder = new MediaRecorder(stream); } catch (e2) { if (status) status.textContent = '录制初始化失败：' + e2.message; return; } }
-    reel.recording = true; reel.chunks = []; reel.recorder = recorder; reel.audioCtx = audioCtx;
-    const btn = $('#recordReel'); if (btn) { btn.disabled = true; btn.dataset.old = btn.textContent; btn.textContent = '● 录制中 0.0s'; }
+    } catch (e) {
+      audioCtx = null;
+      try { stream.getTracks().forEach(t => t.stop()); } catch (x) {}
+      stream = c.captureStream(30);
+    }
+    let recorder;
+    try { recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 }); }
+    catch (e) {
+      try { recorder = new MediaRecorder(stream); }
+      catch (e2) {
+        try { stream.getTracks().forEach(t => t.stop()); } catch (x) {}
+        try { if (audioCtx) audioCtx.close(); } catch (x) {}
+        if (status) status.textContent = '录制初始化失败：' + e2.message;
+        toast('录制初始化失败');
+        return;
+      }
+    }
+    reel.recording = true; reel.chunks = []; reel.recorder = recorder; reel.audioCtx = audioCtx; reel.stream = stream;
+    const btn = $('#recordReel'); if (btn) { btn.disabled = true; btn.dataset.label = btn.dataset.label || btn.textContent; btn.textContent = '● 录制中 0.0s'; }
+    let start = 0, failed = false;
     const tick = () => { if (btn && reel.recording) btn.textContent = `● 录制中 ${Math.min(REEL_DURATION, (performance.now() - start) / 1000).toFixed(1)}s`; };
     recorder.ondataavailable = e => { if (e.data && e.data.size) reel.chunks.push(e.data); };
-    recorder.onstop = () => {
-      reel.recording = false; cancelAnimationFrame(reel.raf); reel.playing = false;
-      const blob = new Blob(reel.chunks, { type: mime.split(';')[0] }); const ext = mime.includes('mp4') ? 'mp4' : 'webm';
-      if (blob.size > 0) { downloadBlob(blob, `agentreceipt-${YEAR}-reel.${ext}`); if (status) status.textContent = `✓ 已导出 ${ext.toUpperCase()}（${(blob.size / 1024 / 1024).toFixed(1)} MB），已开始下载。`; toast('Reel 已生成'); }
-      else if (status) status.textContent = '录制结果为空，请换浏览器或降低页面负载后重试。';
-      if (btn) { btn.disabled = false; btn.textContent = btn.dataset.old || '● 录制 6 秒 Reel'; }
-      if (reel.audioCtx) { try { reel.audioCtx.close(); } catch (e) {} reel.audioCtx = null; }
+    recorder.onerror = e => {
+      failed = true; const msg = (e && e.error && e.error.message) || '未知错误';
+      if (status) status.textContent = '录制出错：' + msg + '。请换 Chrome / Edge / Firefox，或先下载故事套图 ZIP。'; toast('Reel 录制失败');
+      try { if (recorder.state !== 'inactive') recorder.stop(); } catch (x) {}
+      cleanupReel();
     };
-    drawReelFrame(ctx, W, H, 0, p); recorder.start(200);
-    const start = performance.now();
-    function loop(now) { if (!reel.recording) return; const t = (now - start) / 1000; drawReelFrame(ctx, W, H, Math.min(t, REEL_DURATION), p); tick(); if (t < REEL_DURATION) reel.raf = requestAnimationFrame(loop); else { try { recorder.stop(); } catch (e) { reel.recording = false; } } }
+    recorder.onstop = () => {
+      if (!failed) {
+        const blob = new Blob(reel.chunks, { type: mime.split(';')[0] }); const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+        if (blob.size > 0) { downloadBlob(blob, `agentreceipt-${YEAR}-reel.${ext}`); if (status) status.textContent = `✓ 已导出 ${ext.toUpperCase()}（${(blob.size / 1024 / 1024).toFixed(1)} MB），已开始下载。`; toast('Reel 已生成'); }
+        else if (status) status.textContent = '录制结果为空，请换浏览器或降低页面负载后重试。';
+      }
+      cleanupReel();
+    };
+    try { drawReelFrame(ctx, W, H, 0, p); recorder.start(200); }
+    catch (e) { if (status) status.textContent = '无法开始录制：' + e.message; toast('Reel 录制失败'); cleanupReel(); return; }
+    start = performance.now();
+    function loop(now) { if (!reel.recording) return; const t = (now - start) / 1000; drawReelFrame(ctx, W, H, Math.min(t, REEL_DURATION), p); tick(); if (t < REEL_DURATION) reel.raf = requestAnimationFrame(loop); else { try { recorder.stop(); } catch (e) { failed = true; cleanupReel(); } } }
     reel.raf = requestAnimationFrame(loop);
   }
   function initReel() {
@@ -926,7 +1075,7 @@
   /* ---------- 07 METHOD ---------- */
   function renderMethod() {
     const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-    set('auditTokenRule', AUDIT.token_rule || 'total = 新输入 + 缓存读取 + 缓存写入 + 输出。');
+    set('auditTokenRule', AUDIT.token_rule || 'total 以 ccusage totalTokens 为准；四项拆解 = 新输入 + 缓存读取 + 缓存写入 + 输出，差额单列为未拆解 / 推理。');
     set('auditCostRule', AUDIT.cost_rule || '费用按 API 标价估算，不是实付。');
     const checks = $('#auditChecks');
     if (checks) checks.innerHTML = (AUDIT.checks || []).map(c => `<div class="audit-check"><i>✓</i><span><b>${esc(c.label)}</b> ${esc(c.value)}</span></div>`).join('');

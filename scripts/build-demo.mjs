@@ -20,6 +20,7 @@ const G = 1e9, M = 1e6;
 const AGENT_DEFS = [
   {
     key: 'claude', name: 'Claude Code', short: 'Claude', color: '#e07a4f', tokens: 28.65 * G, cost: 15840.20, sessions: 2480, prompts: 7840, tools: 118420,
+    fresh: 1_300_000_000, cache_write: 1_200_000, output: 70_000_000,
     active_days: 238, start: '2026-01-06', end: '2026-12-26',
     desc: 'Anthropic 官方 CLI，也是今年的主力工位。按日志里的 model 字段归属：官方 Opus / Sonnet 之外，也跑过 DeepSeek 与 GLM。',
     weights: [0.045, 0.06, 0.075, 0.085, 0.08, 0.07, 0.085, 0.105, 0.12, 0.13, 0.095, 0.05],
@@ -27,6 +28,7 @@ const AGENT_DEFS = [
   },
   {
     key: 'codex', name: 'Codex', short: 'Codex', color: '#2bb98a', tokens: 21.38 * G, cost: 7480.35, sessions: 1642, prompts: 7120, tools: 162880,
+    fresh: 850_000_000, cache_write: 600_000, output: 45_000_000,
     active_days: 216, start: '2026-01-19', end: '2026-12-27',
     desc: 'OpenAI 官方 CLI。绝大多数是 GPT 系列；11 月有少量流量走 OpenCode Go 路由接到 deepseek-v4.1-flash。',
     weights: [0.03, 0.05, 0.07, 0.09, 0.08, 0.07, 0.09, 0.10, 0.10, 0.11, 0.12, 0.09],
@@ -34,6 +36,7 @@ const AGENT_DEFS = [
   },
   {
     key: 'opencode', name: 'OpenCode', short: 'OpenCode', color: '#6f8cff', tokens: 14.12 * G, cost: 0.00, sessions: 1258, prompts: 5460, tools: 96540,
+    fresh: 420_000_000, cache_write: 300_000, output: 30_000_000,
     active_days: 198, start: '2026-03-08', end: '2026-12-27',
     desc: '多模型开源编码 Agent。大量模型走免费/套餐额度，记录费用为 $0；上下文缓存读占比极高。',
     weights: [0, 0, 0.02, 0.04, 0.05, 0.05, 0.07, 0.09, 0.12, 0.14, 0.17, 0.25],
@@ -41,6 +44,7 @@ const AGENT_DEFS = [
   },
   {
     key: 'antigravity', name: 'Antigravity', short: 'Antigravity', color: '#b183f2', tokens: 2.86 * G, cost: 1120.60, sessions: 286, prompts: 1180, tools: 18260,
+    fresh: 90_000_000, cache_write: 120_000, output: 6_000_000,
     active_days: 41, start: '2026-10-18', end: '2026-12-27',
     desc: 'Google Antigravity 本地会话库，10 月入场；主力是 Gemini 系列，也有少量 Claude Opus 5.5。',
     weights: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.35, 0.40],
@@ -48,6 +52,7 @@ const AGENT_DEFS = [
   },
   {
     key: 'dsh', name: 'DeepSeek Harness', short: 'DSH', color: '#2bb3c7', tokens: 1.19 * G, cost: 38.40, sessions: 142, prompts: 690, tools: 4890,
+    fresh: 28_000_000, cache_write: 30_000, output: 3_000_000,
     active_days: 28, start: '2026-11-09', end: '2026-12-22',
     desc: 'DeepSeek Harness 本地会话，11 月入场；全部是 deepseek-v4.1-flash，量大但单价低。',
     weights: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.46, 0.54],
@@ -55,6 +60,7 @@ const AGENT_DEFS = [
   },
   {
     key: 'pi', name: 'Pi', short: 'Pi', color: '#f47fb2', tokens: 0.22 * G, cost: 1.10, sessions: 34, prompts: 120, tools: 215,
+    fresh: 2_000_000, cache_write: 10_000, output: 1_200_000,
     active_days: 11, start: '2026-04-02', end: '2026-05-30',
     desc: 'pi-coding-agent 会话，4–5 月短期试水；几十个会话，多模型小量尝试。',
     weights: [0, 0, 0, 0.55, 0.45, 0, 0, 0, 0, 0, 0, 0],
@@ -84,11 +90,13 @@ AGENT_DEFS.forEach((def, idx) => {
   const cdiff = round2(def.cost - monthly_cost_raw.reduce((s, v) => s + v, 0)); monthly_cost_raw[lastIdx] = round2(monthly_cost_raw[lastIdx] + cdiff);
   monthlyTokensByAgent[def.key] = monthly_tokens;
   const topModels = def.models.map(([model, tokens]) => ({ model, tokens: Math.round(tokens), family: modelFamily(model) })).sort((a, b) => b.tokens - a.tokens);
+  const aFresh = def.fresh, aCw = def.cache_write, aOut = def.output, aCr = Math.round(def.tokens) - aFresh - aCw - aOut;
+  if (aCr <= 0) throw new Error(`${def.key} cache_read <= 0`);
   agents.push({
     key: def.key, name: def.name, short: def.short, color: def.color, description: def.desc,
     tokens: Math.round(def.tokens), cost: def.cost, share_tokens: 0, share_cost: 0, active_days: def.active_days, sessions: def.sessions,
     prompts: def.prompts, tools: def.tools, start: def.start, end: def.end, monthly_tokens, monthly_cost: monthly_cost_raw, top_models: topModels,
-    fresh: 0, cache_read: 0, cache_write: 0, output: 0
+    fresh: aFresh, cache_read: aCr, cache_write: aCw, output: aOut, unattributed: 0
   });
 });
 const totalTokens = agents.reduce((s, a) => s + a.tokens, 0);
@@ -108,6 +116,16 @@ const models = [...modelMap.values()].sort((a, b) => b.tokens - a.tokens).map(m 
   model: m.model, family: m.family, tokens: Math.round(m.tokens), share: round2(m.tokens / totalTokens * 100),
   fresh: 0, cache_read: 0, cache_write: 0, output: 0, agents: m.agents
 }));
+// Split the annual four-part breakdown across models proportionally; cache_read takes the
+// remainder so each model's four parts add up exactly to its tokens.
+const targetFresh = 2_690_000_000, targetCw = 2_260_000, targetOut = 155_200_000;
+const modelWeights = models.map(m => m.tokens);
+const allocFresh = allocate(targetFresh, modelWeights), allocCw = allocate(targetCw, modelWeights), allocOut = allocate(targetOut, modelWeights);
+models.forEach((m, i) => {
+  m.fresh = allocFresh[i]; m.cache_write = allocCw[i]; m.output = allocOut[i];
+  m.cache_read = m.tokens - m.fresh - m.cache_write - m.output;
+  if (m.cache_read <= 0) throw new Error(`model ${m.model} cache_read <= 0`);
+});
 const famMap = new Map();
 for (const m of models) { const f = famMap.get(m.family) || { family: m.family, tokens: 0, share: 0, color: FAMILY_COLORS[m.family] || '#5f6979' }; f.tokens += m.tokens; famMap.set(m.family, f); }
 const families = [...famMap.values()].sort((a, b) => b.tokens - a.tokens).map(f => ({ ...f, tokens: Math.round(f.tokens), share: round2(f.tokens / totalTokens * 100) }));
@@ -189,7 +207,7 @@ const encounters = [
   { key: 'claude', name: 'Claude Code', date: '2026-01-06', time: '21:42:10', tag: '第一次使用', kind: 'real', color: '#e07a4f', note: 'Claude Code 第一条对话留下记录；全年 28.65B tokens、2,480 个会话、238 个活跃日' },
   { key: 'codex', name: 'Codex', date: '2026-01-19', time: '09:18:44', tag: '主力工位', kind: 'real', color: '#2bb98a', note: 'Codex 首条会话；全年 21.38B tokens、1,642 个会话，GPT 系列为主' },
   { key: 'opencode', name: 'OpenCode', date: '2026-03-08', time: '14:05:33', tag: '多模型工位', kind: 'real', color: '#6f8cff', note: 'OpenCode 入场；全年 14.12B tokens，记录费用 $0（免费/套餐额度）' },
-  { key: 'pi', name: 'Pi', date: '2026-04-02', time: '20:11:07', tag: '备份里捞回', kind: 'backup', color: '#f47fb2', note: 'Pi 首条会话；4–5 月短期试水，34 个会话、0.22B tokens、4 个模型' },
+  { key: 'pi', name: 'Pi', date: '2026-04-02', time: '20:11:07', tag: '短期试水', kind: 'real', color: '#f47fb2', note: 'Pi 首条会话；4–5 月短期试水，34 个会话、0.22B tokens、4 个模型' },
   { key: 'copilot', name: 'Copilot CLI', date: '2026-06-21', time: '16:30:12', tag: '0 token 尝试', kind: 'touch', color: '#8d98a8', note: '开启会话 58 秒后手动中止；1 条 events.jsonl，0 token' },
   { key: 'gemini_cli', name: 'Gemini CLI', date: '2026-08-14', time: '12:14:37', tag: '擦肩而过', kind: 'miss', color: '#8aa0ff', note: '只留下一句 gemini --version；没有会话、没有 token，不计入总量' },
   { key: 'antigravity', name: 'Antigravity', date: '2026-10-18', time: '10:22:51', tag: '新工位入场', kind: 'real', color: '#b183f2', note: 'Antigravity 入场；2.86B tokens、286 个会话，Gemini 系列为主' },
@@ -210,8 +228,12 @@ first_use.decade = {
 const sessions = agents.reduce((s, a) => s + a.sessions, 0);
 const prompts = agents.reduce((s, a) => s + a.prompts, 0);
 const tools = agents.reduce((s, a) => s + a.tools, 0);
-const cache_read = 65_572_540_000, fresh = 2_690_000_000, cache_write = 2_260_000, output = 155_200_000;
+const fresh = agents.reduce((s, a) => s + a.fresh, 0), cache_read = agents.reduce((s, a) => s + a.cache_read, 0), cache_write = agents.reduce((s, a) => s + a.cache_write, 0), output = agents.reduce((s, a) => s + a.output, 0);
 if (cache_read + fresh + cache_write + output !== TOTAL_TOKENS) throw new Error('token breakdown mismatch');
+if (fresh !== targetFresh || cache_write !== targetCw || output !== targetOut) throw new Error('agent component targets mismatch');
+const modelSum = models.reduce((s, m) => s + m.tokens, 0);
+const modelParts = ['fresh', 'cache_read', 'cache_write', 'output'].map(k => models.reduce((s, m) => s + m[k], 0));
+if (modelSum !== TOTAL_TOKENS || modelParts.join() !== [fresh, cache_read, cache_write, output].join()) throw new Error('model components mismatch');
 const cacheShare = round2(cache_read / TOTAL_TOKENS * 100);
 const persona = pickPersona({ agentsCount: agents.length, cacheShare, topShare: agents[0].share_tokens, activeDays: activeDates.length, tokens: TOTAL_TOKENS });
 // enrich persona copy for demo (still deterministic, measurable)
@@ -244,12 +266,12 @@ const R = {
     top_model: topModel.model, top_model_tokens: topModel.tokens, top_model_share: topModel.share,
     top_agent: agents[0].key, top_agent_name: agents[0].name,
     best_streak: best, current_streak,
-    fresh, cache_read, cache_write, output, cache_share: cacheShare, models_count: models.length
+    fresh, cache_read, cache_write, output, cache_share: cacheShare, unattributed: 0, model_tokens: modelSum, models_count: models.length
   },
   agents, families, models,
   monthly: { labels: Array.from({ length: 12 }, (_, i) => `${YEAR}-${String(i + 1).padStart(2, '0')}`), tokens_total: months, cost_total: monthCost, by_agent: byAgent },
   daily, first_use,
-  superlatives: { longest_gap: longestGap, busiest_weekday: DOW[busiestDow], busiest_weekday_note: '按自然周', peak_cost_day: { date: peakCostDay.date, cost: peakCostDay.cost }, latest_hour: 23, latest_hour_events: 1284, avg_tokens_per_session: Math.round(totalTokens / sessions) },
+  superlatives: { longest_gap: longestGap, busiest_weekday: DOW[busiestDow], busiest_weekday_note: '按星期几（周一至周日）', peak_cost_day: { date: peakCostDay.date, cost: peakCostDay.cost }, latest_hour: 23, latest_hour_events: 1284, avg_tokens_per_session: Math.round(totalTokens / sessions) },
   persona,
   audit: {
     token_rule: TOKEN_RULE, cost_rule: COST_RULE, sources: auditSources,
