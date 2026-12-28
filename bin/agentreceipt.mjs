@@ -1,50 +1,65 @@
 #!/usr/bin/env node
-// AgentReceipt CLI — AI coding yearbook with receipts.
+// AgentReceipt CLI — AI coding yearbook & receipt studio with verifiable local logs.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { VERSION, DEFAULT_SOURCES, sourceMeta } from '../src/schema.mjs';
+import { VERSION, DEFAULT_SOURCES, VALID_RANGES, VALID_LANGS, VALID_STYLES } from '../src/schema.mjs';
 import { scanLocal } from '../src/ccusage.mjs';
-import { buildReportFromSources, formatDateInTz } from '../src/data.mjs';
-import { renderHtml, writeReport, ROOT } from '../src/render.mjs';
+import { buildReportFromSources, resolveDateWindow, formatDateInTz } from '../src/data.mjs';
+import { writeReport, ROOT } from '../src/render.mjs';
 
-const HELP = `AgentReceipt ${VERSION} — AI coding yearbook with receipts.
+const HELP = `AgentReceipt ${VERSION} — AI coding yearbook & share studio with receipts.
 
 Usage:
   npx github:emmmdty/agentreceipt [options]
 
-Options:
-  --year <YYYY>        Report year (default: current year)
-  --source <list>      Comma-separated ccusage sources to scan
+Time Window Options (pick one; default: current year):
+  --year <YYYY>        Full calendar year report (e.g. 2026)
+  --range <preset>     Rolling / preset window: ${VALID_RANGES.join(' | ')}
+  --since <YYYY-MM-DD> Custom start date (inclusive)
+  --until <YYYY-MM-DD> Custom end date (inclusive, default: today)
+
+Appearance & Share Options:
+  --lang <zh|en>       Initial report & card language (default: zh; toggleable in UI)
+  --style <preset>     Initial visual style: ${VALID_STYLES.join(' | ')} (default: bento)
+  --handle <@name>     Optional handle / author signature for share cards
+  --paid <amount>      Optional actual subscription spend (USD) to prefill ROI card
+
+Scan & Output Options:
+  --source <list>      Comma-separated ccusage sources
                        (default: ${DEFAULT_SOURCES.join(',')})
   --timezone <tz>      IANA timezone (default: system timezone)
-  --out <file>         Output HTML path (default: agentreceipt-<year>.html)
+  --out <file>         Output HTML path (default: agentreceipt-<period>.html)
   --no-open            Do not open the report in a browser
-  --no-sessions        Skip the extra ccusage session scan (faster)
-  --json               Print report JSON instead of HTML (use --out to save it)
-  --input <file>       Render an existing report JSON (full schema) instead of scanning
-  --demo               Use the bundled synthetic demo data (no local logs read)
+  --no-sessions        Skip extra ccusage session scan (faster)
+  --json               Print report JSON instead of HTML (use --out to save)
+  --input <file>       Render an existing report JSON instead of scanning
+  --demo               Use bundled synthetic demo data (no local logs read)
   --help, -h           Show this help
   --version, -v        Show version
 
-How it works:
-  Runs "npx ccusage@20.1.4 <source> daily --json --offline" for each detected local
-  source, normalizes the usage into one report JSON, and renders a self-contained
-  single-file HTML (fonts/CSS/JS/data inline, zero network requests) with a share
-  studio and a 6-second WebM reel recorder. Nothing is uploaded. No API keys needed.
+Examples:
+  npx github:emmmdty/agentreceipt --demo
+  npx github:emmmdty/agentreceipt --range 30d --style receipt --handle @alex
+  npx github:emmmdty/agentreceipt --since 2026-10-01 --until 2026-12-27 --lang en --paid 200
 `;
 
 function fail(msg, code = 2) { console.error(msg); process.exit(code); }
 
+function isValidIsoDate(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s))) return false;
+  const d = new Date(s + 'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
 function parseArgs(argv) {
   const a = { _: [] };
-  const need = new Set(['--year', '--source', '--timezone', '--out', '--input']);
+  const need = new Set(['--year', '--range', '--since', '--until', '--source', '--timezone', '--out', '--input', '--lang', '--style', '--handle', '--paid']);
   for (let i = 0; i < argv.length; i++) {
     const x = argv[i];
     if (need.has(x)) {
       const v = argv[i + 1];
-      if (v == null || v.startsWith('-')) fail(`Missing value for ${x}\nRun with --help for usage.`);
+      if (v == null || (v.startsWith('-') && x !== '--handle' && !(x === '--paid' && /^-\d/.test(v)))) fail(`Missing value for ${x}\nRun with --help for usage.`);
       a[x.slice(2)] = v; i++; continue;
     }
     if (x === '--no-open') a.open = false;
@@ -60,7 +75,23 @@ function parseArgs(argv) {
 }
 
 function validateArgs(a) {
-  if (a.year != null && !/^\d{4}$/.test(String(a.year))) fail(`Invalid --year: ${a.year} (expected YYYY, e.g. 2026)`);
+  if (a.year != null) {
+    const yr = Number(a.year);
+    if (!/^\d{4}$/.test(String(a.year)) || yr < 1970 || yr > 2100) fail(`Invalid --year: ${a.year} (expected 4-digit year 1970-2100, e.g. 2026)`);
+  }
+  if (a.range != null && !VALID_RANGES.includes(a.range)) fail(`Invalid --range: ${a.range} (expected one of: ${VALID_RANGES.join(', ')})`);
+  if (a.since != null && !isValidIsoDate(a.since)) fail(`Invalid --since: ${a.since} (expected YYYY-MM-DD)`);
+  if (a.until != null && !isValidIsoDate(a.until)) fail(`Invalid --until: ${a.until} (expected YYYY-MM-DD)`);
+  const windowModes = [a.year != null, a.range != null, a.since != null || a.until != null].filter(Boolean).length;
+  if (windowModes > 1) fail('Conflicting time window options: use only one of --year, --range, or --since/--until.');
+  if (a.since && a.until && a.since > a.until) fail(`Invalid date range: --since (${a.since}) is after --until (${a.until})`);
+  if (a.lang != null && !VALID_LANGS.includes(a.lang)) fail(`Invalid --lang: ${a.lang} (expected zh or en)`);
+  if (a.style != null && !VALID_STYLES.includes(a.style)) fail(`Invalid --style: ${a.style} (expected one of: ${VALID_STYLES.join(', ')})`);
+  if (a.paid != null) {
+    const p = Number(a.paid);
+    if (!Number.isFinite(p) || p < 0) fail(`Invalid --paid: ${a.paid} (expected a non-negative number)`);
+    a.paidNum = p;
+  }
   if (a.timezone != null) {
     let ok = /^[A-Za-z0-9_+\-/]+$/.test(a.timezone);
     if (ok) { try { new Intl.DateTimeFormat('en-US', { timeZone: a.timezone }); } catch { ok = false; } }
@@ -78,19 +109,40 @@ function openInBrowser(file) {
   if (process.env.CI) return;
   const p = path.resolve(file);
   let cmd, args;
-  if (process.platform === 'win32') { cmd = 'cmd'; args = ['/c', 'start', '', p]; }
+  // Never route file path through cmd.exe /c start (prevents & command chaining on Windows).
+  if (process.platform === 'win32') { cmd = 'explorer.exe'; args = [p]; }
   else if (process.platform === 'darwin') { cmd = 'open'; args = [p]; }
   else { cmd = 'xdg-open'; args = [p]; }
-  try { const ch = spawn(cmd, args, { stdio: 'ignore', detached: true }); ch.on('error', () => {}); ch.unref(); } catch { /* ignore */ }
+  try { const ch = spawn(cmd, args, { stdio: 'ignore', detached: true, windowsHide: true }); ch.on('error', () => {}); ch.unref(); } catch { /* ignore */ }
+}
+
+function safeSlug(raw, fallback = 'report') {
+  const s = String(raw == null ? '' : raw).replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^\.+|\.+$/g, '').replace(/-+/g, '-').slice(0, 64);
+  return s || fallback;
+}
+
+function fmtTokCli(n) {
+  n = Number(n) || 0;
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return String(Math.round(n));
 }
 
 function printSummary(R, out) {
-  const T = R.totals;
+  const T = R.totals || {};
+  const tokens = Number(T.tokens) || 0;
+  const cost = Number(T.cost) || 0;
+  const activeDays = Number(T.active_days) || 0;
+  const periodLbl = R.meta?.period ? R.meta.period.label_zh : R.meta?.year;
+  const agentsStr = Array.isArray(R.agents) ? R.agents.map(a => `${a?.name || a?.key || 'Agent'} ${fmtTokCli(a?.tokens)}`).join(' · ') : '';
+  const firstAt = R.first_use?.first_at || R.first_use?.first_date || '—';
+  const dayNum = R.first_use?.day_number ?? activeDays;
   console.log('');
-  console.log(`  AgentReceipt · ${R.meta.year} · ${R.meta.mode === 'demo' ? 'DEMO（合成演示数据）' : 'LOCAL'}`);
-  console.log(`  ${T.tokens.toLocaleString('en-US')} tokens (${(T.tokens / 1e9).toFixed(2)}B) · est. $${T.cost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · ${T.active_days} active days`);
-  console.log(`  Agents: ${R.agents.map(a => `${a.name} ${(a.tokens / 1e9).toFixed(2)}B`).join(' · ')}`);
-  console.log(`  Top model: ${T.top_model} (${T.top_model_share}%) · first use: ${R.first_use.first_at} (day ${R.first_use.day_number})`);
+  console.log(`  AgentReceipt · ${periodLbl} · ${R.meta?.mode === 'demo' ? 'DEMO（合成演示数据）' : 'LOCAL'}`);
+  console.log(`  ${tokens.toLocaleString('en-US')} tokens (${fmtTokCli(tokens)}) · est. $${cost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · ${activeDays} active days`);
+  if (agentsStr) console.log(`  Agents: ${agentsStr}`);
+  console.log(`  Top model: ${T.top_model || '—'} (${T.top_model_share ?? 0}%) · first use: ${firstAt} (day ${dayNum})`);
   if (out) console.log(`  Output: ${out}`);
   console.log('');
 }
@@ -106,7 +158,9 @@ async function main() {
     if (!fs.existsSync(args.input)) fail(`Input file not found: ${args.input}`, 1);
     try { R = JSON.parse(fs.readFileSync(args.input, 'utf8')); }
     catch (e) { fail(`Invalid JSON in ${args.input}: ${e.message}`, 1); }
-    if (!R || typeof R !== 'object' || !R.meta || !R.totals || !Array.isArray(R.agents)) fail(`Input JSON does not look like an AgentReceipt report (missing meta / totals / agents).`, 1);
+    if (!R || typeof R !== 'object' || !R.meta || !R.totals || !Array.isArray(R.agents) || !Number.isFinite(Number(R.totals.tokens))) {
+      fail(`Input JSON does not look like an AgentReceipt report (missing meta / totals.tokens / agents).`, 1);
+    }
   } else if (args.demo) {
     const demoPath = path.join(ROOT, 'assets', 'demo-data.json');
     if (!fs.existsSync(demoPath)) fail('Demo data missing. Run: npm run demo:build', 1);
@@ -114,27 +168,45 @@ async function main() {
     R.meta.mode = 'demo';
   } else {
     const tz = args.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    const today = formatDateInTz(new Date(), tz);
-    const year = args.year != null ? Number(args.year) : Number(today.slice(0, 4));
+    const now = new Date();
+    const currentYear = Number(formatDateInTz(now, tz).slice(0, 4));
+    if (args.year != null && Number(args.year) > currentYear) fail(`Year ${args.year} has not started yet (current year in ${tz} is ${currentYear}).`);
+    const win = resolveDateWindow({ year: args.year, range: args.range, since: args.since, until: args.until, timezone: tz, now });
+    if (win.since && win.until && win.since > win.until) fail(`Invalid date range: start (${win.since}) is after end (${win.until})`);
     const sources = args.sourceList || DEFAULT_SOURCES;
-    if (!args.json) console.log(`Scanning local logs via ccusage@20.1.4 (${year}, ${tz}) …`);
-    const results = scanLocal({ year, timezone: tz, sources, log: (...x) => console.error(...x), sessions: args.sessions !== false });
-    R = buildReportFromSources(results, { year, timezone: tz, now: new Date() });
+    if (!args.json) console.log(`Scanning ${sources.length} local sources in parallel via ccusage (${win.label_en}, ${tz}) …`);
+    const results = await scanLocal({
+      year: win.year, since: win.since, until: win.until, timezone: tz, sources,
+      log: (...x) => console.error(...x), sessions: args.sessions !== false
+    });
+    R = buildReportFromSources(results, {
+      year: win.year, range: args.range, since: args.since, until: args.until,
+      timezone: tz, now, lang: args.lang, handle: args.handle, paid: args.paidNum, style: args.style
+    });
     if (!R) {
-      console.error('\nNo local usage found for ' + year + ' in: ' + sources.join(', ') + '.');
+      console.error(`\nNo local usage found for ${win.label_en} in: ${sources.join(', ')}.`);
       console.error('Try the demo first:  npx github:emmmdty/agentreceipt --demo');
       process.exit(1);
     }
   }
 
-  const year = R.meta.year;
+  // Apply presentation overrides cleanly to demo / input too
+  if (args.lang) R.meta.lang = args.lang;
+  if (args.style) R.meta.style = args.style;
+  if (args.handle) R.meta.handle = args.handle;
+  if (args.paidNum != null) R.meta.paid = args.paidNum;
+
+  const rawSlug = R.meta.period && R.meta.period.kind !== 'year'
+    ? (R.meta.period.kind === 'custom' ? `${R.meta.period.since}_${R.meta.period.until}` : R.meta.period.kind)
+    : R.meta.year;
+  const slug = safeSlug(rawSlug, 'report');
   if (args.json) {
     const text = JSON.stringify(R, null, 2);
     if (args.out) { fs.mkdirSync(path.dirname(path.resolve(args.out)), { recursive: true }); fs.writeFileSync(args.out, text, 'utf8'); console.error('JSON written: ' + path.resolve(args.out)); }
     else process.stdout.write(text + '\n');
     return;
   }
-  const defaultName = `agentreceipt-${year}.html`;
+  const defaultName = `agentreceipt-${slug}.html`;
   const out = args.out || defaultName;
   const res = writeReport(R, out);
   printSummary(R, res.path);

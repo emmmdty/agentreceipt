@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest a new card style, agent source, export format, or insight
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like AgentReceipt to do?
+      description: Share the use case (e.g., new card template, platform ratio, or ccusage source).
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Mockup, example, or extra context
+      description: Links, screenshots, or CLI flags you'd expect.

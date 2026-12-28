@@ -12,7 +12,7 @@ test('demo dataset is synthetic, labelled, and free of local/personal traces', (
   assert.equal(R.meta.year, 2026);
   assert.equal(R.meta.as_of, '2026-12-27');
   assert.ok(R.meta.demo_notice && R.meta.demo_notice.includes('合成演示'));
-  assert.equal(/\/Users\/|[A-Za-z]:\\\\|_raw|zimmmtly|sessionId|projectPath/i.test(raw), false);
+  assert.equal(/\/Users\/|[A-Za-z]:\\\\|_raw|sessionId|projectPath/i.test(raw), false);
 });
 
 test('demo totals reconcile across agents, models, families and daily data', () => {

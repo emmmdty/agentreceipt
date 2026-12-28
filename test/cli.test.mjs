@@ -38,6 +38,10 @@ test('CLI --demo renders HTML and writes report JSON', () => {
 test('CLI rejects invalid --year and --timezone before scanning', () => {
   const y = spawnSync(process.execPath, [bin, '--year', 'abc', '--no-open'], { encoding: 'utf8' });
   assert.equal(y.status, 2); assert.match(y.stderr, /Invalid --year/);
+  const y0 = spawnSync(process.execPath, [bin, '--year', '0999', '--no-open'], { encoding: 'utf8' });
+  assert.equal(y0.status, 2); assert.match(y0.stderr, /Invalid --year/);
+  const yf = spawnSync(process.execPath, [bin, '--year', '2099', '--no-open'], { encoding: 'utf8' });
+  assert.equal(yf.status, 2); assert.match(yf.stderr, /has not started yet/);
   const t = spawnSync(process.execPath, [bin, '--timezone', 'Mars/Olympus', '--no-open'], { encoding: 'utf8' });
   assert.equal(t.status, 2); assert.match(t.stderr, /Invalid --timezone/);
   const u = spawnSync(process.execPath, [bin, '--bogus-flag'], { encoding: 'utf8' });
@@ -52,13 +56,48 @@ test('CLI rejects invalid --year and --timezone before scanning', () => {
   assert.equal(dt.status, 2); assert.match(dt.stderr, /Invalid --timezone/);
   const ni = spawnSync(process.execPath, [bin, '--input', path.join(tmp, 'does-not-exist.json'), '--no-open'], { encoding: 'utf8' });
   assert.equal(ni.status, 1); assert.match(ni.stderr, /Input file not found/);
+  const br = spawnSync(process.execPath, [bin, '--range', '999d', '--no-open'], { encoding: 'utf8' });
+  assert.equal(br.status, 2); assert.match(br.stderr, /Invalid --range/);
+  const bs = spawnSync(process.execPath, [bin, '--since', '2026-12-31', '--until', '2026-01-01', '--no-open'], { encoding: 'utf8' });
+  assert.equal(bs.status, 2); assert.match(bs.stderr, /Invalid date range/);
+  const bl = spawnSync(process.execPath, [bin, '--lang', 'jp', '--no-open'], { encoding: 'utf8' });
+  assert.equal(bl.status, 2); assert.match(bl.stderr, /Invalid --lang/);
+  const bst = spawnSync(process.execPath, [bin, '--style', 'neon-glow', '--no-open'], { encoding: 'utf8' });
+  assert.equal(bst.status, 2); assert.match(bst.stderr, /Invalid --style/);
+  const bp = spawnSync(process.execPath, [bin, '--paid', '-50', '--no-open'], { encoding: 'utf8' });
+  assert.equal(bp.status, 2); assert.match(bp.stderr, /Invalid --paid/);
+  const cf = spawnSync(process.execPath, [bin, '--year', '2026', '--range', '30d', '--no-open'], { encoding: 'utf8' });
+  assert.equal(cf.status, 2); assert.match(cf.stderr, /Conflicting time window/);
 });
 
-test('CLI --input renders a custom report JSON', () => {
+test('CLI presentation overrides (--lang, --style, --handle, --paid) apply cleanly to --demo', () => {
+  const out = path.join(tmp, 'demo-en-receipt.html');
+  const r = spawnSync(process.execPath, [bin, '--demo', '--lang', 'en', '--style', 'receipt', '--handle', '@alex', '--paid', '240', '--no-open', '--out', out], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const html = fs.readFileSync(out, 'utf8');
+  assert.ok(html.includes('<html lang="en">'));
+  assert.ok(html.includes('"style":"receipt"'));
+  assert.ok(html.includes('"handle":"@alex"'));
+  assert.ok(html.includes('"paid":240'));
+});
+
+test('CLI --input renders a custom report JSON (including minimal JSON without first_use)', () => {
   const input = path.join(tmp, 'demo.json');
   const out = path.join(tmp, 'from-input.html');
   const r = spawnSync(process.execPath, [bin, '--input', input, '--no-open', '--out', out], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.ok(fs.existsSync(out));
   assert.ok(fs.readFileSync(out, 'utf8').includes('AgentReceipt'));
+
+  const minimalPath = path.join(tmp, 'minimal-nofirst.json');
+  fs.writeFileSync(minimalPath, JSON.stringify({
+    meta: { year: 2026, mode: 'local' },
+    totals: { tokens: 12345, cost: 1.5, active_days: 3, cache_share: 50 },
+    agents: [{ key: 'claude', name: 'Claude Code', tokens: 12345, cost: 1.5, share_tokens: 100, active_days: 3 }],
+    models: [], families: [], daily: [{ date: '2026-06-01', tokens: 12345, cost: 1.5 }]
+  }));
+  const outMin = path.join(tmp, 'from-minimal-nofirst.html');
+  const r2 = spawnSync(process.execPath, [bin, '--input', minimalPath, '--no-open', '--out', outMin], { encoding: 'utf8' });
+  assert.equal(r2.status, 0, r2.stderr);
+  assert.ok(fs.existsSync(outMin));
 });

@@ -1,7 +1,7 @@
 {
   "name": "agentreceipt",
-  "version": "0.1.0",
-  "description": "AgentReceipt — AI coding yearbook with receipts. Local-first annual report, share studio, and 6-second reel for Claude Code, Codex, OpenCode, Antigravity, DSH, Pi and more.",
+  "version": "0.2.0",
+  "description": "AgentReceipt — AI coding yearbook & receipt studio with verifiable local logs. Multi-style Bento/Receipt/Editorial cards, 365-day heatmap, XHS 3:4 & X 16:9 exports.",
   "type": "module",
   "bin": {
     "agentreceipt": "./bin/agentreceipt.mjs"
@@ -12,30 +12,55 @@
     "assets",
     "skills",
     "README.md",
-    "README.en.md",
+    "README.zh-CN.md",
     "LICENSE",
     "CHANGELOG.md"
   ],
   "scripts": {
     "test": "node --test",
-    "demo:build": "node scripts/build-demo.mjs && node bin/agentreceipt.mjs --demo --no-open --out docs/index.html",
-    "demo": "node bin/agentreceipt.mjs --demo"
+    "web:dev": "vite --config web/vite.config.js",
+    "web:build": "node scripts/build-web.mjs",
+    "demo:build": "npm run web:build && node scripts/build-demo.mjs && node bin/agentreceipt.mjs --demo --lang en --no-open --out docs/index.html",
+    "demo": "node bin/agentreceipt.mjs --demo",
+    "prepublishOnly": "npm run web:build && npm test"
   },
   "engines": {
     "node": ">=20"
   },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^4.5.2",
+    "@zumer/snapdom": "^3.11.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.96.0",
+    "react": "^19.1.0",
+    "react-activity-calendar": "^3.2.7",
+    "react-dom": "^19.1.0",
+    "recharts": "^3.11.3",
+    "tailwind-merge": "^3.3.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^6.3.5",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
   "keywords": [
     "ai",
+    "ai-coding",
     "coding-agents",
     "claude-code",
     "codex",
     "opencode",
+    "ccusage",
     "wrapped",
     "year-in-review",
     "token-usage",
-    "ccusage",
+    "ai-usage",
+    "heatmap",
     "local-first",
-    "cli"
+    "privacy",
+    "cli",
+    "receipt",
+    "xiaohongshu"
   ],
   "license": "MIT",
   "repository": {

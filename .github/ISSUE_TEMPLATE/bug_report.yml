@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a bug in CLI scanning, report numbers, card export, or UI rendering
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the issue and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command used
+      placeholder: npx github:emmmdty/agentreceipt --range 30d --style receipt
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS, Node version, and Browser
+      placeholder: "Windows 11 / Node v22.12.0 / Chrome 132"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output or sanitized snippet
+      description: Please strip personal paths, handles, or private data before pasting.
+      render: shell

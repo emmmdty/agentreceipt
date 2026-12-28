@@ -2,12 +2,25 @@
   "meta": {
     "brand": "AgentReceipt",
     "title": "2026 AI 编程年度报告",
+    "title_en": "2026 AI Coding Yearbook",
     "year": 2026,
+    "period": {
+      "kind": "year",
+      "since": "2026-01-01",
+      "until": "2026-12-27",
+      "span_days": 361,
+      "label_zh": "2026 年度",
+      "label_en": "2026 Year in Review"
+    },
+    "lang": "zh",
+    "handle": "",
+    "paid": 1200,
+    "style": "bento",
     "generated_at": "2026-12-27 21:45:00 +08:00",
     "as_of": "2026-12-27",
     "mode": "demo",
     "timezone": "Asia/Shanghai",
-    "tool_version": "0.1.0",
+    "tool_version": "0.2.0",
     "ccusage_version": "20.1.4",
     "demo_notice": "合成演示数据（非真实个人日志）。所有数字由脚本确定性生成，用于展示报告形态与分享工作室。",
     "disclaimer": "合成演示数据；费用为 API 估算口径，不是实付。"
@@ -58,6 +71,7 @@
       "short": "Claude",
       "color": "#e07a4f",
       "description": "Anthropic 官方 CLI，也是今年的主力工位。按日志里的 model 字段归属：官方 Opus / Sonnet 之外，也跑过 DeepSeek 与 GLM。",
+      "description_en": "Anthropic official CLI and primary cockpit this year. Attributed per log model field across official Opus/Sonnet and routed models.",
       "tokens": 28650000000,
       "cost": 15840.2,
       "share_tokens": 41.87,
@@ -140,6 +154,7 @@
       "short": "Codex",
       "color": "#2bb98a",
       "description": "OpenAI 官方 CLI。绝大多数是 GPT 系列；11 月有少量流量走 OpenCode Go 路由接到 deepseek-v4.1-flash。",
+      "description_en": "OpenAI official CLI. Mostly GPT series, with a small share routed to third-party models in November.",
       "tokens": 21380000000,
       "cost": 7480.35,
       "share_tokens": 31.25,
@@ -217,6 +232,7 @@
       "short": "OpenCode",
       "color": "#6f8cff",
       "description": "多模型开源编码 Agent。大量模型走免费/套餐额度，记录费用为 $0；上下文缓存读占比极高。",
+      "description_en": "Multi-model open-source coding agent. Heavy free/plan usage recorded at $0 with very high prompt-cache hit rate.",
       "tokens": 14120000000,
       "cost": 0,
       "share_tokens": 20.64,
@@ -294,6 +310,7 @@
       "short": "Antigravity",
       "color": "#b183f2",
       "description": "Google Antigravity 本地会话库，10 月入场；主力是 Gemini 系列，也有少量 Claude Opus 5.5。",
+      "description_en": "Google Antigravity local session archive added in October, anchored by Gemini models with occasional Claude runs.",
       "tokens": 2860000000,
       "cost": 1120.6,
       "share_tokens": 4.18,
@@ -361,6 +378,7 @@
       "short": "DSH",
       "color": "#2bb3c7",
       "description": "DeepSeek Harness 本地会话，11 月入场；全部是 deepseek-v4.1-flash，量大但单价低。",
+      "description_en": "DeepSeek Harness local sessions added in November — high token throughput at low list-price cost.",
       "tokens": 1190000000,
       "cost": 38.4,
       "share_tokens": 1.74,
@@ -418,6 +436,7 @@
       "short": "Pi",
       "color": "#f47fb2",
       "description": "pi-coding-agent 会话，4–5 月短期试水；几十个会话，多模型小量尝试。",
+      "description_en": "pi-coding-agent sessions tried during April–May across several lightweight models.",
       "tokens": 220000000,
       "cost": 1.1,
       "share_tokens": 0.32,
@@ -490,61 +509,61 @@
       "family": "Anthropic",
       "tokens": 25660000000,
       "share": 37.5,
-      "color": "#de6b3f"
+      "color": "#e07a4f"
     },
     {
       "family": "OpenAI",
       "tokens": 20280000000,
       "share": 29.64,
-      "color": "#1fa57a"
+      "color": "#10b981"
     },
     {
       "family": "DeepSeek",
       "tokens": 12940000000,
       "share": 18.91,
-      "color": "#5aa9ff"
+      "color": "#3b82f6"
     },
     {
       "family": "智谱 GLM",
       "tokens": 5110000000,
       "share": 7.47,
-      "color": "#f2b84b"
+      "color": "#f59e0b"
     },
     {
       "family": "Google",
       "tokens": 2700000000,
       "share": 3.95,
-      "color": "#a565e8"
+      "color": "#a855f7"
     },
     {
       "family": "小米 MiMo",
       "tokens": 720000000,
       "share": 1.05,
-      "color": "#ff8fb3"
+      "color": "#ec4899"
     },
     {
       "family": "MiniMax",
       "tokens": 500000000,
       "share": 0.73,
-      "color": "#f7d154"
+      "color": "#eab308"
     },
     {
       "family": "OpenCode Go · HY4",
       "tokens": 400000000,
       "share": 0.58,
-      "color": "#9aa7ff"
+      "color": "#6366f1"
     },
     {
       "family": "月之暗面",
       "tokens": 60000000,
       "share": 0.09,
-      "color": "#c7a6ff"
+      "color": "#8b5cf6"
     },
     {
       "family": "豆包",
       "tokens": 50000000,
       "share": 0.07,
-      "color": "#4ad6c4"
+      "color": "#14b8a6"
     }
   ],
   "models": [
@@ -2323,6 +2342,7 @@
       "to": "2026-01-30"
     },
     "busiest_weekday": "周五",
+    "busiest_weekday_en": "Fri",
     "busiest_weekday_note": "按星期几（周一至周日）",
     "peak_cost_day": {
       "date": "2026-11-28",
@@ -2335,17 +2355,40 @@
   "persona": {
     "name": "上下文炼金术士",
     "en": "THE CONTEXT ALCHEMIST",
-    "tagline": "把 95.8% 的上下文反复回炉，用缓存把 68.42B 压成一张能看的账单。",
+    "tagline": "把 95.8% 的上下文反复回炉，用缓存把 684.2亿 token 压成一张能看的账单。",
+    "tagline_en": "Recycled 95.8% of context via prompt cache, compressing 68.42B tokens into a survivable bill.",
     "traits": [
       "缓存重读：95.8% token 是旧账重读",
       "多线编排：6 个 Agent 同时开工",
       "成本敏感：$0 的 OpenCode 扛下 20.6% 的量",
       "验证驱动：251 个活跃日都有记录"
+    ],
+    "traits_en": [
+      "Cache maximizer: context reused relentlessly",
+      "Multi-agent rig: 6 coding agents in rotation",
+      "Cost-aware routing across tiers",
+      "Consistent shipping: 251 logged active days"
+    ]
+  },
+  "punchlines": {
+    "zh": [
+      "缓存占比 95.8% — AI 反复重读你的代码，比你自己还熟悉这个仓库。",
+      "同时雇了 6 个 AI 赛博打工仔，最卷的是 Claude Code。",
+      "按 API 标价算值 $24,481 — 还好用的是订阅，不然月底得喝西北风。",
+      "每一笔 token 都有本地日志作证：你可以嘴硬“没怎么用 AI”，但收据不会撒谎。"
+    ],
+    "en": [
+      "95.8% cache read — your AI re-read your codebase more times than you ever will.",
+      "6 coding agents on payroll at once; Claude Code carried the heaviest shift.",
+      "List-price API value: $24,481. Thank goodness for flat-rate subscriptions.",
+      "Every token verified from local logs. You can claim you barely used AI; the receipt says otherwise."
     ]
   },
   "audit": {
     "token_rule": "total 以 ccusage 各来源的 totalTokens 为准；四项拆解 = 新输入 + 缓存读取 + 缓存写入 + 输出，全部来自各工具本地日志中记录的 provider usage 字段（不是本地 tokenizer 估算）。多数来源四项之和等于 totalTokens；OpenCode / Antigravity 等来源的 totalTokens 可能包含 reasoning token 或采用不同口径，差额列为「未拆解 / 推理差额」，不强行配平。模型排行按 modelBreakdowns 汇总，其合计与 totalTokens 的差额不会归入任何模型。",
+    "token_rule_en": "Totals follow ccusage totalTokens per source. The 4-part split (fresh input + cache read + cache write + output) comes straight from provider usage fields in local logs — never guessed by a tokenizer. Any delta (e.g. reasoning tokens in OpenCode/Antigravity) is disclosed explicitly as Unattributed / Reasoning Delta instead of silently rebalanced.",
     "cost_rule": "费用是“混合口径”的估算价值：通过 ccusage 按 API 标价计算（ccusage 的内置价格表），不是订阅实付，也不包含免费额度、套餐内含时长或中转站折扣。不能横向用费用占比推真实单价。",
+    "cost_rule_en": "Cost figures are estimated API list-price values (or log-recorded costUSD) from ccusage, NOT actual subscription out-of-pocket spend. Flat plans, free tiers, and relay discounts can diverge substantially.",
     "sources": [
       {
         "key": "claude",
@@ -2423,31 +2466,48 @@
     "checks": [
       {
         "label": "100% 本地：",
-        "value": "日志扫描与渲染都在这台电脑上完成；单文件 HTML 不加载任何外部资源。"
+        "label_en": "100% Local:",
+        "value": "日志扫描与渲染都在这台电脑上完成；单文件 HTML 不加载任何外部资源。",
+        "value_en": "Scanning and rendering happen entirely on your machine; zero external requests."
       },
       {
         "label": "只读：",
-        "value": "只调用 ccusage 的只读输出，不修改原始日志或数据库。"
+        "label_en": "Read-only:",
+        "value": "只调用 ccusage 的只读输出，不修改原始日志或数据库。",
+        "value_en": "Calls ccusage strictly read-only without modifying logs or databases."
       },
       {
         "label": "无需 API Key：",
-        "value": "不登录账号；token 来自工具本地记录的 usage 字段。"
+        "label_en": "No API Keys:",
+        "value": "不登录账号；token 来自工具本地记录的 usage 字段。",
+        "value_en": "Zero login required; token metrics come straight from local usage logs."
       },
       {
         "label": "可复算：",
-        "value": "页面内嵌完整 JSON；同一份数据可重新渲染、导出或生成不同配色。"
+        "label_en": "Reproducible:",
+        "value": "页面内嵌完整 JSON；同一份数据可重新渲染、导出或生成不同配色。",
+        "value_en": "Full report JSON is embedded inside the HTML for re-rendering or export."
       },
       {
         "label": "费用非账单：",
-        "value": "API 估算价值不等于订阅实付，也不含免费额度与中转站。"
+        "label_en": "Estimate ≠ Bill:",
+        "value": "API 估算价值不等于订阅实付，也不含免费额度与中转站。",
+        "value_en": "API list-price estimates do not equal subscription spend or free tiers."
       }
     ],
     "limitations": [
       "只统计本机日志里仍然存在的记录；换过电脑、清过日志或没开启记录的部分不会出现，也不会补零或凭空估算。",
-      "1 月 1 日之前的用量不在本报告范围内；当前年份会截止到运行当天，不预测未来。",
+      "仅统计选定时间窗口内的记录；未来日期不预测，缺数据不补零。",
       "不同工具的 token 字段口径并不完全一致：多数来源的 totalTokens 与“四项相加”一致，OpenCode / Antigravity 等可能包含 reasoning token。本工具直接使用 ccusage 给出的 totalTokens，并在模型明细中按 modelBreakdowns 汇总。",
       "费用不是账单。订阅（Claude Pro / ChatGPT 套餐等）、免费模型、账号池或中转站都可能让真实支出与 API 估算差很多。",
       "同一段对话被复制到多个会话文件时，不同工具的原始日志可能重复记录；本工具依赖 ccusage 的官方去重逻辑，不会额外二次纠重。"
+    ],
+    "limitations_en": [
+      "Only local logs still present on this machine are counted; wiped logs or other machines are never fabricated.",
+      "Scoped strictly to the selected date window; missing days are never backfilled with synthetic values.",
+      "Provider accounting varies slightly (e.g. reasoning tokens); residuals are disclosed verbatim rather than smoothed away.",
+      "API list-price estimates are not billing statements — subscriptions, free tiers, and proxies change real spend.",
+      "Deduplication relies on ccusage upstream rules; manually copied transcripts across tools are not re-deduped."
     ],
     "demo_note": "演示数据：6 个计入来源 + 2 个只留痕来源；Copilot 与 Gemini 只展示初遇/来源表，不计入总量。"
   }

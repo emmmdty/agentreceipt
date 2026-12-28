@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildReportFromSources, extractDay, addDays, diffDays, formatNow, tzParts } from '../src/data.mjs';
+import { buildReportFromSources, extractDay, addDays, diffDays, formatNow, tzParts, resolveDateWindow } from '../src/data.mjs';
 import { modelFamily, pickPersona } from '../src/schema.mjs';
 import { assertSafeSource } from '../src/ccusage.mjs';
 
@@ -42,6 +42,16 @@ test('extractDay handles modelBreakdowns arrays and models objects', () => {
   };
   const b = extractDay(codexDay);
   assert.equal(b.total, 115); assert.equal(b.cost, 0.5); assert.equal(b.models[0].model, 'gpt-5.5'); assert.equal(b.models[0].tokens, 115);
+
+  // When both modelBreakdowns and models exist on the same day, do not double-count
+  const bothDay = {
+    date: '2026-03-04', totalTokens: 300, totalCost: 0.3,
+    modelBreakdowns: [{ modelName: 'claude-opus-5.5', inputTokens: 100, outputTokens: 50, cacheReadTokens: 150, cacheCreationTokens: 0 }],
+    models: { 'claude-opus-5.5': { inputTokens: 100, outputTokens: 50, cacheReadTokens: 150, cacheCreationTokens: 0 } }
+  };
+  const c = extractDay(bothDay);
+  assert.equal(c.models.length, 1);
+  assert.equal(c.models[0].tokens, 300);
 });
 
 test('buildReportFromSources normalizes multiple sources with fallbacks', () => {
@@ -122,4 +132,36 @@ test('persona rules', () => {
   assert.equal(pickPersona({ agentsCount: 1, cacheShare: 50, topShare: 99, activeDays: 50, tokens: 1e10 }).name, '专一主力派');
   assert.equal(pickPersona({ agentsCount: 2, cacheShare: 50, topShare: 60, activeDays: 210, tokens: 1e10 }).name, '全年在线选手');
   assert.equal(pickPersona({ agentsCount: 2, cacheShare: 50, topShare: 60, activeDays: 20, tokens: 1e10 }).name, '稳健建造者');
+});
+
+test('arbitrary date ranges (--range 30d and custom --since/--until) filter accurately', () => {
+  const now = new Date('2026-12-27T12:00:00Z');
+  const w30 = resolveDateWindow({ range: '30d', timezone: 'UTC', now });
+  assert.equal(w30.since, '2026-11-28');
+  assert.equal(w30.until, '2026-12-27');
+  assert.equal(w30.span_days, 30);
+
+  const results = [
+    {
+      key: 'claude', sessionsKnown: false, sessions: [],
+      daily: [
+        { date: '2026-11-01', totalTokens: 5000, totalCost: 5, inputTokens: 5000, outputTokens: 0, cacheReadTokens: 0, cacheCreationTokens: 0 },
+        { date: '2026-12-10', totalTokens: 1000, totalCost: 1, inputTokens: 200, outputTokens: 100, cacheReadTokens: 700, cacheCreationTokens: 0 },
+        { date: '2026-12-20', totalTokens: 2000, totalCost: 2, inputTokens: 400, outputTokens: 200, cacheReadTokens: 1400, cacheCreationTokens: 0 }
+      ]
+    }
+  ];
+  const R = buildReportFromSources(results, { range: '30d', timezone: 'UTC', now });
+  assert.equal(R.totals.tokens, 3000);
+  assert.equal(R.totals.active_days, 2);
+  assert.equal(R.meta.period.kind, '30d');
+  assert.equal(R.meta.period.label_zh, '近 30 天');
+  assert.equal(R.meta.period.label_en, 'Last 30 Days');
+  assert.ok(Array.isArray(R.punchlines.zh) && R.punchlines.zh.length >= 3);
+  assert.ok(Array.isArray(R.punchlines.en) && R.punchlines.en.length >= 3);
+
+  // --until without --since & future --until clamped to today
+  const wf = resolveDateWindow({ until: '2099-12-31', timezone: 'UTC', now });
+  assert.equal(wf.since, null);
+  assert.equal(wf.until, '2026-12-27');
 });

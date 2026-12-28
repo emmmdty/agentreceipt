@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  VERSION, CCUSAGE_VERSION, TOKEN_RULE, COST_RULE, AUDIT_LIMITS, FAMILY_COLORS,
-  modelFamily, pickPersona, round2, safeDiv
+  VERSION, CCUSAGE_VERSION, TOKEN_RULE, TOKEN_RULE_EN, COST_RULE, COST_RULE_EN, AUDIT_LIMITS, AUDIT_LIMITS_EN, FAMILY_COLORS,
+  modelFamily, pickPersona, buildPunchlines, round2, safeDiv
 } from '../src/schema.mjs';
 import { buildFirstUse, addDays, diffDays } from '../src/data.mjs';
 
@@ -23,6 +23,7 @@ const AGENT_DEFS = [
     fresh: 1_300_000_000, cache_write: 1_200_000, output: 70_000_000,
     active_days: 238, start: '2026-01-06', end: '2026-12-26',
     desc: 'Anthropic 官方 CLI，也是今年的主力工位。按日志里的 model 字段归属：官方 Opus / Sonnet 之外，也跑过 DeepSeek 与 GLM。',
+    desc_en: 'Anthropic official CLI and primary cockpit this year. Attributed per log model field across official Opus/Sonnet and routed models.',
     weights: [0.045, 0.06, 0.075, 0.085, 0.08, 0.07, 0.085, 0.105, 0.12, 0.13, 0.095, 0.05],
     models: [['claude-opus-5.5', 16.80 * G], ['claude-opus-5', 5.60 * G], ['claude-sonnet-5', 3.10 * G], ['deepseek-v4.1-flash', 1.90 * G], ['GLM-5.3', 0.85 * G], ['hy4-flash', 0.40 * G]]
   },
@@ -31,6 +32,7 @@ const AGENT_DEFS = [
     fresh: 850_000_000, cache_write: 600_000, output: 45_000_000,
     active_days: 216, start: '2026-01-19', end: '2026-12-27',
     desc: 'OpenAI 官方 CLI。绝大多数是 GPT 系列；11 月有少量流量走 OpenCode Go 路由接到 deepseek-v4.1-flash。',
+    desc_en: 'OpenAI official CLI. Mostly GPT series, with a small share routed to third-party models in November.',
     weights: [0.03, 0.05, 0.07, 0.09, 0.08, 0.07, 0.09, 0.10, 0.10, 0.11, 0.12, 0.09],
     models: [['gpt-5.6-sol', 8.90 * G], ['gpt-5.5', 6.40 * G], ['gpt-6.2-sol', 3.20 * G], ['gpt-6.1-sol', 1.78 * G], ['deepseek-v4.1-flash', 1.10 * G]]
   },
@@ -39,6 +41,7 @@ const AGENT_DEFS = [
     fresh: 420_000_000, cache_write: 300_000, output: 30_000_000,
     active_days: 198, start: '2026-03-08', end: '2026-12-27',
     desc: '多模型开源编码 Agent。大量模型走免费/套餐额度，记录费用为 $0；上下文缓存读占比极高。',
+    desc_en: 'Multi-model open-source coding agent. Heavy free/plan usage recorded at $0 with very high prompt-cache hit rate.',
     weights: [0, 0, 0.02, 0.04, 0.05, 0.05, 0.07, 0.09, 0.12, 0.14, 0.17, 0.25],
     models: [['deepseek-v4.1-flash', 7.40 * G], ['GLM-5.3', 4.20 * G], ['deepseek-v4-flash', 1.30 * G], ['mimo-v2.6', 0.72 * G], ['minimax-m4', 0.50 * G]]
   },
@@ -47,6 +50,7 @@ const AGENT_DEFS = [
     fresh: 90_000_000, cache_write: 120_000, output: 6_000_000,
     active_days: 41, start: '2026-10-18', end: '2026-12-27',
     desc: 'Google Antigravity 本地会话库，10 月入场；主力是 Gemini 系列，也有少量 Claude Opus 5.5。',
+    desc_en: 'Google Antigravity local session archive added in October, anchored by Gemini models with occasional Claude runs.',
     weights: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.25, 0.35, 0.40],
     models: [['gemini-4-neon', 2.62 * G], ['claude-opus-5.5', 0.16 * G], ['gemini-4-hydrogen', 0.08 * G]]
   },
@@ -55,6 +59,7 @@ const AGENT_DEFS = [
     fresh: 28_000_000, cache_write: 30_000, output: 3_000_000,
     active_days: 28, start: '2026-11-09', end: '2026-12-22',
     desc: 'DeepSeek Harness 本地会话，11 月入场；全部是 deepseek-v4.1-flash，量大但单价低。',
+    desc_en: 'DeepSeek Harness local sessions added in November — high token throughput at low list-price cost.',
     weights: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.46, 0.54],
     models: [['deepseek-v4.1-flash', 1.19 * G]]
   },
@@ -63,6 +68,7 @@ const AGENT_DEFS = [
     fresh: 2_000_000, cache_write: 10_000, output: 1_200_000,
     active_days: 11, start: '2026-04-02', end: '2026-05-30',
     desc: 'pi-coding-agent 会话，4–5 月短期试水；几十个会话，多模型小量尝试。',
+    desc_en: 'pi-coding-agent sessions tried during April–May across several lightweight models.',
     weights: [0, 0, 0, 0.55, 0.45, 0, 0, 0, 0, 0, 0, 0],
     models: [['GLM-5.3', 0.06 * G], ['kimi-k3', 0.06 * G], ['doubao-seed-2.1', 0.05 * G], ['deepseek-v4-flash', 0.05 * G]]
   }
@@ -93,7 +99,7 @@ AGENT_DEFS.forEach((def, idx) => {
   const aFresh = def.fresh, aCw = def.cache_write, aOut = def.output, aCr = Math.round(def.tokens) - aFresh - aCw - aOut;
   if (aCr <= 0) throw new Error(`${def.key} cache_read <= 0`);
   agents.push({
-    key: def.key, name: def.name, short: def.short, color: def.color, description: def.desc,
+    key: def.key, name: def.name, short: def.short, color: def.color, description: def.desc, description_en: def.desc_en,
     tokens: Math.round(def.tokens), cost: def.cost, share_tokens: 0, share_cost: 0, active_days: def.active_days, sessions: def.sessions,
     prompts: def.prompts, tools: def.tools, start: def.start, end: def.end, monthly_tokens, monthly_cost: monthly_cost_raw, top_models: topModels,
     fresh: aFresh, cache_read: aCr, cache_write: aCw, output: aOut, unattributed: 0
@@ -236,6 +242,7 @@ const modelParts = ['fresh', 'cache_read', 'cache_write', 'output'].map(k => mod
 if (modelSum !== TOTAL_TOKENS || modelParts.join() !== [fresh, cache_read, cache_write, output].join()) throw new Error('model components mismatch');
 const cacheShare = round2(cache_read / TOTAL_TOKENS * 100);
 const persona = pickPersona({ agentsCount: agents.length, cacheShare, topShare: agents[0].share_tokens, activeDays: activeDates.length, tokens: TOTAL_TOKENS });
+const punchlines = buildPunchlines({ tokens: TOTAL_TOKENS, cost: totalCost, cacheShare, agentsCount: agents.length, activeDays: activeDates.length, bestStreak: best.days, topAgent: agents[0].name, peakTokens: peakDay.tokens });
 // enrich persona copy for demo (still deterministic, measurable)
 if (persona.name === '上下文炼金术士') {
   persona.traits = [`缓存重读：${cacheShare.toFixed(1)}% token 是旧账重读`, `多线编排：${agents.length} 个 Agent 同时开工`, '成本敏感：$0 的 OpenCode 扛下 20.6% 的量', `验证驱动：${activeDates.length} 个活跃日都有记录`];
@@ -253,7 +260,10 @@ const auditSources = [
 
 const R = {
   meta: {
-    brand: 'AgentReceipt', title: `${YEAR} AI 编程年度报告`, year: YEAR, generated_at: '2026-12-27 21:45:00 +08:00', as_of: AS_OF,
+    brand: 'AgentReceipt', title: `${YEAR} AI 编程年度报告`, title_en: `${YEAR} AI Coding Yearbook`, year: YEAR,
+    period: { kind: 'year', since: `${YEAR}-01-01`, until: AS_OF, span_days: 361, label_zh: `${YEAR} 年度`, label_en: `${YEAR} Year in Review` },
+    lang: 'zh', handle: '', paid: 1200, style: 'bento',
+    generated_at: '2026-12-27 21:45:00 +08:00', as_of: AS_OF,
     mode: 'demo', timezone: 'Asia/Shanghai', tool_version: VERSION, ccusage_version: CCUSAGE_VERSION,
     demo_notice: '合成演示数据（非真实个人日志）。所有数字由脚本确定性生成，用于展示报告形态与分享工作室。',
     disclaimer: '合成演示数据；费用为 API 估算口径，不是实付。'
@@ -271,18 +281,18 @@ const R = {
   agents, families, models,
   monthly: { labels: Array.from({ length: 12 }, (_, i) => `${YEAR}-${String(i + 1).padStart(2, '0')}`), tokens_total: months, cost_total: monthCost, by_agent: byAgent },
   daily, first_use,
-  superlatives: { longest_gap: longestGap, busiest_weekday: DOW[busiestDow], busiest_weekday_note: '按星期几（周一至周日）', peak_cost_day: { date: peakCostDay.date, cost: peakCostDay.cost }, latest_hour: 23, latest_hour_events: 1284, avg_tokens_per_session: Math.round(totalTokens / sessions) },
-  persona,
+  superlatives: { longest_gap: longestGap, busiest_weekday: DOW[busiestDow], busiest_weekday_en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][busiestDow], busiest_weekday_note: '按星期几（周一至周日）', peak_cost_day: { date: peakCostDay.date, cost: peakCostDay.cost }, latest_hour: 23, latest_hour_events: 1284, avg_tokens_per_session: Math.round(totalTokens / sessions) },
+  persona, punchlines,
   audit: {
-    token_rule: TOKEN_RULE, cost_rule: COST_RULE, sources: auditSources,
+    token_rule: TOKEN_RULE, token_rule_en: TOKEN_RULE_EN, cost_rule: COST_RULE, cost_rule_en: COST_RULE_EN, sources: auditSources,
     checks: [
-      { label: '100% 本地：', value: '日志扫描与渲染都在这台电脑上完成；单文件 HTML 不加载任何外部资源。' },
-      { label: '只读：', value: '只调用 ccusage 的只读输出，不修改原始日志或数据库。' },
-      { label: '无需 API Key：', value: '不登录账号；token 来自工具本地记录的 usage 字段。' },
-      { label: '可复算：', value: '页面内嵌完整 JSON；同一份数据可重新渲染、导出或生成不同配色。' },
-      { label: '费用非账单：', value: 'API 估算价值不等于订阅实付，也不含免费额度与中转站。' }
+      { label: '100% 本地：', label_en: '100% Local:', value: '日志扫描与渲染都在这台电脑上完成；单文件 HTML 不加载任何外部资源。', value_en: 'Scanning and rendering happen entirely on your machine; zero external requests.' },
+      { label: '只读：', label_en: 'Read-only:', value: '只调用 ccusage 的只读输出，不修改原始日志或数据库。', value_en: 'Calls ccusage strictly read-only without modifying logs or databases.' },
+      { label: '无需 API Key：', label_en: 'No API Keys:', value: '不登录账号；token 来自工具本地记录的 usage 字段。', value_en: 'Zero login required; token metrics come straight from local usage logs.' },
+      { label: '可复算：', label_en: 'Reproducible:', value: '页面内嵌完整 JSON；同一份数据可重新渲染、导出或生成不同配色。', value_en: 'Full report JSON is embedded inside the HTML for re-rendering or export.' },
+      { label: '费用非账单：', label_en: 'Estimate ≠ Bill:', value: 'API 估算价值不等于订阅实付，也不含免费额度与中转站。', value_en: 'API list-price estimates do not equal subscription spend or free tiers.' }
     ],
-    limitations: AUDIT_LIMITS,
+    limitations: AUDIT_LIMITS, limitations_en: AUDIT_LIMITS_EN,
     demo_note: '演示数据：6 个计入来源 + 2 个只留痕来源；Copilot 与 Gemini 只展示初遇/来源表，不计入总量。'
   }
 };

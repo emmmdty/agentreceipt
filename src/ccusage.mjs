@@ -1,13 +1,13 @@
 // Read-only adapter around ccusage (https://github.com/ccusage/ccusage).
-// All local parsing is delegated to ccusage; this module normalizes its JSON.
+// Supports arbitrary date ranges (--since / --until) and bounded parallel scanning.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { CCUSAGE_VERSION } from './schema.mjs';
 import { extractDay } from './data.mjs';
 
-// Prefer npm's JS entry point next to the running node binary: it avoids .cmd/shell
-// quoting issues on Windows (and Node's DEP0190 warning) and behaves the same everywhere.
+// Prefer npm's JS entry point next to the running node binary: avoids .cmd/shell
+// quoting issues on Windows (and Node's DEP0190 warning).
 function npxCommand() {
   const binDir = path.dirname(process.execPath);
   const candidates = [
@@ -17,8 +17,6 @@ function npxCommand() {
   for (const cli of candidates) {
     if (fs.existsSync(cli)) return { cmd: process.execPath, prefix: [cli], shell: false };
   }
-  // Last-resort fallback when npm's JS entry point is not next to node: run npx through
-  // cmd.exe directly (never shell:true). Args are validated by the callers and the CLI.
   if (process.platform === 'win32') return { cmd: process.env.ComSpec || 'cmd.exe', prefix: ['/d', '/s', '/c', 'npx.cmd'], shell: false };
   return { cmd: 'npx', prefix: [], shell: false };
 }
@@ -43,60 +41,135 @@ export function runCcusage(args, opts = {}) {
   return { ok: true, data, status: res.status };
 }
 
+export function runCcusageAsync(args, opts = {}) {
+  return new Promise(resolve => {
+    const np = npxCommand();
+    const env = { ...process.env, DO_NOT_TRACK: '1', NO_COLOR: '1', FORCE_COLOR: '0', ...(opts.env || {}) };
+    const timeoutMs = opts.timeout || 180000;
+    let settled = false;
+    let child;
+    const finish = val => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        if (child) {
+          child.stdout?.removeAllListeners();
+          child.stderr?.removeAllListeners();
+        }
+        resolve(val);
+      }
+    };
+    try {
+      child = spawn(np.cmd, [...np.prefix, '--yes', `ccusage@${CCUSAGE_VERSION}`, ...args], {
+        env, cwd: opts.cwd || undefined, shell: np.shell, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']
+      });
+    } catch (err) {
+      return resolve({ ok: false, error: err && err.message ? err.message : String(err) });
+    }
+    const outChunks = []; const errChunks = [];
+    let outLen = 0; const MAX = 128 * 1024 * 1024;
+    const timer = setTimeout(() => {
+      try { child.kill(); } catch { /* ignore */ }
+      finish({ ok: false, error: `timeout after ${Math.round(timeoutMs / 1000)}s` });
+    }, timeoutMs);
+    child.stdout.on('data', chunk => {
+      if (settled) return;
+      outLen += chunk.length;
+      if (outLen > MAX) {
+        try { child.kill(); } catch { /* ignore */ }
+        return finish({ ok: false, error: 'ccusage output exceeded 128MB limit' });
+      }
+      outChunks.push(chunk);
+    });
+    child.stderr.on('data', chunk => { if (!settled && errChunks.length < 32) errChunks.push(chunk); });
+    child.on('error', err => finish({ ok: false, error: err.message }));
+    child.on('close', code => {
+      const stdout = Buffer.concat(outChunks).toString('utf8');
+      const stderr = Buffer.concat(errChunks).toString('utf8');
+      const data = parseJsonLoose(stdout);
+      if (!data) {
+        const msg = (stderr.trim().split('\n').pop() || `ccusage exit ${code}`).slice(0, 300);
+        return finish({ ok: false, error: msg });
+      }
+      finish({ ok: true, data, status: code });
+    });
+  });
+}
+
 const SAFE_SOURCE = /^[a-z0-9][a-z0-9_-]*$/;
 export function assertSafeSource(source) {
   if (!SAFE_SOURCE.test(String(source))) throw new Error(`Invalid ccusage source name: ${JSON.stringify(source)}`);
 }
 
-export function fetchDaily(source, { year, timezone, timeout } = {}) {
+function buildRangeArgs(source, kind, { since, until, year, timezone } = {}) {
   assertSafeSource(source);
-  const args = [source, 'daily', '--json', '--offline', '--timezone', timezone || 'UTC',
-    '--since', `${year}-01-01`, '--until', `${year}-12-31`];
-  const r = runCcusage(args, { timeout });
+  const args = [source, kind, '--json', '--offline', '--timezone', timezone || 'UTC'];
+  const s = since !== undefined ? since : (year != null ? `${year}-01-01` : null);
+  const u = until !== undefined ? until : (year != null ? `${year}-12-31` : null);
+  if (s) args.push('--since', s);
+  if (u) args.push('--until', u);
+  return args;
+}
+
+export function fetchDaily(source, opts = {}) {
+  const r = runCcusage(buildRangeArgs(source, 'daily', opts), { timeout: opts.timeout });
   if (!r.ok) return { ok: false, error: r.error };
   const daily = Array.isArray(r.data.daily) ? r.data.daily : [];
   return { ok: true, daily, totals: r.data.totals || null };
 }
 
-export function fetchSessions(source, { year, timezone, timeout } = {}) {
-  assertSafeSource(source);
-  const args = [source, 'session', '--json', '--offline', '--timezone', timezone || 'UTC',
-    '--since', `${year}-01-01`, '--until', `${year}-12-31`];
-  const r = runCcusage(args, { timeout });
+export function fetchSessions(source, opts = {}) {
+  const r = runCcusage(buildRangeArgs(source, 'session', opts), { timeout: opts.timeout });
   if (!r.ok) return { ok: false, error: r.error, sessions: [] };
   const sessions = Array.isArray(r.data.sessions) ? r.data.sessions : [];
   return { ok: true, sessions };
 }
 
-/**
- * Scan the local machine via ccusage for the requested sources.
- * Returns an array of { key, source, daily, sessions, sessionsKnown, error? }.
- */
-export function scanLocal({ year, timezone, sources, log = () => {}, timeout, sessions = true } = {}) {
-  const out = [];
-  for (const source of sources) {
+async function scanOneSource(source, { since, until, year, timezone, timeout, sessions, log }) {
+  try {
     assertSafeSource(source);
-    log(`  · ${source} …`);
-    const daily = fetchDaily(source, { year, timezone, timeout });
-    if (!daily.ok) {
-      log(`    skipped (${daily.error})`);
-      out.push({ key: source, source, daily: [], sessions: [], sessionsKnown: false, error: daily.error });
-      continue;
+    const dailyRes = await runCcusageAsync(buildRangeArgs(source, 'daily', { since, until, year, timezone }), { timeout });
+    if (!dailyRes.ok) {
+      log(`  · ${source}: skipped (${dailyRes.error})`);
+      return { key: source, source, daily: [], sessions: [], sessionsKnown: false, error: dailyRes.error };
     }
-    const days = daily.daily || [];
+    const days = Array.isArray(dailyRes.data.daily) ? dailyRes.data.daily.filter(d => d && typeof d === 'object') : [];
     const tokens = days.reduce((s, d) => s + extractDay(d).total, 0);
     if (days.length === 0) {
-      log('    no local records for this year');
-      out.push({ key: source, source, daily: [], sessions: [], sessionsKnown: false });
-      continue;
+      log(`  · ${source}: no records in range`);
+      return { key: source, source, daily: [], sessions: [], sessionsKnown: false };
     }
     let sess = []; let sessionsKnown = false;
     if (sessions) {
-      const sres = fetchSessions(source, { year, timezone, timeout });
-      if (sres.ok) { sess = sres.sessions; sessionsKnown = true; }
+      const sres = await runCcusageAsync(buildRangeArgs(source, 'session', { since, until, year, timezone }), { timeout });
+      if (sres.ok) { sess = Array.isArray(sres.data.sessions) ? sres.data.sessions : []; sessionsKnown = true; }
+      else { log(`  · ${source}: sessions skipped (${sres.error})`); }
     }
-    log(`    ${days.length} days · ${tokens.toLocaleString('en-US')} tokens${sessionsKnown ? ` · ${sess.filter(s => (Number(s.totalTokens) || 0) > 0).length} sessions` : ''}`);
-    out.push({ key: source, source, daily: days, sessions: sess, sessionsKnown });
+    log(`  ✓ ${source}: ${days.length}d · ${tokens.toLocaleString('en-US')} tokens${sessionsKnown ? ` · ${sess.filter(s => (Number(s && s.totalTokens) || 0) > 0).length} sessions` : ''}`);
+    return { key: source, source, daily: days, sessions: sess, sessionsKnown };
+  } catch (err) {
+    const msg = err && err.message ? err.message : String(err);
+    log(`  · ${source}: skipped (${msg})`);
+    return { key: source, source, daily: [], sessions: [], sessionsKnown: false, error: msg };
   }
-  return out;
+}
+
+/**
+ * Scan the local machine via ccusage in bounded parallel workers.
+ * Preserves input source ordering in the returned array.
+ */
+export async function scanLocal({ year, since, until, timezone, sources, log = () => {}, timeout, sessions = true, concurrency = 4 } = {}) {
+  const list = Array.isArray(sources) ? sources : [];
+  for (const s of list) assertSafeSource(s);
+  const results = new Array(list.length);
+  let cursor = 0;
+  const limit = Math.max(1, Math.min(concurrency, list.length || 1));
+  async function worker() {
+    while (cursor < list.length) {
+      const idx = cursor++;
+      results[idx] = await scanOneSource(list[idx], { since, until, year, timezone, timeout, sessions, log });
+    }
+  }
+  await Promise.all(Array.from({ length: limit }, () => worker()));
+  return results;
 }

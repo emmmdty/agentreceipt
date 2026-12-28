@@ -1,7 +1,8 @@
 // Normalize ccusage records into the portable AgentReceipt report schema.
+// Supports full years AND arbitrary time windows (--range 7d/30d/90d/ytd/all, --since/--until).
 import {
-  VERSION, TOKEN_RULE, COST_RULE, AUDIT_LIMITS, FAMILY_COLORS,
-  sourceMeta, modelFamily, pickPersona, round2, safeDiv
+  VERSION, CCUSAGE_VERSION, TOKEN_RULE, TOKEN_RULE_EN, COST_RULE, COST_RULE_EN, AUDIT_LIMITS, AUDIT_LIMITS_EN, FAMILY_COLORS,
+  sourceMeta, modelFamily, pickPersona, buildPunchlines, round2, safeDiv
 } from './schema.mjs';
 
 const num = v => Number(v) || 0;
@@ -37,17 +38,85 @@ const DAY = 86400000;
 export function addDays(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 export function diffDays(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / DAY); }
 const DOW = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const DOW_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+export function resolveDateWindow({ year, range, since, until, timezone, now = new Date() } = {}) {
+  const tz = timezone || 'UTC';
+  const today = formatDateInTz(now, tz);
+  const currentYear = Number(today.slice(0, 4));
+  if (since || until) {
+    const s = since || null;
+    const rawU = until || today;
+    const u = rawU > today ? today : rawU;
+    const y = Number(u.slice(0, 4)) || currentYear;
+    const span = s ? Math.max(1, diffDays(s, u) + 1) : null;
+    return {
+      kind: 'custom', since: s, until: u, year: y, span_days: span,
+      label_zh: s ? `${s} 至 ${u}` : `截至 ${u}`,
+      label_en: s ? `${s} to ${u}` : `Up to ${u}`
+    };
+  }
+  if (range) {
+    if (range === '7d') {
+      const s = addDays(today, -6);
+      return { kind: '7d', since: s, until: today, year: currentYear, span_days: 7, label_zh: '近 7 天', label_en: 'Last 7 Days' };
+    }
+    if (range === '30d') {
+      const s = addDays(today, -29);
+      return { kind: '30d', since: s, until: today, year: currentYear, span_days: 30, label_zh: '近 30 天', label_en: 'Last 30 Days' };
+    }
+    if (range === '90d') {
+      const s = addDays(today, -89);
+      return { kind: '90d', since: s, until: today, year: currentYear, span_days: 90, label_zh: '近 90 天', label_en: 'Last 90 Days' };
+    }
+    if (range === 'ytd') {
+      const s = `${currentYear}-01-01`;
+      return { kind: 'ytd', since: s, until: today, year: currentYear, span_days: diffDays(s, today) + 1, label_zh: `${currentYear} 年至今`, label_en: `${currentYear} YTD` };
+    }
+    if (range === 'all') {
+      return { kind: 'all', since: null, until: today, year: currentYear, span_days: null, label_zh: '全部记录', label_en: 'All Time' };
+    }
+  }
+  const y = Number(year) || currentYear;
+  const s = `${y}-01-01`;
+  const yearEnd = `${y}-12-31`;
+  const u = y < currentYear ? yearEnd : today;
+  return {
+    kind: 'year', since: s, until: u, year: y, span_days: Math.max(1, diffDays(s, u) + 1),
+    label_zh: `${y} 年度`, label_en: `${y} Year in Review`
+  };
+}
+
+function buildMonthLabels(since, until, isYearMode, year) {
+  if (isYearMode) return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`);
+  const out = [];
+  let y = Number(since.slice(0, 4)), m = Number(since.slice(5, 7));
+  const ey = Number(until.slice(0, 4)), em = Number(until.slice(5, 7));
+  let guard = 0;
+  while ((y < ey || (y === ey && m <= em)) && guard++ < 600) {
+    out.push(`${y}-${String(m).padStart(2, '0')}`);
+    m++;
+    if (m > 12) { m = 1; y++; }
+  }
+  return out.length ? out : [`${year}-01`];
+}
 
 /* ---------- ccusage daily record normalization ---------- */
 function dayBreakdowns(day) {
+  if (!day || typeof day !== 'object') return [];
+  if (Array.isArray(day.modelBreakdowns) && day.modelBreakdowns.length > 0) {
+    return day.modelBreakdowns.filter(x => x && typeof x === 'object');
+  }
   const out = [];
-  if (Array.isArray(day.modelBreakdowns)) out.push(...day.modelBreakdowns);
   if (day.models && typeof day.models === 'object' && !Array.isArray(day.models)) {
-    for (const [name, mb] of Object.entries(day.models)) out.push({ modelName: name, ...mb });
+    for (const [name, mb] of Object.entries(day.models)) {
+      if (mb && typeof mb === 'object') out.push({ modelName: name, ...mb });
+    }
   }
   return out;
 }
 export function extractDay(day) {
+  if (!day || typeof day !== 'object') return { total: 0, cost: 0, fresh: 0, cache_read: 0, cache_write: 0, output: 0, models: [], breakdownSum: 0 };
   const mb = dayBreakdowns(day);
   const comp = { fresh: 0, cache_read: 0, cache_write: 0, output: 0 };
   const models = new Map();
@@ -69,9 +138,9 @@ export function extractDay(day) {
 }
 
 /* ---------- first use ---------- */
-export function buildFirstUse({ firstDate, asOf, dailyMap, encounters, firstDetail, firstAgentName, exactTime, decimals = 2 }) {
+export function buildFirstUse({ firstDate, asOf, dailyMap, encounters, firstDetail, firstAgentName, exactTime }) {
   if (!firstDate) return null;
-  const dayNumber = diffDays(firstDate, asOf) + 1;
+  const dayNumber = Math.max(1, diffDays(firstDate, asOf) + 1);
   const activeDates = [...dailyMap.keys()].sort();
   const sumRange = end => {
     let tok = 0, ad = 0;
@@ -79,7 +148,8 @@ export function buildFirstUse({ firstDate, asOf, dailyMap, encounters, firstDeta
     return { tok, ad };
   };
   const milestoneDays = [1];
-  for (let d = 100; d <= dayNumber; d += 100) milestoneDays.push(d);
+  const step = dayNumber > 5000 ? 1000 : 100;
+  for (let d = step; d <= dayNumber && milestoneDays.length < 40; d += step) milestoneDays.push(d);
   if (!milestoneDays.includes(dayNumber)) milestoneDays.push(dayNumber);
   const milestones = [];
   for (const md of milestoneDays) {
@@ -103,33 +173,62 @@ export function buildFirstUse({ firstDate, asOf, dailyMap, encounters, firstDeta
 export function buildReportFromSources(results, opts = {}) {
   const now = opts.now || new Date();
   const tz = opts.timezone || 'UTC';
-  const year = Number(opts.year) || Number(tzParts(now, tz).year);
-  const today = formatDateInTz(now, tz);
-  const yearEnd = `${year}-12-31`;
-  const asOf = opts.asOf || (year < Number(today.slice(0, 4)) ? yearEnd : (year > Number(today.slice(0, 4)) ? today : today));
-  const monthlyLabels = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`);
-  const agents = []; const auditSources = [];
-  const dailyMap = new Map(); // date -> {tokens, cost}
-  const modelAgg = new Map(); // model -> {...}
-  let sessionsKnownAny = false; let sessionsSum = 0;
-  results.forEach((res, idx) => {
+  const win = resolveDateWindow({ year: opts.year, range: opts.range, since: opts.since, until: opts.until, timezone: tz, now });
+  const year = win.year;
+  const asOf = opts.asOf || win.until;
+  const filterSince = win.since; // null for 'all'
+  const filterUntil = asOf;
+  const isYearMode = win.kind === 'year';
+
+  // First pass: find all valid active dates across sources (needed for 'all' range month labels)
+  const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const parsedSources = results.map((res, idx) => {
     const meta = sourceMeta(res.key, idx);
-    const days = (res.daily || []).map(d => ({ date: String(d.date || ''), ...extractDay(d) })).filter(d => d.date.startsWith(`${year}-`) && d.date <= asOf && d.total > 0);
+    const days = (res.daily || [])
+      .filter(d => d && typeof d === 'object')
+      .map(d => ({ date: String(d.date || ''), ...extractDay(d) }))
+      .filter(d => ISO_RE.test(d.date) && (!filterSince || d.date >= filterSince) && d.date <= filterUntil && d.total > 0);
+    return { res, meta, days };
+  });
+
+  const allActiveDates = parsedSources.flatMap(x => x.days.map(d => d.date)).sort();
+  if (!allActiveDates.length) return null;
+
+  const effSince = filterSince || allActiveDates[0];
+  const effUntil = filterUntil;
+  const monthlyLabels = buildMonthLabels(effSince, effUntil, isYearMode, year);
+  const monthIdxMap = new Map(monthlyLabels.map((lbl, i) => [lbl, i]));
+
+  const agents = []; const auditSources = [];
+  const dailyMap = new Map();
+  const modelAgg = new Map();
+  let sessionsKnownAny = false; let sessionsSum = 0;
+
+  for (const { res, meta, days } of parsedSources) {
     const tokens = days.reduce((s, d) => s + d.total, 0);
     const cost = round2(days.reduce((s, d) => s + d.cost, 0));
     const activeDays = days.length;
     if (!days.length) {
-      auditSources.push({ key: res.key, name: meta.name, status: 'not_found', days: 0, tokens: 0, cost: 0, note: res.error ? `未发现可用本地日志（${String(res.error).slice(0, 90)}）` : '未检测到本地日志，或今年没有记录' });
-      return;
+      auditSources.push({
+        key: res.key, name: meta.name, status: 'not_found', days: 0, tokens: 0, cost: 0,
+        note: res.error ? `未发现可用本地日志（${String(res.error).slice(0, 90)}）` : '未检测到本地日志，或当前区间没有记录'
+      });
+      continue;
     }
-    const monthly_tokens = Array(12).fill(0), monthly_cost = Array(12).fill(0);
+    const monthly_tokens = Array(monthlyLabels.length).fill(0);
+    const monthly_cost = Array(monthlyLabels.length).fill(0);
     const comp = { fresh: 0, cache_read: 0, cache_write: 0, output: 0 };
     const localModels = new Map();
     for (const d of days) {
-      const mi = parseInt(d.date.slice(5, 7), 10) - 1;
-      monthly_tokens[mi] += d.total; monthly_cost[mi] = round2(monthly_cost[mi] + d.cost);
+      const mi = monthIdxMap.get(d.date.slice(0, 7));
+      if (mi != null) {
+        monthly_tokens[mi] += d.total;
+        monthly_cost[mi] = round2(monthly_cost[mi] + d.cost);
+      }
       comp.fresh += d.fresh; comp.cache_read += d.cache_read; comp.cache_write += d.cache_write; comp.output += d.output;
-      const prev = dailyMap.get(d.date) || { tokens: 0, cost: 0 }; prev.tokens += d.total; prev.cost = round2(prev.cost + d.cost); dailyMap.set(d.date, prev);
+      const prev = dailyMap.get(d.date) || { tokens: 0, cost: 0 };
+      prev.tokens += d.total; prev.cost = round2(prev.cost + d.cost);
+      dailyMap.set(d.date, prev);
       for (const m of d.models) {
         if (!m.tokens) continue;
         const fam = modelFamily(m.model);
@@ -141,18 +240,27 @@ export function buildReportFromSources(results, opts = {}) {
     }
     const dates = days.map(d => d.date).sort();
     let sessions = null;
-    if (res.sessionsKnown && (res.sessions || []).length > 0) { sessions = res.sessions.filter(s => num(s.totalTokens) > 0).length; sessionsKnownAny = true; sessionsSum += sessions; }
+    if (res.sessionsKnown && (res.sessions || []).length > 0) {
+      sessions = res.sessions.filter(s => num(s.totalTokens) > 0).length;
+      sessionsKnownAny = true; sessionsSum += sessions;
+    }
     const aTok = Math.round(tokens), aFresh = Math.round(comp.fresh), aCr = Math.round(comp.cache_read), aCw = Math.round(comp.cache_write), aOut = Math.round(comp.output);
     agents.push({
-      key: res.key, name: meta.name, short: meta.short || meta.name, color: meta.color || '#5f6979', description: meta.desc || `通过 ccusage 读取的本地来源（${meta.name}）。`,
+      key: res.key, name: meta.name, short: meta.short || meta.name, color: meta.color || '#64748b',
+      description: meta.desc || `通过 ccusage 读取的本地来源（${meta.name}）。`,
+      description_en: meta.desc_en || `Local source parsed via ccusage (${meta.name}).`,
       tokens: aTok, cost, share_tokens: 0, share_cost: 0, active_days: activeDays, sessions,
-      start: dates[0], end: dates[dates.length - 1], monthly_tokens, monthly_cost, monthly_avg_cost: round2(cost / Math.max(1, activeDays)),
+      start: dates[0], end: dates[dates.length - 1], monthly_tokens, monthly_cost,
+      monthly_avg_cost: round2(cost / Math.max(1, activeDays)),
       avg_tokens_per_active_day: Math.round(tokens / Math.max(1, activeDays)),
       fresh: aFresh, cache_read: aCr, cache_write: aCw, output: aOut, unattributed: aTok - (aFresh + aCr + aCw + aOut),
       top_models: [...localModels.values()].sort((a, b) => b.tokens - a.tokens).slice(0, 8).map(m => ({ model: m.model, tokens: Math.round(m.tokens), family: m.family }))
     });
-    auditSources.push({ key: res.key, name: meta.name, status: 'counted', days: activeDays, tokens: aTok, cost, note: meta.note + (sessions != null ? ` · ${fmtInt(sessions)} 个有用量会话` : '') + ((aTok - (aFresh + aCr + aCw + aOut)) ? ` · totalTokens 与四项之和相差 ${fmtInt(aTok - (aFresh + aCr + aCw + aOut))}` : '') });
-  });
+    auditSources.push({
+      key: res.key, name: meta.name, status: 'counted', days: activeDays, tokens: aTok, cost,
+      note: meta.note + (sessions != null ? ` · ${fmtInt(sessions)} 个有用量会话` : '') + ((aTok - (aFresh + aCr + aCw + aOut)) ? ` · totalTokens 与四项之和相差 ${fmtInt(aTok - (aFresh + aCr + aCw + aOut))}` : '')
+    });
+  }
   if (!agents.length) return null;
 
   agents.sort((a, b) => b.tokens - a.tokens);
@@ -160,16 +268,19 @@ export function buildReportFromSources(results, opts = {}) {
   const totalCost = round2(agents.reduce((s, a) => s + a.cost, 0));
   agents.forEach(a => { a.share_tokens = round2(safeDiv(a.tokens, totalTokens) * 100); a.share_cost = round2(safeDiv(a.cost, totalCost) * 100); });
 
-  // global daily series
   const activeDates = [...dailyMap.keys()].sort();
   const daily = activeDates.map(d => ({ date: d, tokens: Math.round(dailyMap.get(d).tokens), cost: round2(dailyMap.get(d).cost) }));
-  const dailyTotal = new Map(daily.map(d => [d.date, d]));
   const active_days = activeDates.length;
   const totalFresh = agents.reduce((s, a) => s + a.fresh, 0), totalCr = agents.reduce((s, a) => s + a.cache_read, 0), totalCw = agents.reduce((s, a) => s + a.cache_write, 0), totalOut = agents.reduce((s, a) => s + a.output, 0);
 
-  // monthly totals
-  const tokens_total = Array(12).fill(0), cost_total = Array(12).fill(0); const by_agent = {};
-  agents.forEach(a => { by_agent[a.key] = a.monthly_tokens.slice(); a.monthly_tokens.forEach((v, i) => { tokens_total[i] += v; }); a.monthly_cost.forEach((v, i) => { cost_total[i] = round2(cost_total[i] + v); }); });
+  const tokens_total = Array(monthlyLabels.length).fill(0);
+  const cost_total = Array(monthlyLabels.length).fill(0);
+  const by_agent = {};
+  agents.forEach(a => {
+    by_agent[a.key] = a.monthly_tokens.slice();
+    a.monthly_tokens.forEach((v, i) => { tokens_total[i] += v; });
+    a.monthly_cost.forEach((v, i) => { cost_total[i] = round2(cost_total[i] + v); });
+  });
   const peakMonthIdx = tokens_total.indexOf(Math.max(...tokens_total));
   const peakDay = daily.slice().sort((a, b) => b.tokens - a.tokens)[0];
   const peakCostDay = daily.slice().sort((a, b) => b.cost - a.cost)[0];
@@ -184,26 +295,29 @@ export function buildReportFromSources(results, opts = {}) {
   let current_streak = 0; let dcur = asOf;
   while (dailyMap.has(dcur)) { current_streak++; dcur = addDays(dcur, -1); }
 
-  // models & families
   const modelsAll = [...modelAgg.values()].sort((a, b) => b.tokens - a.tokens);
   const shareDen = totalTokens || 1;
   const models = modelsAll.map(m => ({ model: m.model, family: m.family, tokens: Math.round(m.tokens), share: round2(m.tokens / shareDen * 100), fresh: Math.round(m.fresh), cache_read: Math.round(m.cache_read), cache_write: Math.round(m.cache_write), output: Math.round(m.output), agents: [...m.agents] }));
   const modelSum = models.reduce((s, m) => s + m.tokens, 0);
   const famMap = new Map();
-  for (const m of models) { const f = famMap.get(m.family) || { family: m.family, tokens: 0, share: 0, color: FAMILY_COLORS[m.family] || '#5f6979' }; f.tokens += m.tokens; famMap.set(m.family, f); }
+  for (const m of models) { const f = famMap.get(m.family) || { family: m.family, tokens: 0, share: 0, color: FAMILY_COLORS[m.family] || '#64748b' }; f.tokens += m.tokens; famMap.set(m.family, f); }
   const families = [...famMap.values()].sort((a, b) => b.tokens - a.tokens).map(f => ({ ...f, tokens: Math.round(f.tokens), share: round2(f.tokens / shareDen * 100) }));
   const topModel = models[0] || { model: '—', tokens: 0, share: 0, family: '其他', agents: [] };
   const topAgent = agents[0];
 
-  // superlatives
   let longestGap = { days: 0, from: activeDates[0] || '', to: activeDates[0] || '' };
   for (let i = 1; i < activeDates.length; i++) { const gap = diffDays(activeDates[i - 1], activeDates[i]) - 1; if (gap > longestGap.days) longestGap = { days: gap, from: activeDates[i - 1], to: activeDates[i] }; }
   const dowTotals = Array(7).fill(0); for (const d of daily) { dowTotals[new Date(d.date + 'T00:00:00Z').getUTCDay()] += d.tokens; }
   const busiestDow = dowTotals.indexOf(Math.max(...dowTotals));
+  const sessionsTokens = agents.filter(a => a.sessions != null).reduce((s, a) => s + a.tokens, 0);
   const superlatives = {
-    longest_gap: longestGap, busiest_weekday: DOW[busiestDow], busiest_weekday_note: '按星期几（周一至周日）',
+    longest_gap: longestGap,
+    busiest_weekday: DOW[busiestDow],
+    busiest_weekday_en: DOW_EN[busiestDow],
+    busiest_weekday_note: '按星期几（周一至周日）',
+    busiest_weekday_note_en: 'Aggregated by day of week (Mon–Sun)',
     peak_cost_day: peakCostDay ? { date: peakCostDay.date, cost: peakCostDay.cost } : null,
-    avg_tokens_per_session: sessionsKnownAny && sessionsSum > 0 ? Math.round(totalTokens / sessionsSum) : null
+    avg_tokens_per_session: sessionsKnownAny && sessionsSum > 0 ? Math.round(sessionsTokens / sessionsSum) : null
   };
   if (opts.latestHour != null) { superlatives.latest_hour = opts.latestHour; superlatives.latest_hour_events = opts.latestHourEvents || 0; }
 
@@ -216,20 +330,37 @@ export function buildReportFromSources(results, opts = {}) {
     firstDate: firstAgent.start, asOf, dailyMap, encounters, firstAgentName: firstAgent.name,
     firstDetail: `${firstAgent.name} 首次留下本地用量记录（${firstAgent.start}）；第 1 天累计 ${fmtTok(dailyMap.get(firstAgent.start)?.tokens || 0)} tokens`
   });
-  first_use.decade = {
-    start_year: year, end_year: year + 9, tokens: totalTokens * 10, sessions: sessionsKnownAny ? sessionsSum * 10 : null,
-    prompts: opts.prompts != null ? opts.prompts * 10 : null, tools: opts.tools != null ? opts.tools * 10 : null,
-    cost: round2(totalCost * 10), active_days: active_days * 10,
-    note: `按 ${year} 年实际用量线性 ×10 的算术玩笑，不是预测；模型价格、工具和工作方式都会变。`
-  };
+  first_use.in_window = !isYearMode && win.kind !== 'all';
+  if (isYearMode) {
+    first_use.decade = {
+      start_year: year, end_year: year + 9, tokens: totalTokens * 10, sessions: sessionsKnownAny ? sessionsSum * 10 : null,
+      prompts: opts.prompts != null ? opts.prompts * 10 : null, tools: opts.tools != null ? opts.tools * 10 : null,
+      cost: round2(totalCost * 10), active_days: active_days * 10,
+      note: `按当前周期实际用量线性 ×10 的算术玩笑，不是预测；模型价格、工具和工作方式都会变。`
+    };
+  }
 
   const cacheShare = round2(safeDiv(totalCr, totalTokens) * 100);
   const persona = pickPersona({ agentsCount: agents.length, cacheShare, topShare: topAgent.share_tokens, activeDays: active_days, tokens: totalTokens });
+  const punchlines = buildPunchlines({ tokens: totalTokens, cost: totalCost, cacheShare, agentsCount: agents.length, activeDays: active_days, bestStreak: best.days, topAgent: topAgent.name, peakTokens: peakDay ? peakDay.tokens : 0 });
+  const spanDays = Math.max(1, diffDays(effSince, effUntil) + 1);
+  const period = {
+    kind: win.kind,
+    since: effSince,
+    until: effUntil,
+    span_days: spanDays,
+    label_zh: win.label_zh,
+    label_en: win.label_en
+  };
+  const titleZh = isYearMode ? `${year} AI 编程年度报告` : `AI 编程账单 · ${period.label_zh}`;
+  const titleEn = isYearMode ? `${year} AI Coding Yearbook` : `AI Coding Receipt · ${period.label_en}`;
 
   return {
     meta: {
-      brand: 'AgentReceipt', title: `${year} AI 编程年度报告`, year, generated_at: opts.generatedAt || formatNow(now, tz), as_of: asOf,
-      mode: 'local', timezone: tz, tool_version: VERSION, ccusage_version: opts.ccusageVersion || '20.1.4',
+      brand: 'AgentReceipt', title: titleZh, title_en: titleEn, year, period,
+      lang: opts.lang || 'zh', handle: opts.handle || '', paid: opts.paid != null ? Number(opts.paid) : null, style: opts.style || 'bento',
+      generated_at: opts.generatedAt || formatNow(now, tz), as_of: asOf,
+      mode: 'local', timezone: tz, tool_version: VERSION, ccusage_version: opts.ccusageVersion || CCUSAGE_VERSION,
       disclaimer: '本地离线生成；费用为 API 估算/记录混合口径，不是实付。'
     },
     totals: {
@@ -246,17 +377,19 @@ export function buildReportFromSources(results, opts = {}) {
       models_count: models.length
     },
     agents, families, models, monthly: { labels: monthlyLabels, tokens_total, cost_total, by_agent },
-    daily, first_use, superlatives, persona,
+    daily, first_use, superlatives, persona, punchlines,
     audit: {
-      token_rule: TOKEN_RULE, cost_rule: COST_RULE,
+      token_rule: TOKEN_RULE, token_rule_en: TOKEN_RULE_EN,
+      cost_rule: COST_RULE, cost_rule_en: COST_RULE_EN,
       sources: auditSources, checks: [
-        { label: '100% 本地：', value: '读取本机日志后渲染单文件 HTML，不上传任何数据、不加载外部资源。' },
-        { label: '只读：', value: '通过 ccusage 只读解析本地日志，不修改原始会话或数据库。' },
-        { label: '无需 API Key：', value: '不需要登录任何账号；token 来自工具本地记录的 usage 字段。' },
-        { label: '可复算：', value: '页面内嵌 report JSON，同一份数据可重新渲染或导出 JSON。' },
-        { label: '费用非账单：', value: 'API 估算价值不代表订阅实付，也不能用来推算真实单价。' }
+        { label: '100% 本地：', label_en: '100% Local:', value: '读取本机日志后渲染单文件 HTML，不上传任何数据、不加载外部资源。', value_en: 'Reads local logs and renders a single offline HTML file with zero uploads or external requests.' },
+        { label: '只读：', label_en: 'Read-only:', value: '通过 ccusage 只读解析本地日志，不修改原始会话或数据库。', value_en: 'Parses local logs read-only via ccusage without mutating sessions or databases.' },
+        { label: '无需 API Key：', label_en: 'No API Keys:', value: '不需要登录任何账号；token 来自工具本地记录的 usage 字段。', value_en: 'Zero login required; tokens come straight from recorded local usage fields.' },
+        { label: '可复算：', label_en: 'Reproducible:', value: '页面内嵌 report JSON，同一份数据可重新渲染或导出 JSON。', value_en: 'Full report JSON is embedded inside HTML for re-rendering or export.' },
+        { label: '费用非账单：', label_en: 'Estimate ≠ Bill:', value: 'API 估算价值不代表订阅实付，也不能用来推算真实单价。', value_en: 'List-price API estimate is not actual subscription out-of-pocket spend.' }
       ],
-      limitations: AUDIT_LIMITS
+      limitations: AUDIT_LIMITS,
+      limitations_en: AUDIT_LIMITS_EN
     }
   };
 }
