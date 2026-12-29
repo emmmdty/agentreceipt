@@ -2,6 +2,34 @@
 
 All notable changes to AgentReceipt. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] — 2026-12-29
+
+Evidence-backed **AI Collaboration Persona Yearbook** upgrade (100% local read-only, zero external LLMs, zero runtime dependencies, fully backward compatible with v0.2.0 `--input` JSON).
+
+### Added
+- **Local read-only behavioral signal scanner (`src/signals.mjs`) & deterministic persona engine (`src/persona.mjs`)**:
+  - Multi-source bounded read-only scanner across Claude Code, Codex, OpenCode (strict read-only `node:sqlite` on Node >= 22.12), Antigravity, and DeepSeek Harness with cross-log SHA-256 deduplication, strict tool/slash allowlists, and safe error classification (`classifySafeError`).
+  - **12 deterministic bilingual archetypes** with confidence, basis (`full_signals` / `partial_signals` / `tokens_only`), verified evidence chains, runner-up archetype, and candidate match scores.
+  - New CLI flags: `--no-profile` (tokens-only fallback), `--include-projects` (opt-in sanitized basenames; default anonymized `Project A/B`), and `--include-quotes` (opt-in scrubbed short snippets; default off).
+- **Front-and-center Persona Profile chapter (`web/src/components/PersonaSection.jsx`)**:
+  - Editorial Archetype Poster card with evidence chain, candidate score meters, and automatic tokens-only fallback notice.
+  - **Work Rhythm**: 24-hour Recharts bar chart (peak + late-night highlighting), interactive 7×24 Weekday × Hour matrix heatmap, chronotype, session duration stats, multi-agent days, and streaks/comebacks.
+  - **Collaboration Fingerprint**: prompt volume & sample disclosure, avg/median chars, short commands / long specs / questions, style tags, behavioral signals (with counts), tool categories & whitelisted top tools, subagents, slash commands, thread-level reasoning effort, agent migrations, and privacy-gated quotes.
+  - **Focus & Domains**: weighted annual keywords, domain distribution, language preferences, and anonymized/sanitized workspaces.
+  - **Annual Narrative**: monthly highlights timeline, tiered achievement badge wall, dry-humor roasts carousel/list, and a collapsible warm-paper **AI Receipt Letter**.
+- **Behavioral Audit & Complete Privacy Closure (`web/src/lib/privacy.js`)**:
+  - Integrated `profile.coverage` (`level`, `sqlite_available`, `sources_scanned`, `disclosures`, and scrubbing counts) into the Method & Audit section.
+  - Added **Hide Personal** toggle (default ON) alongside **Hide USD** and **Hide Models** across all UI modules, Share Studio cards, captions, and **Export JSON** (matching backend `applyProfilePrivacy()` regexes including `￥`, `dollars`, and `o1/o3/o4`).
+- **Share Studio Persona Card & Social Copy**:
+  - Added dedicated **Persona Card** output view in Share Studio alongside **Receipt Hero** and **8-Slide Carousel**, adapted with zero clipping across all 5 styles × 4 ratios (40 verified combos), plus persona/peak-hour/keyword-aware XHS & X captions.
+  - Updated `assets/demo-data.json` with mathematically reconciled behavioral signals and added 13 new unit tests (37 total).
+
+### Fixed
+- Partitioned canonical cross-log deduplication buckets by `originStream` with per-target cursors to keep 40k same-timestamp duplicate bursts strictly O(n).
+- Batched OpenCode v1 multi-part eligibility queries and skipped redundant part reads past `maxMessagesPerSource`.
+- Unified backend/frontend quote metadata (`{ text, count, chars, source }`) and aligned `style_tags` privacy redaction across backend `applyProfilePrivacy()` and frontend `applyReportPrivacy()`.
+- Balanced vertical spacing on 3:4 / 9:16 Persona share cards with a mid-band 24h rhythm pulse bar, tightened README persona screenshot framing, and refreshed `docs/og.png` for v0.3.0.
+
 ## [0.2.0] — 2026-12-28
 
 Major product, visual, privacy, and discoverability overhaul built on mature open-source UI components while keeping **0 runtime dependencies** and a **single offline HTML output**.
@@ -26,5 +54,6 @@ Major product, visual, privacy, and discoverability overhaul built on mature ope
 
 First public release with zero-dependency Node CLI, `ccusage@20.1.4` local scan adapter, single-file HTML renderer, 8 report chapters, Canvas share studio, pure-JS ZIP, WebM reel recorder, deterministic synthetic demo dataset, and agent skill.
 
+[0.3.0]: https://github.com/emmmdty/agentreceipt/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/emmmdty/agentreceipt/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/emmmdty/agentreceipt/releases/tag/v0.1.0

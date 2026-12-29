@@ -21,6 +21,7 @@ export function StoryOverlay({
   lang,
   hideUsd,
   hideModels,
+  hidePersonal = true,
   handle,
   paidUsd
 }) {
@@ -122,6 +123,7 @@ export function StoryOverlay({
               lang={lang}
               hideUsd={hideUsd}
               hideModels={hideModels}
+              hidePersonal={hidePersonal}
               handle={handle}
               paidUsd={paidUsd}
               width={1080}

@@ -1,6 +1,6 @@
 ---
 name: agentreceipt
-description: Generate an auditable, local-first AI coding yearbook & receipt studio (single-file HTML with 5 card styles, 365-day heatmap, X/Xiaohongshu export, and 6-second reel) from Claude Code, Codex, OpenCode, Antigravity, DeepSeek Harness, Pi, Gemini CLI, and Copilot CLI local logs. Use when the user asks for an AI usage year-in-review, token/cost report for any date range, "年度报告", "年终总结", "AI账单", "wrapped", or wants to visualize ccusage data as a shareable HTML report.
+description: Generate an auditable, local-first AI coding persona yearbook & receipt studio (single-file HTML with 12 evidence-backed archetypes, 24h/7x24 work rhythm, collaboration fingerprint, AI receipt letter, 5 card styles, 365-day heatmap, X/Xiaohongshu export, and 6-second reel) from Claude Code, Codex, OpenCode, Antigravity, DeepSeek Harness, Pi, Gemini CLI, and Copilot CLI local logs. Use when the user asks for an AI usage year-in-review, AI coding persona/profile, token/cost report for any date range, "年度报告", "年终总结", "AI画像", "人物画像", "AI账单", "wrapped", or wants to visualize ccusage data as a shareable HTML report.
 ---
 
 # AgentReceipt — AI coding yearbook & receipt studio
@@ -35,7 +35,7 @@ npx github:emmmdty/agentreceipt --year 2026 --timezone Asia/Shanghai --json --ou
 npx github:emmmdty/agentreceipt --input report.json --no-open --out custom.html
 ```
 
-Useful flags: `--range 7d|30d|90d|ytd|all`, `--since YYYY-MM-DD`, `--until YYYY-MM-DD`, `--lang zh|en`, `--style bento|receipt|editorial|boarding|terminal`, `--handle @name`, `--paid <usd>`, `--source claude,codex,opencode,antigravity,dsh,pi,gemini,copilot` (default set), `--no-sessions` (skip session scan), `--help`, `--version`.
+Useful flags: `--range 7d|30d|90d|ytd|all`, `--since YYYY-MM-DD`, `--until YYYY-MM-DD`, `--lang zh|en`, `--style bento|receipt|editorial|boarding|terminal`, `--handle @name`, `--paid <usd>`, `--source claude,codex,opencode,antigravity,dsh,pi,gemini,copilot` (default set), `--no-sessions` (skip session scan), `--no-profile` (skip local behavioral log scan for tokens-only fallback), `--include-projects` (opt-in sanitized project basenames instead of `Project A/B`), `--include-quotes` (opt-in up to 5 scrubbed short prompt snippets), `--help`, `--version`. Note: SQLite behavioral dimensions (OpenCode/Codex) require Node >= 22.12 for strict read-only `node:sqlite` and degrade gracefully on Node 20.
 
 If the repository is already cloned locally, `node bin/agentreceipt.mjs ...` from the repo root is equivalent.
 
@@ -59,7 +59,8 @@ Top-level keys:
 - `daily[]`: `date`, `tokens`, `cost`
 - `first_use`: `first_date`, `first_at`, `first_detail`, `first_agent_name`, `day_number`, `in_window`, `active_days`, `milestones[]`, `next_milestone`, `encounters[]` (and `decade` in full-year mode)
 - `superlatives`: `longest_gap`, `busiest_weekday`, `busiest_weekday_en`, `peak_cost_day`, `avg_tokens_per_session`
-- `persona`: `name`, `en`, `tagline`, `tagline_en`, `traits[]`, `traits_en[]`
+- `persona`: `id`, `name`, `en`, `badge`, `badge_en`, `confidence` (`high` | `medium` | `basic`), `basis` (`full_signals` | `partial_signals` | `tokens_only`), `tagline`, `tagline_en`, `traits[]`, `traits_en[]`, `evidence[]`, `secondary`, `scores[]`
+- `profile` (optional; absent in legacy v0.2.0 JSON): `schema_version`, `privacy`, `coverage` (`level`, `profile_enabled`, `sqlite_available`, `sources_scanned[]`, `capabilities`, `disclosures[]`, `disclosures_en[]`), `rhythm` (`hourly[24]`, `weekday_hourly[7][24]`, `peak_hour`, `chronotype`, shares, session mins, parallel agent days, streaks), `collaboration` (prompt metrics, `signals`, `style_tags[]`, `top_tools[]`, `tool_categories[]`, `subagents_total`, `top_slash_commands[]`, `reasoning_effort`, `agent_migrations[]`, `quotes[]`), `focus` (`keywords[]`, `domains[]`, `languages[]`, `projects[]`), `narrative` (`monthly_highlights[]`, `achievements[]`, `roasts`, `ai_letter`)
 - `punchlines`: `{ zh: string[], en: string[] }`
 - `audit`: `token_rule`, `token_rule_en`, `cost_rule`, `cost_rule_en`, `sources[]` (`key`, `name`, `status`: `counted` | `not_found`, `days`, `tokens`, `cost`, `note`), `checks[]`, `limitations[]`, `limitations_en[]`
 
@@ -68,14 +69,16 @@ Invariants: `totals.tokens = sum(agents[].tokens)`, `sum(agents[].monthly_tokens
 ## Privacy rules for agents
 
 - Never paste raw prompts, code, project paths, session IDs, usernames, or keys into shared reports or chat.
+- Default behavioral scanning excludes raw prompts, file paths, usernames, and real project names (projects use anonymized `Project A/B`; tools/slash commands use strict allowlists). Only enable `--include-projects` / `--include-quotes` when explicitly requested by the user.
 - `--demo` uses synthetic data; keep `meta.mode = "demo"` when sharing.
-- The HTML embeds the report JSON. Local reports strip demo Open Graph URLs and make zero external network requests.
+- The HTML embeds the report JSON. Local reports strip demo Open Graph URLs and make zero external network requests. In-page **Hide USD**, **Hide Models**, and **Hide Personal** (default ON) apply across all modules, share cards, captions, and exported JSON.
 - Invalid flags, conflicting window options, future/out-of-range `--year`, invalid `--timezone`, or unsafe `--source` fail fast with exit code 2.
-- Never edit the user's original agent logs. AgentReceipt only calls `ccusage` read-only.
+- Never edit the user's original agent logs. AgentReceipt only reads logs and SQLite databases strictly read-only.
 
 ## Verification checklist
 
 - [ ] CLI exits 0 and prints summary; output is a single self-contained offline HTML.
-- [ ] In browser: zero console errors, zero external network requests; sections render cleanly (Hero, Share Studio, Activity Wall & Trend, Agents, Models, ROI, Quiz, Audit, Story Mode).
-- [ ] Share Studio: switch 5 styles × 4 ratios, verify zero clipping, toggle `Hide USD` / `Hide Models` (check cards, page widgets, and captions), export 2× PNG, 8-slide ZIP, and 6s Reel.
+- [ ] In browser: zero console errors, zero external network requests; sections render cleanly (Hero, Persona Profile, Share Studio, Activity Wall & Trend, Agents, Models, ROI, Quiz, Audit + Behavioral Coverage, Story Mode).
+- [ ] Share Studio: switch 5 styles × 4 ratios across both Receipt Hero and Persona Card, verify zero clipping, toggle `Hide USD` / `Hide Models` / `Hide Personal` (check UI, cards, captions, and Export JSON), export 2× PNG, 8-slide ZIP, and 6s Reel.
+- [ ] Backward compatibility: legacy v0.2.0 JSON (without `profile`) loads cleanly with the Persona chapter hidden and zero errors.
 - [ ] Do not commit generated `agentreceipt-*.html`, `report.json`, or personal logs to the repository.

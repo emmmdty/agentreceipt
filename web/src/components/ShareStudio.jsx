@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { snapdom } from '@zumer/snapdom';
 import {
-  Download, Copy, Archive, Video, Shuffle, Check, Moon, Sun, Sparkles, Grid, Maximize2, MessageSquareText, Share2
+  Download, Copy, Archive, Video, Shuffle, Check, Moon, Sun, Sparkles, Grid, Maximize2, MessageSquareText, Share2, UserCheck
 } from 'lucide-react';
 import { zipStore } from '@shared/zip.mjs';
 import { ShareCardCanvas } from '@/components/cards/ShareCardCanvas.jsx';
@@ -77,12 +77,16 @@ export function ShareStudio({
   lang,
   styleId,
   setStyleId,
+  viewMode: controlledViewMode,
+  setViewMode: setControlledViewMode,
   cardDark,
   setCardDark,
   hideUsd,
   setHideUsd,
   hideModels,
   setHideModels,
+  hidePersonal = true,
+  setHidePersonal,
   paid,
   setPaid,
   roiCurrency,
@@ -94,7 +98,9 @@ export function ShareStudio({
 }) {
   const isEn = lang === 'en';
   const [formatId, setFormatId] = useState('xhs');
-  const [viewMode, setViewMode] = useState('single'); // 'single' | 'gallery'
+  const [internalViewMode, setInternalViewMode] = useState('single'); // 'single' | 'persona' | 'gallery'
+  const viewMode = controlledViewMode ?? internalViewMode;
+  const setViewMode = setControlledViewMode ?? setInternalViewMode;
   const [activeSlide, setActiveSlide] = useState('hero');
   const [selectedSlides, setSelectedSlides] = useState(() => STORY_SLIDES.map(s => s.id));
   const [customHeadline, setCustomHeadline] = useState('');
@@ -105,7 +111,7 @@ export function ShareStudio({
   // Clear stale caption preview whenever privacy/data/language toggles change
   useEffect(() => {
     setCaptionPreview(null);
-  }, [hideUsd, hideModels, paidUsd, lang, punchIdx, R]);
+  }, [hideUsd, hideModels, hidePersonal, paidUsd, lang, punchIdx, R]);
 
   const exportRef = useRef(null);
   const [exportOverride, setExportOverride] = useState(null);
@@ -115,7 +121,9 @@ export function ShareStudio({
   const safePunchIdx = punchList.length ? (punchIdx % punchList.length) : 0;
   const currentPunchline = punchList.length ? punchList[safePunchIdx] : '';
 
-  const effectiveSlide = viewMode === 'single' ? 'hero' : (activeSlide === 'hero' ? 'cover' : activeSlide);
+  const effectiveSlide = viewMode === 'single'
+    ? 'hero'
+    : (viewMode === 'persona' ? 'persona' : (activeSlide === 'hero' ? 'cover' : activeSlide));
   const targetW = viewMode === 'gallery' ? 1080 : fmt.w;
   const targetH = viewMode === 'gallery' ? 1440 : fmt.h;
   const renderSpec = exportOverride || {
@@ -128,9 +136,9 @@ export function ShareStudio({
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.AgentReceipt) {
-      window.AgentReceipt.studio = { styleId, formatId, viewMode, cardDark, hideUsd, hideModels };
+      window.AgentReceipt.studio = { styleId, formatId, viewMode, cardDark, hideUsd, hideModels, hidePersonal };
     }
-  }, [styleId, formatId, viewMode, cardDark, hideUsd, hideModels]);
+  }, [styleId, formatId, viewMode, cardDark, hideUsd, hideModels, hidePersonal]);
 
   const waitFrame = () => new Promise(res => {
     if (typeof document !== 'undefined' && document.hidden) {
@@ -155,7 +163,7 @@ export function ShareStudio({
         await waitFrame();
       }
       const blob = await captureCurrentNode(2);
-      const slug = slideOverride || `${styleId}-${formatId}`;
+      const slug = slideOverride || `${styleId}-${viewMode === 'persona' ? 'persona-' : ''}${formatId}`;
       downloadBlob(blob, `agentreceipt-${R.meta.year}-${slug}.png`);
       onToast(t.studio.pngSaved);
     } catch (e) {
@@ -318,7 +326,7 @@ export function ShareStudio({
   }
 
   async function handleCopyCaption(platform) {
-    const text = generateSocialCopy(R, { platform, hideUsd, hideModels, paidUsd, punchline: currentPunchline });
+    const text = generateSocialCopy(R, { platform, hideUsd, hideModels, hidePersonal, paidUsd, punchline: currentPunchline });
     setCaptionPreview({ platform, text });
     try {
       await navigator.clipboard.writeText(text);
@@ -339,19 +347,30 @@ export function ShareStudio({
         title={t.studio.title}
         sub={t.studio.sub}
         action={
-          <div className="inline-flex rounded-full bg-[var(--card)] border border-[var(--border)] p-1">
+          <div className="inline-flex flex-wrap rounded-full bg-[var(--card)] border border-[var(--border)] p-1 gap-0.5">
             <button
               type="button"
+              data-view="single"
               onClick={() => { setViewMode('single'); setActiveSlide('hero'); }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap transition ${viewMode === 'single' ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap transition ${viewMode === 'single' ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'}`}
             >
               <Maximize2 className="w-3.5 h-3.5" />
               {t.studio.singleCard}
             </button>
             <button
               type="button"
+              data-view="persona"
+              onClick={() => { setViewMode('persona'); setActiveSlide('persona'); }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap transition ${viewMode === 'persona' ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'}`}
+            >
+              <UserCheck className="w-3.5 h-3.5" />
+              {t.studio.personaCard}
+            </button>
+            <button
+              type="button"
+              data-view="gallery"
               onClick={() => { setViewMode('gallery'); if (activeSlide === 'hero') setActiveSlide('cover'); }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap transition ${viewMode === 'gallery' ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap transition ${viewMode === 'gallery' ? 'bg-[var(--accent)] text-[var(--accent-fg)]' : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'}`}
             >
               <Grid className="w-3.5 h-3.5" />
               {t.studio.galleryMode}
@@ -424,7 +443,7 @@ export function ShareStudio({
           <ScaledCardPreview
             width={targetW}
             height={targetH}
-            maxW={viewMode === 'single' && formatId === 'x' ? 600 : 420}
+            maxW={viewMode !== 'gallery' && formatId === 'x' ? 600 : 420}
             maxH={560}
           >
             <ShareCardCanvas
@@ -436,6 +455,7 @@ export function ShareStudio({
               lang={lang}
               hideUsd={hideUsd}
               hideModels={hideModels}
+              hidePersonal={hidePersonal}
               handle={handle}
               paidUsd={paidUsd}
               customHeadline={customHeadline}
@@ -503,7 +523,7 @@ export function ShareStudio({
 
         {/* Right Control Dock */}
         <div className="lg:col-span-5 space-y-4 min-w-0">
-          {viewMode === 'single' && (
+          {viewMode !== 'gallery' && (
             <div className="bento-card p-5 space-y-3">
               <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--fg-dim)]">
                 {t.studio.formatLabel}
@@ -568,9 +588,12 @@ export function ShareStudio({
               placeholder={t.studio.headlinePlaceholder}
               className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-2 text-xs text-[var(--fg)] focus:outline-none focus:border-[var(--accent)]"
             />
-            <div className="flex flex-wrap items-center gap-5 pt-1">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-1">
               <Switch id="sw-hide-usd" checked={hideUsd} onChange={setHideUsd} label={t.studio.hideUsd} />
               <Switch id="sw-hide-models" checked={hideModels} onChange={setHideModels} label={t.studio.hideModels} />
+              {setHidePersonal && (
+                <Switch id="sw-hide-personal" checked={hidePersonal} onChange={setHidePersonal} label={t.studio.hidePersonal} />
+              )}
             </div>
           </div>
 
@@ -645,6 +668,7 @@ export function ShareStudio({
             lang={lang}
             hideUsd={hideUsd}
             hideModels={hideModels}
+            hidePersonal={hidePersonal}
             handle={handle}
             paidUsd={paidUsd}
             customHeadline={customHeadline}

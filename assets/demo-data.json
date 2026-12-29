@@ -20,7 +20,7 @@
     "as_of": "2026-12-27",
     "mode": "demo",
     "timezone": "Asia/Shanghai",
-    "tool_version": "0.2.0",
+    "tool_version": "0.3.0",
     "ccusage_version": "20.1.4",
     "demo_notice": "合成演示数据（非真实个人日志）。所有数字由脚本确定性生成，用于展示报告形态与分享工作室。",
     "disclaimer": "合成演示数据；费用为 API 估算口径，不是实付。"
@@ -929,58 +929,53 @@
   "daily": [
     {
       "date": "2026-01-06",
-      "tokens": 134169893,
-      "cost": 65.13
+      "tokens": 144415636,
+      "cost": 70.11
     },
     {
       "date": "2026-01-08",
-      "tokens": 162207861,
-      "cost": 78.74
+      "tokens": 174594695,
+      "cost": 84.76
     },
     {
       "date": "2026-01-09",
-      "tokens": 204753167,
-      "cost": 99.4
+      "tokens": 220388928,
+      "cost": 106.99
     },
     {
       "date": "2026-01-12",
-      "tokens": 207126993,
-      "cost": 100.55
-    },
-    {
-      "date": "2026-01-15",
-      "tokens": 136972323,
-      "cost": 66.49
+      "tokens": 222944029,
+      "cost": 108.23
     },
     {
       "date": "2026-01-16",
-      "tokens": 171287347,
-      "cost": 83.15
+      "tokens": 184367527,
+      "cost": 89.5
     },
     {
       "date": "2026-01-19",
-      "tokens": 189910060,
-      "cost": 92.19
+      "tokens": 204412344,
+      "cost": 99.23
     },
     {
       "date": "2026-01-22",
-      "tokens": 200432187,
-      "cost": 97.3
+      "tokens": 215737981,
+      "cost": 104.73
     },
     {
       "date": "2026-01-23",
-      "tokens": 191218020,
-      "cost": 92.83
+      "tokens": 205820184,
+      "cost": 99.91
     },
     {
       "date": "2026-01-24",
-      "tokens": 151046631,
-      "cost": 73.32
+      "tokens": 162581149,
+      "cost": 78.92
     },
     {
       "date": "2026-01-30",
-      "tokens": 181525518,
-      "cost": 88.12
+      "tokens": 195387527,
+      "cost": 94.84
     },
     {
       "date": "2026-02-02",
@@ -1044,108 +1039,113 @@
     },
     {
       "date": "2026-03-02",
-      "tokens": 172839447,
-      "cost": 75.32
+      "tokens": 167032478,
+      "cost": 72.79
     },
     {
       "date": "2026-03-03",
-      "tokens": 187515566,
-      "cost": 81.72
+      "tokens": 181215516,
+      "cost": 78.97
     },
     {
       "date": "2026-03-04",
-      "tokens": 197027660,
-      "cost": 85.86
+      "tokens": 190408028,
+      "cost": 82.98
     },
     {
       "date": "2026-03-05",
-      "tokens": 155476750,
-      "cost": 67.75
+      "tokens": 150253123,
+      "cost": 65.48
     },
     {
       "date": "2026-03-06",
-      "tokens": 198851516,
-      "cost": 86.66
+      "tokens": 192170607,
+      "cost": 83.74
+    },
+    {
+      "date": "2026-03-08",
+      "tokens": 131962489,
+      "cost": 57.51
     },
     {
       "date": "2026-03-09",
-      "tokens": 243697445,
-      "cost": 106.2
+      "tokens": 235509826,
+      "cost": 102.63
     },
     {
       "date": "2026-03-10",
-      "tokens": 209184273,
-      "cost": 91.16
+      "tokens": 202156209,
+      "cost": 88.1
     },
     {
       "date": "2026-03-11",
-      "tokens": 160925850,
-      "cost": 70.13
+      "tokens": 155519147,
+      "cost": 67.77
     },
     {
       "date": "2026-03-12",
-      "tokens": 197966257,
-      "cost": 86.27
+      "tokens": 191315090,
+      "cost": 83.37
     },
     {
       "date": "2026-03-13",
-      "tokens": 234408601,
-      "cost": 102.15
+      "tokens": 226533063,
+      "cost": 98.72
     },
     {
       "date": "2026-03-14",
-      "tokens": 171876438,
-      "cost": 74.9
+      "tokens": 166101823,
+      "cost": 72.38
     },
     {
       "date": "2026-03-16",
-      "tokens": 172428960,
-      "cost": 75.14
+      "tokens": 166635782,
+      "cost": 72.62
     },
     {
       "date": "2026-03-18",
-      "tokens": 150926884,
-      "cost": 65.77
+      "tokens": 145856122,
+      "cost": 63.56
     },
     {
       "date": "2026-03-20",
-      "tokens": 177206716,
-      "cost": 77.22
+      "tokens": 171253018,
+      "cost": 74.63
     },
     {
       "date": "2026-03-24",
-      "tokens": 208263606,
-      "cost": 90.76
+      "tokens": 201266474,
+      "cost": 87.71
     },
     {
       "date": "2026-03-25",
-      "tokens": 240232755,
-      "cost": 104.69
+      "tokens": 232161541,
+      "cost": 101.17
     },
     {
       "date": "2026-03-26",
-      "tokens": 157918001,
-      "cost": 68.82
+      "tokens": 152612355,
+      "cost": 66.51
     },
     {
       "date": "2026-03-27",
-      "tokens": 189644156,
-      "cost": 82.64
+      "tokens": 183272590,
+      "cost": 79.87
     },
     {
       "date": "2026-03-28",
-      "tokens": 154093601,
-      "cost": 67.15
+      "tokens": 148916444,
+      "cost": 64.9
     },
     {
       "date": "2026-03-29",
-      "tokens": 170388592,
-      "cost": 74.25
+      "tokens": 164663965,
+      "cost": 71.76
     },
     {
       "date": "2026-03-30",
-      "tokens": 176876926,
-      "cost": 77.08
+      "tokens": 170934310,
+      "cost": 74.47
     },
     {
       "date": "2026-04-01",
@@ -2188,14 +2188,14 @@
     "first_at": "2026-01-06 21:42:10",
     "day_number": 356,
     "active_days": 251,
-    "first_detail": "Claude Code 第一条对话留下的时间（UTC+08）；第 1 天只跑了 134.17M tokens（合成演示）",
+    "first_detail": "Claude Code 第一条对话留下的时间（UTC+08）；第 1 天只跑了 144.42M tokens（合成演示）",
     "first_agent_name": "Claude Code",
-    "first_day_tokens": 134169893,
+    "first_day_tokens": 144415636,
     "milestones": [
       {
         "day": 1,
         "date": "2026-01-06",
-        "tokens": 134169893,
+        "tokens": 144415636,
         "active_days": 1,
         "current": false
       },
@@ -2348,38 +2348,1169 @@
       "date": "2026-11-28",
       "cost": 864.76
     },
-    "latest_hour": 23,
-    "latest_hour_events": 1284,
+    "latest_hour": 3,
+    "latest_hour_events": 68,
     "avg_tokens_per_session": 11711743
   },
   "persona": {
+    "id": "context-alchemist",
     "name": "上下文炼金术士",
     "en": "THE CONTEXT ALCHEMIST",
+    "badge": "缓存大师",
+    "badge_en": "Cache Master",
     "tagline": "把 95.8% 的上下文反复回炉，用缓存把 684.2亿 token 压成一张能看的账单。",
     "tagline_en": "Recycled 95.8% of context via prompt cache, compressing 68.42B tokens into a survivable bill.",
     "traits": [
       "缓存重读：95.8% token 是旧账重读",
-      "多线编排：6 个 Agent 同时开工",
+      "多工位轮换：6 个 Agent，238 天同日多工位（单日最高 5 个）",
       "成本敏感：$0 的 OpenCode 扛下 20.6% 的量",
       "验证驱动：251 个活跃日都有记录"
     ],
     "traits_en": [
-      "Cache maximizer: context reused relentlessly",
+      "Cache maximizer: 95.8% context reused relentlessly",
       "Multi-agent rig: 6 coding agents in rotation",
-      "Cost-aware routing across tiers",
-      "Consistent shipping: 251 logged active days"
+      "Consistent shipping: 251 logged active days",
+      "Concise prompter: 26.8% prompts ≤24 chars",
+      "Marathon stamina: longest session 4.7h"
+    ],
+    "evidence": [
+      {
+        "key": "parallel",
+        "label": "同日多工位",
+        "label_en": "Multi-Agent Days",
+        "value": "94.8%",
+        "detail": "238/251 个活跃日记录了 ≥2 个 Agent",
+        "detail_en": "238/251 active days logged 2+ agents"
+      },
+      {
+        "key": "cache",
+        "label": "缓存重读",
+        "label_en": "Cache Share",
+        "value": "95.8%",
+        "detail": "总计 684.2亿 tokens 中 95.8% 来自 prompt cache 复用",
+        "detail_en": "95.8% of 68.42B tokens served via prompt cache"
+      },
+      {
+        "key": "rhythm",
+        "label": "峰值时段",
+        "label_en": "Peak Hour",
+        "value": "21:00",
+        "detail": "周末占比 21%",
+        "detail_en": "21% weekend activity"
+      },
+      {
+        "key": "tools",
+        "label": "工具调用",
+        "label_en": "Tool Calls",
+        "value": "401,205",
+        "detail": "最常用工具 exec_command",
+        "detail_en": "Top tool: exec_command"
+      },
+      {
+        "key": "subagents",
+        "label": "子代理调度",
+        "label_en": "Subagents",
+        "value": "412",
+        "detail": "日志记录 412 个子代理/支线会话",
+        "detail_en": "412 subagents / child sessions logged"
+      }
+    ],
+    "confidence": "high",
+    "basis": "full_signals",
+    "secondary": {
+      "id": "pit-crew",
+      "name": "工具链维修站长",
+      "en": "THE PIT CREW CHIEF",
+      "reason": "累计 401,205 次工具调用（均 69 次/工具会话）",
+      "reason_en": "401,205 tool calls (~69/tool session)"
+    },
+    "scores": [
+      {
+        "id": "context-alchemist",
+        "name": "上下文炼金术士",
+        "en": "THE CONTEXT ALCHEMIST",
+        "score": 98,
+        "matched_rule": "缓存重读 95.8% 且使用 6 个 Agent",
+        "matched_rule_en": "95.8% cache read across 6 agents"
+      },
+      {
+        "id": "pit-crew",
+        "name": "工具链维修站长",
+        "en": "THE PIT CREW CHIEF",
+        "score": 96,
+        "matched_rule": "累计 401,205 次工具调用（均 69 次/工具会话）",
+        "matched_rule_en": "401,205 tool calls (~69/tool session)"
+      },
+      {
+        "id": "multi-agent-conductor",
+        "name": "多线编排指挥官",
+        "en": "THE MULTI-AGENT CONDUCTOR",
+        "score": 94,
+        "matched_rule": "6 个 Agent，94.8% 活跃日同日使用 ≥2 个",
+        "matched_rule_en": "6 agents, 94.8% multi-agent days"
+      },
+      {
+        "id": "subagent-foreman",
+        "name": "子代理总包工头",
+        "en": "THE SUBAGENT FOREMAN",
+        "score": 94,
+        "matched_rule": "累计调度 412 个子代理/子会话",
+        "matched_rule_en": "412 subagents/child sessions dispatched"
+      },
+      {
+        "id": "relentless-shipper",
+        "name": "全年在线选手",
+        "en": "THE RELENTLESS SHIPPER",
+        "score": 84,
+        "matched_rule": "251 个活跃日，最长连击 28 天",
+        "matched_rule_en": "251 active days, 28-day best streak"
+      }
     ]
+  },
+  "profile": {
+    "schema_version": 1,
+    "privacy": {
+      "projects_mode": "anonymized",
+      "quotes_included": false,
+      "redacted_secrets_count": 0,
+      "redacted_paths_count": 0
+    },
+    "coverage": {
+      "level": "rich",
+      "profile_enabled": true,
+      "sqlite_available": true,
+      "sources_scanned": [
+        {
+          "key": "claude",
+          "name": "Claude Code",
+          "status": "sampled",
+          "capabilities": [
+            "timestamps",
+            "sessions",
+            "messages",
+            "tools",
+            "subagents",
+            "slash_commands",
+            "projects"
+          ],
+          "sessions_scanned": 2480,
+          "messages_total": 7840,
+          "messages_sampled": 2500,
+          "truncated": true,
+          "note": "合成演示：扫描 2,480 个会话、抽样 2,500/7,840 条用户消息",
+          "note_en": "Synthetic demo: 2,480 sessions, sampled 2,500/7,840 prompts"
+        },
+        {
+          "key": "codex",
+          "name": "Codex",
+          "status": "sampled",
+          "capabilities": [
+            "timestamps",
+            "sessions",
+            "messages",
+            "tools",
+            "subagents",
+            "slash_commands",
+            "reasoning_effort",
+            "projects"
+          ],
+          "sessions_scanned": 1642,
+          "messages_total": 7120,
+          "messages_sampled": 2500,
+          "truncated": true,
+          "note": "合成演示：扫描 1,642 个线程、抽样 2,500/7,120 条用户消息",
+          "note_en": "Synthetic demo: 1,642 threads, sampled 2,500/7,120 prompts"
+        },
+        {
+          "key": "opencode",
+          "name": "OpenCode",
+          "status": "sampled",
+          "capabilities": [
+            "timestamps",
+            "sessions",
+            "messages",
+            "tools",
+            "subagents",
+            "projects"
+          ],
+          "sessions_scanned": 1258,
+          "messages_total": 5460,
+          "messages_sampled": 2500,
+          "truncated": true,
+          "note": "合成演示：只读 SQLite 扫描 1,258 个会话、抽样 2,500/5,460 条消息",
+          "note_en": "Synthetic demo: read-only SQLite scanned 1,258 sessions, sampled 2,500/5,460 prompts"
+        },
+        {
+          "key": "antigravity",
+          "name": "Antigravity",
+          "status": "scanned",
+          "capabilities": [
+            "timestamps",
+            "sessions",
+            "messages",
+            "tools"
+          ],
+          "sessions_scanned": 286,
+          "messages_total": 1180,
+          "messages_sampled": 1180,
+          "truncated": false,
+          "note": "合成演示：286 个会话、1,180 条用户消息",
+          "note_en": "Synthetic demo: 286 sessions, 1,180 prompts"
+        },
+        {
+          "key": "dsh",
+          "name": "DeepSeek Harness",
+          "status": "scanned",
+          "capabilities": [
+            "timestamps",
+            "sessions",
+            "messages",
+            "tools",
+            "projects"
+          ],
+          "sessions_scanned": 142,
+          "messages_total": 690,
+          "messages_sampled": 690,
+          "truncated": false,
+          "note": "合成演示：142 个会话、690 条用户消息",
+          "note_en": "Synthetic demo: 142 sessions, 690 prompts"
+        },
+        {
+          "key": "pi",
+          "name": "Pi",
+          "status": "scanned",
+          "capabilities": [
+            "timestamps",
+            "sessions",
+            "messages",
+            "tools"
+          ],
+          "sessions_scanned": 34,
+          "messages_total": 120,
+          "messages_sampled": 120,
+          "truncated": false,
+          "note": "合成演示：34 个会话、120 条用户消息",
+          "note_en": "Synthetic demo: 34 sessions, 120 prompts"
+        }
+      ],
+      "capabilities": {
+        "hourly_rhythm": true,
+        "session_duration": true,
+        "parallel_agents": true,
+        "chat_style": true,
+        "tool_calls": true,
+        "subagents": true,
+        "slash_commands": true,
+        "reasoning_effort": true,
+        "domains_keywords": true,
+        "projects": true,
+        "quotes": false
+      },
+      "disclosures": [
+        "Claude Code、Codex、OpenCode 日志体量较大，已按有界字节流/索引上限抽样分析，确保低内存占用。",
+        "隐私保护：报告默认不写入真实项目名、路径与原始对话正文（项目以匿名槽位 Project A/B 呈现）。"
+      ],
+      "disclosures_en": [
+        "Claude Code, Codex, OpenCode exceeded single-pass budgets and were sampled deterministically to keep memory bounded.",
+        "Privacy: real project names, paths, and raw prompts are excluded by default (projects shown as anonymized slots Project A/B)."
+      ]
+    },
+    "rhythm": {
+      "hourly": [
+        412,
+        248,
+        134,
+        68,
+        0,
+        44,
+        96,
+        280,
+        620,
+        1180,
+        1490,
+        1640,
+        1120,
+        1290,
+        1480,
+        1520,
+        1410,
+        1080,
+        990,
+        1240,
+        1510,
+        1694,
+        1580,
+        1284
+      ],
+      "weekday_hourly": [
+        [
+          45,
+          27,
+          15,
+          7,
+          0,
+          5,
+          11,
+          31,
+          68,
+          130,
+          164,
+          180,
+          123,
+          142,
+          163,
+          167,
+          155,
+          119,
+          109,
+          136,
+          166,
+          186,
+          174,
+          141
+        ],
+        [
+          66,
+          40,
+          21,
+          11,
+          0,
+          7,
+          15,
+          45,
+          99,
+          189,
+          238,
+          262,
+          179,
+          206,
+          237,
+          243,
+          226,
+          173,
+          158,
+          198,
+          242,
+          271,
+          253,
+          205
+        ],
+        [
+          66,
+          40,
+          21,
+          11,
+          0,
+          7,
+          15,
+          45,
+          99,
+          189,
+          238,
+          262,
+          179,
+          206,
+          237,
+          243,
+          226,
+          173,
+          158,
+          198,
+          242,
+          271,
+          253,
+          205
+        ],
+        [
+          62,
+          37,
+          20,
+          10,
+          0,
+          7,
+          14,
+          42,
+          93,
+          177,
+          223,
+          246,
+          168,
+          193,
+          222,
+          228,
+          211,
+          162,
+          148,
+          186,
+          226,
+          254,
+          237,
+          193
+        ],
+        [
+          62,
+          37,
+          20,
+          10,
+          0,
+          7,
+          14,
+          42,
+          93,
+          177,
+          223,
+          246,
+          168,
+          193,
+          222,
+          228,
+          211,
+          162,
+          148,
+          186,
+          226,
+          254,
+          237,
+          193
+        ],
+        [
+          70,
+          42,
+          23,
+          12,
+          0,
+          7,
+          16,
+          48,
+          105,
+          201,
+          253,
+          279,
+          190,
+          219,
+          252,
+          258,
+          240,
+          184,
+          168,
+          211,
+          257,
+          288,
+          269,
+          218
+        ],
+        [
+          41,
+          25,
+          14,
+          7,
+          0,
+          4,
+          11,
+          27,
+          63,
+          117,
+          151,
+          165,
+          113,
+          131,
+          147,
+          153,
+          141,
+          107,
+          101,
+          125,
+          151,
+          170,
+          157,
+          129
+        ]
+      ],
+      "peak_hour": 21,
+      "peak_window": "evening",
+      "peak_window_label": "晚间档 (18–21 时)",
+      "peak_window_label_en": "Evening (18:00–21:59)",
+      "chronotype": "all_day",
+      "chronotype_label": "全天候在线派",
+      "chronotype_label_en": "Round-the-Clock Builder",
+      "late_night_share": 3.8,
+      "early_morning_share": 4.6,
+      "weekend_share": 21,
+      "weekend_basis": "events",
+      "latest_night": "03:18",
+      "longest_session_min": 284,
+      "median_session_min": 22,
+      "long_session_count": 118,
+      "parallel_agent_days": 238,
+      "parallel_agent_share": 94.8,
+      "max_agents_same_day": 5,
+      "active_streaks": {
+        "best_days": 28,
+        "current_days": 28,
+        "longest_gap_days": 5,
+        "comeback_count": 1
+      }
+    },
+    "collaboration": {
+      "messages_total": 22410,
+      "messages_analyzed": 9490,
+      "avg_chars": 214,
+      "median_chars": 46,
+      "short_command_share": 26.8,
+      "long_spec_share": 9.4,
+      "question_share": 30.6,
+      "bilingual_en_share": 24.2,
+      "signals": {
+        "polite": {
+          "count": 550,
+          "rate": 5.8
+        },
+        "directive": {
+          "count": 2050,
+          "rate": 21.6
+        },
+        "urgency": {
+          "count": 180,
+          "rate": 1.9
+        },
+        "correction": {
+          "count": 617,
+          "rate": 6.5
+        },
+        "verification": {
+          "count": 1215,
+          "rate": 12.8
+        },
+        "delegation": {
+          "count": 484,
+          "rate": 5.1
+        },
+        "frustration": {
+          "count": 47,
+          "rate": 0.5
+        }
+      },
+      "style_tags": [
+        {
+          "id": "concise-commander",
+          "label": "短指令指挥官",
+          "label_en": "Concise Commander",
+          "evidence": "26.8% 的消息 ≤24 字",
+          "evidence_en": "26.8% of prompts ≤24 chars"
+        },
+        {
+          "id": "verification-hawk",
+          "label": "验收控",
+          "label_en": "Verification Hawk",
+          "evidence": "1215 条消息含测试/验收/核验要求（12.8%）",
+          "evidence_en": "1215 prompts asked to verify/test (12.8%)"
+        },
+        {
+          "id": "delegator",
+          "label": "包工头编排",
+          "label_en": "Subagent Foreman",
+          "evidence": "调度 412 个子代理/支线会话",
+          "evidence_en": "Dispatched 412 subagents/child sessions"
+        },
+        {
+          "id": "inquisitive",
+          "label": "追问型协作",
+          "label_en": "Socratic Prober",
+          "evidence": "30.6% 的消息以提问或确认展开",
+          "evidence_en": "30.6% of prompts are questions or checks"
+        },
+        {
+          "id": "strict-reviewer",
+          "label": "严苛审稿人",
+          "label_en": "Strict Reviewer",
+          "evidence": "617 次纠偏/重做 · 180 次催促",
+          "evidence_en": "617 corrections · 180 urgency nudges"
+        }
+      ],
+      "tool_calls_total": 401205,
+      "tool_sessions_scanned": 5842,
+      "top_tools": [
+        {
+          "name": "exec_command",
+          "count": 148200,
+          "category": "shell"
+        },
+        {
+          "name": "Bash",
+          "count": 84600,
+          "category": "shell"
+        },
+        {
+          "name": "Read",
+          "count": 62400,
+          "category": "read_search"
+        },
+        {
+          "name": "apply_patch",
+          "count": 39800,
+          "category": "edit_write"
+        },
+        {
+          "name": "Edit",
+          "count": 29100,
+          "category": "edit_write"
+        },
+        {
+          "name": "Grep",
+          "count": 18400,
+          "category": "read_search"
+        },
+        {
+          "name": "wait_agent",
+          "count": 9850,
+          "category": "delegation"
+        },
+        {
+          "name": "update_plan",
+          "count": 8855,
+          "category": "planning"
+        }
+      ],
+      "tool_categories": [
+        {
+          "key": "shell",
+          "label": "终端执行",
+          "label_en": "Shell & Exec",
+          "count": 232800,
+          "share": 58
+        },
+        {
+          "key": "read_search",
+          "label": "读取与检索",
+          "label_en": "Read & Search",
+          "count": 80800,
+          "share": 20.1
+        },
+        {
+          "key": "edit_write",
+          "label": "代码编辑与写入",
+          "label_en": "Edit & Write",
+          "count": 68900,
+          "share": 17.2
+        },
+        {
+          "key": "delegation",
+          "label": "子代理与编排",
+          "label_en": "Subagents & Orchestration",
+          "count": 9850,
+          "share": 2.5
+        },
+        {
+          "key": "planning",
+          "label": "规划与任务管理",
+          "label_en": "Planning & Tasks",
+          "count": 8855,
+          "share": 2.2
+        }
+      ],
+      "subagents_total": 412,
+      "slash_commands_total": 486,
+      "top_slash_commands": [
+        {
+          "command": "/model",
+          "count": 142
+        },
+        {
+          "command": "/new",
+          "count": 118
+        },
+        {
+          "command": "/resume",
+          "count": 74
+        },
+        {
+          "command": "/compact",
+          "count": 68
+        },
+        {
+          "command": "/plan",
+          "count": 44
+        },
+        {
+          "command": "/status",
+          "count": 40
+        }
+      ],
+      "reasoning_effort": {
+        "total": 1642,
+        "basis": "threads",
+        "high_share": 74.2,
+        "distribution": [
+          {
+            "level": "xhigh",
+            "count": 862,
+            "share": 52.5
+          },
+          {
+            "level": "high",
+            "count": 356,
+            "share": 21.7
+          },
+          {
+            "level": "medium",
+            "count": 246,
+            "share": 15
+          },
+          {
+            "level": "low",
+            "count": 178,
+            "share": 10.8
+          }
+        ]
+      },
+      "agent_migrations": [
+        {
+          "month": "2026-03",
+          "kind": "new_agent",
+          "from": null,
+          "to": "OpenCode",
+          "summary": "2026-03 新工位 OpenCode 入场（累计 141.2亿 tokens）",
+          "summary_en": "2026-03: OpenCode joined the workflow (14.12B tokens total)"
+        },
+        {
+          "month": "2026-04",
+          "kind": "new_agent",
+          "from": null,
+          "to": "Pi",
+          "summary": "2026-04 新工位 Pi 入场（累计 2.2亿 tokens）",
+          "summary_en": "2026-04: Pi joined the workflow (220.0M tokens total)"
+        },
+        {
+          "month": "2026-10",
+          "kind": "new_agent",
+          "from": null,
+          "to": "Antigravity",
+          "summary": "2026-10 新工位 Antigravity 入场（累计 28.6亿 tokens）",
+          "summary_en": "2026-10: Antigravity joined the workflow (2.86B tokens total)"
+        },
+        {
+          "month": "2026-11",
+          "kind": "new_agent",
+          "from": null,
+          "to": "DeepSeek Harness",
+          "summary": "2026-11 新工位 DeepSeek Harness 入场（累计 11.9亿 tokens）",
+          "summary_en": "2026-11: DeepSeek Harness joined the workflow (1.19B tokens total)"
+        }
+      ],
+      "quotes": []
+    },
+    "focus": {
+      "keywords": [
+        {
+          "term": "验收",
+          "count": 420,
+          "category": "verification"
+        },
+        {
+          "term": "subagent",
+          "count": 318,
+          "category": "ai_workflow"
+        },
+        {
+          "term": "test",
+          "count": 294,
+          "category": "testing"
+        },
+        {
+          "term": "agent",
+          "count": 268,
+          "category": "ai_workflow"
+        },
+        {
+          "term": "git",
+          "count": 244,
+          "category": "engineering"
+        },
+        {
+          "term": "api",
+          "count": 210,
+          "category": "backend"
+        },
+        {
+          "term": "修复",
+          "count": 196,
+          "category": "debugging"
+        },
+        {
+          "term": "cache",
+          "count": 172,
+          "category": "ai_workflow"
+        },
+        {
+          "term": "react",
+          "count": 158,
+          "category": "frontend"
+        },
+        {
+          "term": "python",
+          "count": 149,
+          "category": "engineering"
+        }
+      ],
+      "domains": [
+        {
+          "key": "ai_agents",
+          "label": "AI Agent 与工作流",
+          "label_en": "AI Agents & Workflows",
+          "signals": 980,
+          "share": 36.2
+        },
+        {
+          "key": "testing_qa",
+          "label": "测试验收与质量治理",
+          "label_en": "Testing & Verification",
+          "signals": 640,
+          "share": 23.6
+        },
+        {
+          "key": "backend_systems",
+          "label": "后端与系统工程",
+          "label_en": "Backend & Systems",
+          "signals": 510,
+          "share": 18.8
+        },
+        {
+          "key": "frontend_ui",
+          "label": "前端与可视化界面",
+          "label_en": "Frontend & UI",
+          "signals": 340,
+          "share": 12.6
+        },
+        {
+          "key": "devops_infra",
+          "label": "环境运维与跨端工具链",
+          "label_en": "DevOps & Tooling",
+          "signals": 238,
+          "share": 8.8
+        }
+      ],
+      "languages": [
+        {
+          "name": "TypeScript",
+          "count": 1840,
+          "share": 34.1
+        },
+        {
+          "name": "Python",
+          "count": 1520,
+          "share": 28.2
+        },
+        {
+          "name": "JavaScript",
+          "count": 960,
+          "share": 17.8
+        },
+        {
+          "name": "Markdown",
+          "count": 490,
+          "share": 9.1
+        },
+        {
+          "name": "Shell",
+          "count": 340,
+          "share": 6.3
+        },
+        {
+          "name": "JSON/YAML",
+          "count": 245,
+          "share": 4.5
+        }
+      ],
+      "projects_count": 18,
+      "projects": [
+        {
+          "slot": "Project A",
+          "slot_zh": "项目 A",
+          "name": null,
+          "domain": "AI Agents & Workflows",
+          "domain_zh": "AI Agent 与工作流",
+          "sessions": 1980,
+          "share": 33.9,
+          "agents": [
+            "claude",
+            "codex",
+            "opencode"
+          ]
+        },
+        {
+          "slot": "Project B",
+          "slot_zh": "项目 B",
+          "name": null,
+          "domain": "Frontend & UI",
+          "domain_zh": "前端与可视化界面",
+          "sessions": 1260,
+          "share": 21.6,
+          "agents": [
+            "claude",
+            "opencode"
+          ]
+        },
+        {
+          "slot": "Project C",
+          "slot_zh": "项目 C",
+          "name": null,
+          "domain": "Backend & Systems",
+          "domain_zh": "后端与系统工程",
+          "sessions": 940,
+          "share": 16.1,
+          "agents": [
+            "codex",
+            "claude"
+          ]
+        },
+        {
+          "slot": "Project D",
+          "slot_zh": "项目 D",
+          "name": null,
+          "domain": "Testing & Verification",
+          "domain_zh": "测试验收与质量治理",
+          "sessions": 620,
+          "share": 10.6,
+          "agents": [
+            "codex",
+            "antigravity"
+          ]
+        }
+      ]
+    },
+    "narrative": {
+      "monthly_highlights": [
+        {
+          "month": "2026-01",
+          "tokens": 1930650000,
+          "top_agent": "Claude Code",
+          "top_agent_share": 66.8,
+          "tag": "起点月份",
+          "tag_en": "Opening Month",
+          "summary": "19.3亿 tokens，主力 Claude Code（66.8%）",
+          "summary_en": "1.93B tokens, led by Claude Code (66.8%)"
+        },
+        {
+          "month": "2026-02",
+          "tokens": 2788000000,
+          "top_agent": "Claude Code",
+          "top_agent_share": 61.7,
+          "tag": "稳定推进",
+          "tag_en": "Steady Month",
+          "summary": "27.9亿 tokens，主力 Claude Code（61.7%）",
+          "summary_en": "2.79B tokens, led by Claude Code (61.7%)"
+        },
+        {
+          "month": "2026-03",
+          "tokens": 3927750000,
+          "top_agent": "Claude Code",
+          "top_agent_share": 54.7,
+          "tag": "新工位入场",
+          "tag_en": "New Agent Joined",
+          "summary": "39.3亿 tokens，主力 Claude Code（54.7%）；新加入 OpenCode",
+          "summary_en": "3.93B tokens, led by Claude Code (54.7%); added OpenCode"
+        },
+        {
+          "month": "2026-04",
+          "tokens": 5045250000,
+          "top_agent": "Claude Code",
+          "top_agent_share": 48.3,
+          "tag": "新工位入场",
+          "tag_en": "New Agent Joined",
+          "summary": "50.5亿 tokens，主力 Claude Code（48.3%）；新加入 Pi",
+          "summary_en": "5.05B tokens, led by Claude Code (48.3%); added Pi"
+        },
+        {
+          "month": "2026-05",
+          "tokens": 4807400000,
+          "top_agent": "Claude Code",
+          "top_agent_share": 47.7,
+          "tag": "稳定推进",
+          "tag_en": "Steady Month",
+          "summary": "48.1亿 tokens，主力 Claude Code（47.7%）",
+          "summary_en": "4.81B tokens, led by Claude Code (47.7%)"
+        },
+        {
+          "month": "2026-06",
+          "tokens": 4208100000,
+          "top_agent": "Claude Code",
+          "top_agent_share": 47.7,
+          "tag": "稳定推进",
+          "tag_en": "Steady Month",
+          "summary": "42.1亿 tokens，主力 Claude Code（47.7%）",
+          "summary_en": "4.21B tokens, led by Claude Code (47.7%)"
+        },
+        {
+          "month": "2026-07",
+          "tokens": 5347850000,
+          "top_agent": "Claude Code",
+          "top_agent_share": 45.5,
+          "tag": "稳定推进",
+          "tag_en": "Steady Month",
+          "summary": "53.5亿 tokens，主力 Claude Code（45.5%）",
+          "summary_en": "5.35B tokens, led by Claude Code (45.5%)"
+        },
+        {
+          "month": "2026-08",
+          "tokens": 6417050000,
+          "top_agent": "Claude Code",
+          "top_agent_share": 46.9,
+          "tag": "稳定推进",
+          "tag_en": "Steady Month",
+          "summary": "64.2亿 tokens，主力 Claude Code（46.9%）",
+          "summary_en": "6.42B tokens, led by Claude Code (46.9%)"
+        },
+        {
+          "month": "2026-09",
+          "tokens": 7270400000,
+          "top_agent": "Claude Code",
+          "top_agent_share": 47.3,
+          "tag": "稳定推进",
+          "tag_en": "Steady Month",
+          "summary": "72.7亿 tokens，主力 Claude Code（47.3%）",
+          "summary_en": "7.27B tokens, led by Claude Code (47.3%)"
+        },
+        {
+          "month": "2026-10",
+          "tokens": 8768100000,
+          "top_agent": "Claude Code",
+          "top_agent_share": 42.5,
+          "tag": "新工位入场",
+          "tag_en": "New Agent Joined",
+          "summary": "87.7亿 tokens，主力 Claude Code（42.5%）；新加入 Antigravity",
+          "summary_en": "8.77B tokens, led by Claude Code (42.5%); added Antigravity"
+        },
+        {
+          "month": "2026-11",
+          "tokens": 9236150000,
+          "top_agent": "Claude Code",
+          "top_agent_share": 29.5,
+          "tag": "峰值月份",
+          "tag_en": "Peak Month",
+          "summary": "92.4亿 tokens，主力 Claude Code（29.5%）；新加入 DeepSeek Harness",
+          "summary_en": "9.24B tokens, led by Claude Code (29.5%); added DeepSeek Harness"
+        },
+        {
+          "month": "2026-12",
+          "tokens": 8673300000,
+          "top_agent": "OpenCode",
+          "top_agent_share": 40.7,
+          "tag": "稳定推进",
+          "tag_en": "Steady Month",
+          "summary": "86.7亿 tokens，主力 OpenCode（40.7%）",
+          "summary_en": "8.67B tokens, led by OpenCode (40.7%)"
+        }
+      ],
+      "achievements": [
+        {
+          "id": "fifty-billion",
+          "tier": "legendary",
+          "title": "五百亿 Token 俱乐部",
+          "title_en": "50B Token Club",
+          "evidence": "累计 684.2亿 tokens",
+          "evidence_en": "68.42B tokens logged"
+        },
+        {
+          "id": "cache-alchemist",
+          "tier": "epic",
+          "title": "缓存炼金大师",
+          "title_en": "Cache Alchemist",
+          "evidence": "缓存重读占比 95.8%",
+          "evidence_en": "95.8% cache read ratio"
+        },
+        {
+          "id": "two-week-streak",
+          "tier": "rare",
+          "title": "双周连击",
+          "title_en": "14-Day Streak",
+          "evidence": "最长连续 28 天",
+          "evidence_en": "28-day consecutive streak"
+        },
+        {
+          "id": "multi-rig",
+          "tier": "epic",
+          "title": "多工位舰队",
+          "title_en": "Agent Fleet",
+          "evidence": "共使用 6 个 Agent",
+          "evidence_en": "6 coding agents active"
+        },
+        {
+          "id": "subagent-commander",
+          "tier": "epic",
+          "title": "子代理指挥官",
+          "title_en": "Subagent Commander",
+          "evidence": "调度 412 个子代理/子会话",
+          "evidence_en": "412 subagents dispatched"
+        },
+        {
+          "id": "tool-powerhouse",
+          "tier": "epic",
+          "title": "万次工具流",
+          "title_en": "10K Tool Calls",
+          "evidence": "累计 401,205 次工具调用",
+          "evidence_en": "401,205 tool executions"
+        },
+        {
+          "id": "marathon-session",
+          "tier": "rare",
+          "title": "马拉松会话",
+          "title_en": "Marathon Session",
+          "evidence": "单会话最长 4.7 小时",
+          "evidence_en": "Longest session 4.7h"
+        },
+        {
+          "id": "thousand-prompts",
+          "tier": "rare",
+          "title": "千条指令达成",
+          "title_en": "Thousand Prompts",
+          "evidence": "记录 22,410 条用户消息",
+          "evidence_en": "22,410 user prompts logged"
+        }
+      ],
+      "roasts": {
+        "zh": [
+          "消息均值 214 字、中位数却只有 46 字——要么一句话甩活，要么直接贴整篇说明书。",
+          "26.8% 的消息不超过 24 个字：能五个字说清的事，绝不跟 AI 多聊一句。",
+          "你在 1,215 条消息里点名要求测试或验收：信任可以给，证据必须交。",
+          "单打独斗已经满足不了你了，本地日志里记下了 412 个子代理/支线会话。",
+          "本地日志最晚停在 03:18，00–04 时占比 3.8%——熬夜改代码时只有终端陪你亮着。"
+        ],
+        "en": [
+          "Average prompt is 214 chars while median is just 46 — either one-line orders or full specs.",
+          "26.8% of your prompts are ≤24 chars — why explain when a terse command gets it moving?",
+          "You asked for tests or verification in 1,215 prompts — trust is earned with receipts.",
+          "One agent wasn't enough: your local logs recorded 412 subagents and child sessions.",
+          "Latest timestamp hit 03:18 (3.8% between midnight and 5 AM) — only the terminal stayed awake with you."
+        ]
+      },
+      "ai_letter": {
+        "title": "来自本地日志的一封回执",
+        "title_en": "A Note From Your Local Logs",
+        "paragraphs": [
+          "先说清口径：这封回执全部从你本机的只读日志里整理出来，没联网、没上传，也绝不编造日志里没出现过的事。在2026 年度里，你在 251 个活跃日里跑出了 684.2亿 tokens，主力是 Claude Code，最长连续推进了 28 天。",
+          "从节奏和协作方式看，你最常在 21:00 前后开工，有 238 天同日用到了多个 Agent，在分析到的 9,490 条消息里，中位长度 46 字、提问占比 30.6%，一共触发了 401,205 次工具调用。因此本地证据把你归类为「上下文炼金术士」。",
+          "这一段周期里，你把精力花得很明确：重心落在「AI Agent 与工作流」，高频语言集中在 TypeScript / Python / JavaScript，跨了 18 个本地项目目录（已默认匿名处理）。下一个周期，愿你的单测一次绿、上下文不白烧、每次交接都清清爽爽。"
+        ],
+        "paragraphs_en": [
+          "Up front on scope: this note was assembled 100% locally from read-only logs — zero cloud uploads, zero invented stories. Across 2026 Year in Review, you logged 68.42B tokens over 251 active days — anchored by Claude Code with a 28-day best streak.",
+          "Looking at your cadence and workflow, your peak hour landed around 21:00, 238 days logged multiple agents, across 9,490 analyzed prompts, median length was 46 chars with 30.6% questions, triggering 401,205 logged tool calls. That evidence puts you squarely in \"THE CONTEXT ALCHEMIST\".",
+          "Your focus was unmistakable: most signals centered on AI Agents & Workflows, frequently touching TypeScript / Python / JavaScript, spanning 18 local project workspaces (anonymized by default). Here is to greener tests, cleaner context windows, and smoother handoffs ahead."
+        ],
+        "signoff": "你的本地 Coding Agents · 仅基于本机日志（2026 年度）",
+        "signoff_en": "Your Local Coding Agents · Strictly from local logs (2026 Year in Review)"
+      }
+    }
   },
   "punchlines": {
     "zh": [
       "缓存占比 95.8% — AI 反复重读你的代码，比你自己还熟悉这个仓库。",
-      "同时雇了 6 个 AI 赛博打工仔，最卷的是 Claude Code。",
+      "用过 6 个 AI 编程工具（238 天同日多工位），最扛量的是 Claude Code。",
       "按 API 标价算值 $24,481 — 还好用的是订阅，不然月底得喝西北风。",
       "每一笔 token 都有本地日志作证：你可以嘴硬“没怎么用 AI”，但收据不会撒谎。"
     ],
     "en": [
       "95.8% cache read — your AI re-read your codebase more times than you ever will.",
-      "6 coding agents on payroll at once; Claude Code carried the heaviest shift.",
+      "6 coding agents in rotation (238 multi-agent days); Claude Code carried the heaviest shift.",
       "List-price API value: $24,481. Thank goodness for flat-rate subscriptions.",
       "Every token verified from local logs. You can claim you barely used AI; the receipt says otherwise."
     ]

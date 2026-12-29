@@ -1,6 +1,8 @@
 // Shared metadata, model-family rules, persona & punchline logic.
+import { pickRichPersona } from './persona.mjs';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
+export const PROFILE_SCHEMA_VERSION = 1;
 export const CCUSAGE_VERSION = '20.1.4';
 
 export const DEFAULT_SOURCES = ['claude', 'codex', 'opencode', 'antigravity', 'dsh', 'pi', 'gemini', 'copilot'];
@@ -88,60 +90,17 @@ function fmtTokZh(n) {
 }
 
 /**
- * Deterministic bilingual persona rules derived strictly from usage shape.
+ * Deterministic bilingual persona rules derived from usage shape and optional behavioral signals.
+ * Backward compatible with legacy 5-number calls while attaching structured evidence & scores.
  */
-export function pickPersona({ agentsCount = 0, cacheShare = 0, topShare = 0, activeDays = 0, tokens = 0 }) {
-  const tokStr = fmtTokShort(tokens);
-  const tokZh = fmtTokZh(tokens);
-  if (agentsCount >= 3 && cacheShare >= 92) {
-    return {
-      name: '上下文炼金术士', en: 'THE CONTEXT ALCHEMIST',
-      tagline: `把 ${cacheShare.toFixed(1)}% 的上下文反复回炉，用缓存把 ${tokZh} token 压成一张能看的账单。`,
-      tagline_en: `Recycled ${cacheShare.toFixed(1)}% of context via prompt cache, compressing ${tokStr} tokens into a survivable bill.`,
-      traits: ['缓存重读：旧账反复过堂', `多线编排：${agentsCount} 个 Agent 同时开工`, '成本敏感：贵模型只留给硬任务', `验证驱动：${activeDays} 个活跃日都有记录`],
-      traits_en: ['Cache maximizer: context reused relentlessly', `Multi-agent rig: ${agentsCount} coding agents in rotation`, 'Cost-aware routing across tiers', `Consistent shipping: ${activeDays} logged active days`]
-    };
-  }
-  if (agentsCount >= 3) {
-    return {
-      name: '多线编排者', en: 'THE MULTI-AGENT CONDUCTOR',
-      tagline: '一双手同时开了好几个工位，让不同 Agent 各干各的活。',
-      tagline_en: `Orchestrating ${agentsCount} coding agents side by side — each tool assigned to what it does best.`,
-      traits: [`多线并行：${agentsCount} 个 Agent`, `主力占比 ${topShare.toFixed(1)}%`, '工具换得勤，账还能合上', '边用边比较，边比较边迁移'],
-      traits_en: [`${agentsCount} active agents in parallel`, `Primary agent share: ${topShare.toFixed(1)}%`, 'Tool-fluid yet auditable', 'Benchmarks in production, not slides']
-    };
-  }
-  if (agentsCount === 1 && topShare >= 85) {
-    return {
-      name: '专一主力派', en: 'THE LOYALIST',
-      tagline: '一个工位干到底，把熟悉的工具用成基础设施。',
-      tagline_en: 'One cockpit from start to finish — turning a single agent into muscle memory.',
-      traits: [`单一主力：${topShare.toFixed(1)}%`, `缓存重读 ${cacheShare.toFixed(1)}%`, '流程稳定，切换成本低', '账单集中，也更容易看懂'],
-      traits_en: [`Single primary agent (${topShare.toFixed(1)}%)`, `Cache read ratio: ${cacheShare.toFixed(1)}%`, 'Zero tool-switching friction', 'Clean, unified receipt']
-    };
-  }
-  if (activeDays >= 200) {
-    return {
-      name: '全年在线选手', en: 'THE RELENTLESS SHIPPER',
-      tagline: `累计 ${activeDays} 个活跃日，把 AI 用成日常基础设施。`,
-      tagline_en: `${activeDays} active days logged — AI is no longer an experiment, it is your compiler.`,
-      traits: [`活跃日 ${activeDays} 天`, `缓存重读 ${cacheShare.toFixed(1)}%`, '稳定输出，偶尔爆发', '不用工具反而不习惯'],
-      traits_en: [`${activeDays} active days`, `Cache read: ${cacheShare.toFixed(1)}%`, 'High baseline cadence with bursts', 'Ships every week without drama']
-    };
-  }
-  return {
-    name: '稳健建造者', en: 'THE STEADY BUILDER',
-    tagline: '不追求最猛的单日峰值，按自己的节奏把活干完。',
-    tagline_en: 'No vanity token spikes — steady, intentional sessions that get real code shipped.',
-    traits: [`活跃日 ${activeDays} 天`, `${agentsCount} 个 Agent 协作`, `缓存重读 ${cacheShare.toFixed(1)}%`, '用得上就用，不迷信模型'],
-    traits_en: [`${activeDays} active days`, `${agentsCount} agents in the workflow`, `Cache read: ${cacheShare.toFixed(1)}%`, 'Pragmatic, model-agnostic builder']
-  };
+export function pickPersona(opts = {}) {
+  return pickRichPersona(opts);
 }
 
 /**
  * Cold-humor, receipt-ready punchlines grounded strictly in real stats (no made-up numbers).
  */
-export function buildPunchlines({ tokens = 0, cost = 0, cacheShare = 0, agentsCount = 1, activeDays = 1, bestStreak = 0, topAgent = '', peakTokens = 0 }) {
+export function buildPunchlines({ tokens = 0, cost = 0, cacheShare = 0, agentsCount = 1, parallelDays = 0, activeDays = 1, bestStreak = 0, topAgent = '', peakTokens = 0 }) {
   const books = Math.max(1, Math.round(tokens / 400000));
   const tokStr = fmtTokShort(tokens);
   const tokZh = fmtTokZh(tokens);
@@ -152,7 +111,9 @@ export function buildPunchlines({ tokens = 0, cost = 0, cacheShare = 0, agentsCo
       ? `缓存占比 ${cacheShare.toFixed(1)}% — AI 反复重读你的代码，比你自己还熟悉这个仓库。`
       : `一共烧掉 ${tokZh} tokens，大致相当于让 AI 通读了 ${books.toLocaleString('en-US')} 本长篇小说。`,
     agentsCount >= 3
-      ? `同时雇了 ${agentsCount} 个 AI 赛博打工仔，最卷的是 ${topAgent || '主力 Agent'}。`
+      ? (parallelDays > 0
+        ? `用过 ${agentsCount} 个 AI 编程工具（${parallelDays} 天同日多工位），最扛量的是 ${topAgent || '主力 Agent'}。`
+        : `轮换用过 ${agentsCount} 个 AI 编程工具，最扛量的是 ${topAgent || '主力 Agent'}。`)
       : `连续 ${bestStreak || activeDays} 天没断过档，你和 AI 到底谁在 PUA 谁？`,
     cost >= 100
       ? `按 API 标价算值 $${Math.round(cost).toLocaleString('en-US')} — 还好用的是订阅，不然月底得喝西北风。`
@@ -164,7 +125,9 @@ export function buildPunchlines({ tokens = 0, cost = 0, cacheShare = 0, agentsCo
       ? `${cacheShare.toFixed(1)}% cache read — your AI re-read your codebase more times than you ever will.`
       : `${tokStr} tokens burned — roughly equivalent to reading ${books.toLocaleString('en-US')} full-length novels.`,
     agentsCount >= 3
-      ? `${agentsCount} coding agents on payroll at once; ${topAgent || 'your main agent'} carried the heaviest shift.`
+      ? (parallelDays > 0
+        ? `${agentsCount} coding agents in rotation (${parallelDays} multi-agent days); ${topAgent || 'your main agent'} carried the heaviest shift.`
+        : `Rotated across ${agentsCount} coding agents; ${topAgent || 'your main agent'} carried the heaviest shift.`)
       : `${bestStreak || activeDays}-day streak without blinking. Who is managing whom here?`,
     cost >= 100
       ? `List-price API value: $${Math.round(cost).toLocaleString('en-US')}. Thank goodness for flat-rate subscriptions.`

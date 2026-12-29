@@ -680,6 +680,89 @@ export function AnalyticsSections({
               </tbody>
             </table>
           </div>
+
+          {/* Behavioral Signal Coverage & Disclosures (v0.3.0 Profile Audit) */}
+          {R.profile?.coverage && (
+            <div className="bento-card p-6 lg:col-span-12 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="font-semibold text-sm">
+                    {isEn ? 'Behavioral Profile Coverage & Disclosures' : '人物画像行为信号覆盖与抽样披露'}
+                  </div>
+                  <div className="text-xs text-[var(--fg-muted)] mt-0.5">
+                    {isEn
+                      ? 'Shows which local log streams contributed to the Persona chapter, any sampling budgets, and privacy scrubbing counts.'
+                      : '明确披露参与人物画像计算的本地日志来源、抽样上限、降级原因与隐私拦截次数。'}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={R.profile.coverage.level === 'rich' ? 'accent' : (R.profile.coverage.level === 'partial' ? 'warm' : 'default')}>
+                    {isEn ? `Coverage: ${R.profile.coverage.level}` : `覆盖度：${R.profile.coverage.level === 'rich' ? '完整 (rich)' : (R.profile.coverage.level === 'partial' ? '部分 (partial)' : '仅 Token (tokens_only)')}`}
+                  </Badge>
+                  {R.profile.coverage.sqlite_available != null && (
+                    <Badge variant="default">
+                      {R.profile.coverage.sqlite_available
+                        ? (isEn ? 'node:sqlite read-only ON' : 'node:sqlite 只读已启用')
+                        : (isEn ? 'node:sqlite skipped (<22.12)' : 'node:sqlite 已降级跳过')}
+                    </Badge>
+                  )}
+                  {R.profile.privacy && (R.profile.privacy.redacted_secrets_count > 0 || R.profile.privacy.redacted_paths_count > 0) && (
+                    <Badge variant="default">
+                      {isEn
+                        ? `Scrubbed ${R.profile.privacy.redacted_secrets_count} secrets · ${R.profile.privacy.redacted_paths_count} paths`
+                        : `扫描拦截 ${R.profile.privacy.redacted_secrets_count} 处密钥 · ${R.profile.privacy.redacted_paths_count} 处路径`}
+                    </Badge>
+                  )}
+                </div>
+              </div>
+
+              {Array.isArray(R.profile.coverage.sources_scanned) && R.profile.coverage.sources_scanned.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left font-mono text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-[var(--border)] text-[var(--fg-dim)]">
+                        <th className="py-2 pr-3">{isEn ? 'Behavioral Source' : '行为日志源'}</th>
+                        <th className="py-2 pr-3">{isEn ? 'Status' : '状态'}</th>
+                        <th className="py-2 pr-3 text-right">{isEn ? 'Sessions' : '会话数'}</th>
+                        <th className="py-2 pr-3 text-right">{isEn ? 'Prompts (Sampled/Total)' : '消息 (抽样/总数)'}</th>
+                        <th className="py-2">{isEn ? 'Notes' : '说明'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {R.profile.coverage.sources_scanned.map((s, i) => (
+                        <tr key={s.key + i} className="border-b border-[var(--border)]/60">
+                          <td className="py-2.5 pr-3 font-semibold text-[var(--fg)] whitespace-nowrap">{s.name}</td>
+                          <td className="py-2.5 pr-3 whitespace-nowrap">
+                            <Badge variant={s.status === 'scanned' ? 'accent' : (s.status === 'sampled' ? 'warm' : 'default')}>
+                              {s.status}
+                            </Badge>
+                          </td>
+                          <td className="py-2.5 pr-3 text-right text-[var(--fg-muted)]">{s.sessions_scanned ? fmtInt(s.sessions_scanned) : '—'}</td>
+                          <td className="py-2.5 pr-3 text-right text-[var(--fg-muted)] whitespace-nowrap">
+                            {s.messages_total ? `${fmtInt(s.messages_sampled)} / ${fmtInt(s.messages_total)}` : '—'}
+                          </td>
+                          <td className="py-2.5 text-[var(--fg-muted)] font-sans text-xs">
+                            {redactText(isEn ? (s.note_en || s.note) : (s.note || s.note_en), { hideUsd, hideModels, models: R.models, lang, redactVendors: hideModels }) || '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {((isEn ? R.profile.coverage.disclosures_en : R.profile.coverage.disclosures) || []).length > 0 && (
+                <ul className="space-y-1.5 pt-2 border-t border-[var(--border)] text-xs text-[var(--fg-muted)]">
+                  {(isEn ? R.profile.coverage.disclosures_en : R.profile.coverage.disclosures).map((line, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] mt-1.5 shrink-0" />
+                      <span>{redactText(line, { hideUsd, hideModels, models: R.models, lang, redactVendors: hideModels })}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
       </section>
     </div>

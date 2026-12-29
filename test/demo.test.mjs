@@ -68,6 +68,32 @@ test('demo first-use timeline and audit sources are consistent', () => {
   assert.equal(FU.encounters.some(e => /备份/.test(String(e.tag) + String(e.note))), false, 'demo must not claim to read backups');
   assert.equal(FU.decade.tokens, R.totals.tokens * 10);
   assert.equal(R.persona.name, '上下文炼金术士');
+  assert.equal(R.persona.id, 'context-alchemist');
+  assert.equal(R.persona.confidence, 'high');
+  assert.ok(Array.isArray(R.persona.evidence) && R.persona.evidence.length >= 3);
+  assert.ok(R.profile && R.profile.schema_version === 1);
+  assert.equal(R.profile.coverage.level, 'rich');
+  assert.equal(R.profile.privacy.projects_mode, 'anonymized');
+  assert.equal(R.profile.privacy.quotes_included, false);
+  assert.deepEqual(R.profile.collaboration.quotes, []);
+  assert.equal(R.profile.focus.projects.every(p => p.name === null), true);
+  assert.equal(R.profile.rhythm.hourly.length, 24);
+  assert.equal(R.profile.rhythm.hourly[4], 0);
+  const hourlySum = R.profile.rhythm.hourly.reduce((s, v) => s + v, 0);
+  const weekdayHourlySum = R.profile.rhythm.weekday_hourly.flat().reduce((s, v) => s + v, 0);
+  assert.equal(hourlySum, R.totals.prompts, 'hourly total must equal totals.prompts');
+  assert.equal(weekdayHourlySum, hourlySum, 'weekday_hourly must sum exactly to hourly total');
+  assert.equal(R.persona.traits.some(t => t.includes('6 个 Agent 同时开工')), false, 'demo traits must not claim 6 agents simultaneously active');
+  assert.equal(R.superlatives.latest_hour, 3);
+  assert.equal(R.superlatives.latest_hour_events, R.profile.rhythm.hourly[3]);
+  assert.equal(R.profile.coverage.sources_scanned.reduce((s, x) => s + x.messages_total, 0), R.totals.prompts, 'scanned source messages_total must sum to totals.prompts');
+  const dailyDateSet = new Set(R.daily.map(d => d.date));
+  for (const a of R.agents) {
+    assert.equal(dailyDateSet.has(a.start), true, `agent ${a.key} start ${a.start} must exist in daily`);
+    assert.equal(dailyDateSet.has(a.end), true, `agent ${a.key} end ${a.end} must exist in daily`);
+  }
+  assert.ok(R.profile.narrative.achievements.length >= 4);
+  assert.ok(R.profile.narrative.ai_letter.paragraphs.length >= 3);
   const counted = R.audit.sources.filter(s => s.status === 'counted');
   const missing = R.audit.sources.filter(s => s.status === 'not_found');
   assert.equal(counted.length, 6);

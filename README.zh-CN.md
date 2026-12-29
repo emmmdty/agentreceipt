@@ -1,7 +1,7 @@
 # AgentReceipt
 
-**本地离线、可审计的 AI 编程年度报告与热敏小票工作室。**
-把 `Claude Code`、`Codex`、`OpenCode`、`Antigravity`、`DeepSeek Harness`、`Pi`、`Gemini CLI`、`Copilot CLI` 等本地日志，变成一份**任意时间段（7 天 / 30 天 / 90 天 / 自定义 / 全年）**、**每笔 token 都有据可查**的离线单文件 HTML 报告，内置 **5 套差异化设计风格**、**365 天活跃热力墙**、**15 秒沉浸翻页 Story 模式**与 **小红书 3:4 / X 16:9 发帖工作室**。
+**本地离线、可审计的 AI 协作人物年报与热敏小票工作室。**
+把 `Claude Code`、`Codex`、`OpenCode`、`Antigravity`、`DeepSeek Harness`、`Pi`、`Gemini CLI`、`Copilot CLI` 等本地日志，变成一份**任意时间段（7 天 / 30 天 / 90 天 / 自定义 / 全年）**、**每笔 token 与人设证据都有据可查**的离线单文件 HTML 报告：内置 **12 种确定性人物原型与证据链、24h/7×24 作息节奏、协作指纹、年度关键词与领域、月度高光/成就墙/冷幽默吐槽/本地日志 AI 回执信**、**5 套差异化设计风格**、**365 天活跃热力墙**、**15 秒沉浸翻页 Story 模式**与 **小红书 3:4 / X 16:9 发帖工作室**。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](LICENSE)
 ![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-10b981?style=flat-square)
@@ -15,7 +15,7 @@
 
 ## 快速上手（无需安装）
 
-环境要求：**Node.js >= 20**，零运行时依赖。首次运行经由 `npx` 拉取 `ccusage@20.1.4`（强制 `--offline` 与 `DO_NOT_TRACK=1`），之后本地缓存即可完全离线运行。
+环境要求：**Node.js >= 20**（其中 OpenCode/Codex SQLite 行为维度需 **Node >= 22.12** 以启用严格只读 `node:sqlite`，Node 20 下自动优雅降级跳过），零运行时依赖。首次运行经由 `npx` 拉取 `ccusage@20.1.4`（强制 `--offline` 与 `DO_NOT_TRACK=1`），之后本地缓存即可完全离线运行。
 
 ```bash
 # 1. 先看合成演示（不读本机任何日志）
@@ -37,19 +37,21 @@ npx github:emmmdty/agentreceipt --since 2026-10-01 --until 2026-12-27 --lang en
 
 ## 为什么选择 AgentReceipt
 
-| 维度 | 终端统计 (`ccusage`) | 常见年报工具 | AgentReceipt v0.2 |
+| 维度 | 终端统计 (`ccusage`) | 常见年报工具 | AgentReceipt |
 | --- | --- | --- | --- |
+| 人物画像与叙事 | 只有 Token 与费用 | 外调大模型猜测标签，缺乏依据 | **可核验人物画像章节**：12 种确定性原型 + 候选得分与真实数字证据链、24h 柱图 & 7×24 矩阵、协作沟通与工具/子代理/推理指纹、关键词/领域/匿名项目、月度高光时间线、成就徽章墙、冷幽默吐槽与可折叠 **本地日志 AI 回执信**（零外调大模型） |
 | 时间粒度 | 原始日/月明细表 | 锁死整年，一年只用一次 | `--range 7d/30d/90d/ytd/all`、`--since/--until`、`--year`，周报/月报/年报随时晒 |
 | 多风格设计 | 纯文本表格 | 只换色板，骨架全是后台表 | **5 套独立排版语法**：现代 Bento / 80mm 锯齿热敏小票 / 瑞士杂志 / 时光登机牌 / 赛博终端，支持整页浅/深模式与中/英实时切换 |
-| 小红书 & X 适配 | 需手动截图 | 单一竖图或全中文，发帖折腾 | **小红书 3:4**（2× Retina PNG、8 张可单选套图画廊、≤20 字标题候选）+ **X 16:9 横卡**（英文实时切换、≤280 字短推）+ **720p 6 秒 MP4/WebM 竖屏视频** |
-| 可视化与互动 | 静态文本 | 静态长图堆数字 | GitHub 同款 **活跃热力墙**、Agent 堆叠趋势图、体感换算、订阅回本 ROI 计算器、先猜后看竞猜、**15 秒沉浸翻页 Story 模式** |
-| 数据可信度与隐私 | 本地 CLI | 仅单源或上传云端生成 | 通过 `ccusage@20.1.4` 并发只读扫描 8+ 来源，跨 Agent 合并同模型，四段拆解 + 差额单列；**隐藏金额 / 隐藏模型名**作用于全页指标、图表、文案、PNG、ZIP 与视频 |
+| 小红书 & X 适配 | 需手动截图 | 单一竖图或全中文，发帖折腾 | **总账主卡 + 人物画像卡 + 8 张套图画廊** 全面覆盖 4 画幅（3:4 / 16:9 / 9:16 / 1:1），2× Retina PNG、纯 JS 套图 ZIP、720p 6 秒 MP4/WebM 竖屏视频、结合人物原型与关键词的发帖文案 |
+| 数据可信度与隐私 | 本地 CLI | 仅单源或上传云端生成 | 并发只读扫描 8+ 来源，四段拆解 + 差额单列 + 行为日志抽样/降级披露；**隐藏金额 / 隐藏模型名 / 隐藏项目与引语（默认开启）**同步作用于全页模块、卡片、文案、PNG、ZIP、视频与导出 JSON |
 
-### 5 套差异化风格预览
+### 人物画像与 5 套差异化分享风格预览
 
-| 热敏小票（小红书爆款 3:4） | 瑞士杂志（3:4 + 热力墙） | 赛博终端（X 16:9） | 现代 Bento 英文（X 16:9） |
+![AgentReceipt 人物画像章节](docs/screenshots/persona.png)
+
+| 人物画像分享卡（3:4） | 热敏小票（小红书爆款 3:4） | 瑞士杂志（3:4 + 热力墙） | 赛博终端（X 16:9） |
 | --- | --- | --- | --- |
-| ![Receipt](docs/screenshots/studio-receipt.png) | ![Editorial](docs/screenshots/studio-editorial.png) | ![Terminal](docs/screenshots/studio-terminal-x.png) | ![Bento EN](docs/screenshots/studio.png) |
+| ![Persona Studio](docs/screenshots/studio-persona.png) | ![Receipt](docs/screenshots/studio-receipt.png) | ![Editorial](docs/screenshots/studio-editorial.png) | ![Terminal](docs/screenshots/studio-terminal-x.png) |
 
 ![深色热力墙与月度堆叠趋势](docs/screenshots/heatmap-dark.png)
 
@@ -72,8 +74,11 @@ npx github:emmmdty/agentreceipt --since 2026-10-01 --until 2026-12-27 --lang en
 | `--out <file>` | 输出路径；HTML 默认 `agentreceipt-<period>.html` |
 | `--no-open` | 生成后不自动打开浏览器（`CI` 环境下自动跳过） |
 | `--no-sessions` | 跳过会话扫描，速度更快 |
+| `--no-profile` | 跳过本地行为日志扫描，仅基于 token 汇总生成降级画像 |
+| `--include-projects` | 可选开启：输出脱敏后的项目短名（默认匿名展示为 `Project A/B`，页面仍受「隐藏项目与引语」保护） |
+| `--include-quotes` | 可选开启：保留最多 5 条脱敏短引语（默认关闭，页面默认折叠隐藏） |
 | `--json` | 输出规范化后的 report JSON；配合 `--out` 写入文件 |
-| `--input <file>` | 不扫描，直接用已有 report JSON 渲染 HTML（也可直接拖入在线 Demo 页本地渲染） |
+| `--input <file>` | 不扫描，直接用已有 report JSON 渲染 HTML（完全兼容旧版 v0.2.0 JSON，也可直接拖入在线 Demo 页本地渲染） |
 | `--demo` | 使用内置合成演示数据，**不读取本地日志** |
 
 ---
@@ -82,8 +87,8 @@ npx github:emmmdty/agentreceipt --since 2026-10-01 --until 2026-12-27 --lang en
 
 - **费用数字是我实际花的钱吗？**
   不是。费用按 `ccusage` 内置 API 标价估算（或日志 `costUSD`），不含订阅折扣与免费额度。请在 `--paid` 或页面「回本计算器」填入你的真实订阅支出，自动计算回本倍数。
-- **会上传我的代码或对话记录吗？**
-  绝不会。全程只读扫描本机日志的 usage 数值字段，不读取 prompt 正文、代码、项目路径、会话 ID 或用户名；本地生成的 HTML 零外部网络请求。
+- **会上传我的代码、对话记录或泄露项目路径吗？**
+  绝不会。全程 100% 本地只读扫描（`ccusage --offline` 与 `DO_NOT_TRACK=1` + 有界本地行为信号统计），零外部大模型调用，生成的本地 HTML 零外部网络请求。**默认情况下不写入任何原始对话正文、文件路径、用户名或真实项目名**（项目统一匿名显示为 `Project A/B`，工具与 slash 命令采用严格安全白名单，扫描期自动拦截密钥与路径）。如不希望读取任何对话/事件行为日志，可加 `--no-profile` 退回纯 token 模式；仅当你显式传入 `--include-projects` / `--include-quotes` 才会保留脱敏项目短名或短引语，且页面默认开启「隐藏项目与引语」并同步作用于 JSON 导出。注：OpenCode/Codex SQLite 行为维度需要 **Node >= 22.12**（严格只读 `node:sqlite`），Node 20 下自动优雅降级跳过。
 - **和 `ccusage` 是什么关系？**
   `ccusage` 负责把各家 AI 编程工具的本地日志解析成终端数据；AgentReceipt 基于 `ccusage` 构建，提供可交互的离线年度报告、跨 Agent 汇总审计、隐私脱敏与多风格社交出图工作室。
 - **支持 Windows 吗？**
@@ -99,7 +104,7 @@ UI 工程位于 `web/`（React 19 + Tailwind CSS v4 + Recharts + `react-activity
 npm install         # 仅安装开发期构建依赖（CLI 运行时零依赖）
 npm run web:build   # 构建单文件前端壳 assets/report-shell.html
 npm run demo:build  # 构建前端壳 + 生成 demo-data.json + 渲染 docs/index.html
-npm test            # 运行 node:test 单元测试（23 项）
+npm test            # 运行 node:test 单元测试（37 项）
 ```
 
 给 AI Agent 使用请参考 [`skills/agentreceipt/SKILL.md`](skills/agentreceipt/SKILL.md)，贡献说明见 [CONTRIBUTING.md](CONTRIBUTING.md)。

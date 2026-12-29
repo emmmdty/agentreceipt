@@ -30,7 +30,7 @@ export const DICT = {
   zh: {
     demoBadge: '合成演示数据',
     localBadge: '100% 本地真实日志',
-    nav: { studio: '分享工作室', overview: '总览', heatmap: '热力墙', agents: 'Agent 账本', models: '模型货架', receipt: '小票与回本', quiz: '先猜后看', audit: '方法审计' },
+    nav: { persona: '人物画像', studio: '分享工作室', overview: '总览', heatmap: '热力墙', agents: 'Agent 账本', models: '模型货架', receipt: '小票与回本', quiz: '先猜后看', audit: '方法审计' },
     actions: {
       storyMode: '沉浸翻页',
       shareStudio: '一键出图',
@@ -61,13 +61,15 @@ export const DICT = {
       styleLabel: '视觉风格 STYLE',
       formatLabel: '平台画幅 FORMAT',
       cardModeLabel: '内容视图 VIEW',
-      singleCard: '单图主卡',
-      galleryMode: '8 张套图画廊（可单选）',
+      singleCard: '总账主卡',
+      personaCard: '人物画像卡',
+      galleryMode: '8 张套图画廊',
       darkCard: '深色卡片',
       lightCard: '浅色卡片',
       privacy: '隐私脱敏',
       hideUsd: '隐藏金额',
       hideModels: '隐藏模型名',
+      hidePersonal: '隐藏项目与引语',
       handlePlaceholder: '@handle 或署名（可选）',
       paidPlaceholder: '订阅实付',
       headlinePlaceholder: '自定义封面标题 / 补刀文案（留空自动生成）',
@@ -84,6 +86,8 @@ export const DICT = {
       verifiedStamp: 'VERIFIED LOCAL LOGS · 0 UPLOAD'
     },
     sections: {
+      personaEyebrow: 'PERSONA YEARBOOK · AI 协作人物画像',
+      personaTitle: '不只是 Token 账单，这是你和 AI 共事一年的样子。',
       heatmapEyebrow: 'ACTIVITY WALL · 肝度日历',
       heatmapTitle: '每一格高亮，都是和 AI 并肩写代码的一天。',
       trendTitle: '用量趋势',
@@ -106,7 +110,7 @@ export const DICT = {
   en: {
     demoBadge: 'SYNTHETIC DEMO',
     localBadge: '100% LOCAL VERIFIED',
-    nav: { studio: 'Studio', overview: 'Overview', heatmap: 'Heatmap', agents: 'Agents', models: 'Models', receipt: 'ROI', quiz: 'Quiz', audit: 'Audit' },
+    nav: { persona: 'Persona', studio: 'Studio', overview: 'Overview', heatmap: 'Heatmap', agents: 'Agents', models: 'Models', receipt: 'ROI', quiz: 'Quiz', audit: 'Audit' },
     actions: {
       storyMode: 'Story',
       shareStudio: 'Share Studio',
@@ -137,13 +141,15 @@ export const DICT = {
       styleLabel: 'VISUAL STYLE',
       formatLabel: 'PLATFORM RATIO',
       cardModeLabel: 'OUTPUT VIEW',
-      singleCard: 'Hero Card',
+      singleCard: 'Receipt Hero',
+      personaCard: 'Persona Card',
       galleryMode: '8-Slide Carousel',
       darkCard: 'Dark Card',
       lightCard: 'Light Card',
       privacy: 'Privacy',
       hideUsd: 'Hide USD',
       hideModels: 'Hide Models',
+      hidePersonal: 'Hide Personal',
       handlePlaceholder: '@handle (optional)',
       paidPlaceholder: 'Plan spend',
       headlinePlaceholder: 'Custom headline / punchline (optional)',
@@ -160,6 +166,8 @@ export const DICT = {
       verifiedStamp: 'VERIFIED LOCAL LOGS · 0 UPLOAD'
     },
     sections: {
+      personaEyebrow: 'PERSONA YEARBOOK · CODING ARCHETYPE',
+      personaTitle: 'More than a token ledger — how you actually collaborate with AI.',
       heatmapEyebrow: 'ACTIVITY WALL · CONTRIBUTION GRAPH',
       heatmapTitle: 'Every darker square is a day shipped with AI.',
       trendTitle: 'Usage Timeline',
@@ -181,7 +189,7 @@ export const DICT = {
   }
 };
 
-export function generateSocialCopy(R, { platform = 'xhs', hideUsd = false, hideModels = false, paidUsd = 0, punchline = '' } = {}) {
+export function generateSocialCopy(R, { platform = 'xhs', hideUsd = false, hideModels = false, hidePersonal = true, paidUsd = 0, punchline = '' } = {}) {
   const T = R.totals;
   const isX = platform === 'x';
   const lang = isX ? 'en' : 'zh';
@@ -190,37 +198,55 @@ export function generateSocialCopy(R, { platform = 'xhs', hideUsd = false, hideM
   const topModel = maskModelName(T.top_model, 0, { hideModels, lang });
   const topAgent = T.top_agent_name || R.agents[0]?.name || 'AI Agent';
   const roi = !hideUsd && paidUsd > 0 && T.cost > 0 ? (T.cost / paidUsd).toFixed(1) : null;
-  const safePunch = punchline
-    ? redactText(punchline, { hideUsd, hideModels, models: R.models, lang, redactVendors: hideModels })
-    : '';
+  const redactOpts = { hideUsd, hideModels, models: R.models, lang, redactVendors: hideModels };
+  const safePunch = punchline ? redactText(punchline, redactOpts) : '';
+
+  const personaZh = R.persona?.name || '';
+  const personaEn = R.persona?.en || R.persona?.name || '';
+  const peakHour = R.profile?.rhythm?.peak_hour;
+  const chronotypeZh = R.profile?.rhythm?.chronotype_label || '';
+  const chronotypeEn = R.profile?.rhythm?.chronotype_label_en || '';
+  const rawKeywords = Array.isArray(R.profile?.focus?.keywords) ? R.profile.focus.keywords : [];
+  const safeKeywords = rawKeywords
+    .slice(0, 3)
+    .map(k => redactText(k?.term || '', redactOpts).trim())
+    .filter(k => k && k !== '••••' && k !== '主力模型' && k !== 'Top Model');
+  void hidePersonal; // Quotes and real project names are never injected into social copy
 
   if (platform === 'xhs') {
     const shortPeriod = periodZh.replace(/\s+/g, '');
     const rawT1 = roi
       ? `${shortPeriod}AI账单：订阅回本${roi}倍！`
-      : `${shortPeriod}AI账单：烧了${fmtTok(T.tokens, 'zh')}Token`;
-    const rawT2 = `${R.agents.length}个AI写代码实测：谁在替我打工？`;
+      : (personaZh ? `${shortPeriod}AI人格：${personaZh}` : `${shortPeriod}AI账单：烧了${fmtTok(T.tokens, 'zh')}Token`);
+    const rawT2 = personaZh
+      ? `测出AI编程人格「${personaZh}」！`
+      : `${R.agents.length}个AI写代码实测：谁在替我打工？`;
     const t1 = rawT1.length <= 20 ? rawT1 : rawT1.slice(0, 20);
     const t2 = rawT2.length <= 20 ? rawT2 : rawT2.slice(0, 20);
     const tags = hideModels
-      ? '#AI编程 #VibeCoding #独立开发 #程序员日常 #AgentReceipt'
-      : '#AI编程 #ClaudeCode #VibeCoding #独立开发 #程序员日常 #AgentReceipt';
+      ? '#AI编程 #AI年度报告 #VibeCoding #独立开发 #程序员日常 #AgentReceipt'
+      : '#AI编程 #AI年度报告 #ClaudeCode #VibeCoding #独立开发 #AgentReceipt';
+    const rhythmPart = peakHour != null
+      ? `（峰值 ${String(peakHour).padStart(2, '0')}:00${chronotypeZh ? ` · ${chronotypeZh}` : ''}）`
+      : '';
     const lines = [
       `【标题候选（≤20字）】`,
       `1) ${t1}`,
       `2) ${t2}`,
       '',
       `【正文】`,
-      `从本机日志拉了份【${periodZh} AI 编程小票】，每笔 token 都有据可查：`,
+      `从本机日志拉了份【${periodZh} AI 协作人物年报】，每笔 token 都有据可查：`,
+      personaZh ? `• 人物原型：「${personaZh}」${rhythmPart}` : null,
       `• 总消耗：${fmtTok(T.tokens, 'zh')} tokens（活跃 ${T.active_days} 天 · 最长连击 ${T.best_streak?.days || 0} 天）`,
-      `• 主力工位：${topAgent}（共 ${R.agents.length} 个 Agent 并行）`,
+      `• 主力工位：${topAgent}（共 ${R.agents.length} 个 Agent）`,
       `• 主力模型：${topModel}（缓存重读 ${T.cache_share.toFixed(1)}%）`,
       !hideUsd ? `• API 估算价值：${fmtUsd(T.cost, 0)}${roi ? `，按实付折算回本 ${roi}×` : '（订阅制真香）'}` : null,
+      safeKeywords.length ? `• 年度关键词：${safeKeywords.join(' / ')}` : null,
       safePunch ? `• 账单评语：${safePunch}` : null,
       '',
-      '100% 本地离线生成、零上传不泄密，用开源工具 AgentReceipt 一条命令就能出同款小票：',
+      '100% 本地离线生成、零上传不泄密，用开源工具 AgentReceipt 一条命令就能出同款小票与人物画像：',
       'npx github:emmmdty/agentreceipt --range 30d --style receipt',
-      '评论区晒晒你们的 AI 账单 👇',
+      '评论区晒晒你们的 AI 人格和账单 👇',
       '',
       tags
     ].filter(x => x !== null);
@@ -232,10 +258,15 @@ export function generateSocialCopy(R, { platform = 'xhs', hideUsd = false, hideM
   const costPart = !hideUsd
     ? ` · ${fmtUsd(T.cost, 0)} API value${roi ? ` (${roi}x ROI)` : ''}`
     : ` · ${T.cache_share.toFixed(1)}% cache hit`;
+  const personaLine = personaEn
+    ? `Archetype: ${personaEn}${peakHour != null ? ` · Peak ${String(peakHour).padStart(2, '0')}:00` : (chronotypeEn ? ` · ${chronotypeEn}` : '')}`
+    : `Top: ${topAgent} + ${topModel}`;
+  const kwLine = safeKeywords.length ? ` · Keywords: ${safeKeywords.slice(0, 2).join(', ')}` : '';
   const body = [
     `My ${periodEn} AI coding receipt (100% local logs):`,
-    `${fmtTok(T.tokens, 'en')} tokens · ${R.agents.length} agents · ${T.active_days}d active${costPart}`,
-    `Top: ${topAgent} + ${topModel}`
+    personaLine,
+    `${fmtTok(T.tokens, 'en')} tokens · ${R.agents.length} agents · ${T.active_days}d${costPart}`,
+    `Top: ${topAgent} + ${topModel}${kwLine}`
   ].join('\n');
   const maxBody = 280 - cmdFooter.length;
   const trimmedBody = body.length <= maxBody ? body : body.slice(0, maxBody - 1) + '…';

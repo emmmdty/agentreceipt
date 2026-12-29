@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { VERSION, DEFAULT_SOURCES, VALID_RANGES, VALID_LANGS, VALID_STYLES } from '../src/schema.mjs';
 import { scanLocal } from '../src/ccusage.mjs';
+import { scanLocalSignals, classifySafeError } from '../src/signals.mjs';
 import { buildReportFromSources, resolveDateWindow, formatDateInTz } from '../src/data.mjs';
 import { writeReport, ROOT } from '../src/render.mjs';
 
@@ -32,6 +33,9 @@ Scan & Output Options:
   --out <file>         Output HTML path (default: agentreceipt-<period>.html)
   --no-open            Do not open the report in a browser
   --no-sessions        Skip extra ccusage session scan (faster)
+  --no-profile         Skip local behavioral/persona log scan (token-only mode)
+  --include-projects   Include sanitized project basenames (default: anonymized Project A/B)
+  --include-quotes     Include up to 5 scrubbed short prompt snippets (default: off)
   --json               Print report JSON instead of HTML (use --out to save)
   --input <file>       Render an existing report JSON instead of scanning
   --demo               Use bundled synthetic demo data (no local logs read)
@@ -64,6 +68,9 @@ function parseArgs(argv) {
     }
     if (x === '--no-open') a.open = false;
     else if (x === '--no-sessions') a.sessions = false;
+    else if (x === '--no-profile') a.profile = false;
+    else if (x === '--include-projects') a.includeProjects = true;
+    else if (x === '--include-quotes') a.includeQuotes = true;
     else if (x === '--json') a.json = true;
     else if (x === '--demo') a.demo = true;
     else if (x === '--help' || x === '-h') a.help = true;
@@ -98,7 +105,7 @@ function validateArgs(a) {
     if (!ok) fail(`Invalid --timezone: ${a.timezone} (expected an IANA name like Asia/Shanghai)`);
   }
   if (a.source != null) {
-    const list = String(a.source).split(',').map(s => s.trim()).filter(Boolean);
+    const list = [...new Set(String(a.source).split(',').map(s => s.trim()).filter(Boolean))];
     if (!list.length || list.some(s => !/^[a-z0-9][a-z0-9_-]*$/.test(s))) fail(`Invalid --source: ${a.source} (expected comma-separated names like claude,codex)`);
     a.sourceList = list;
   }
@@ -143,6 +150,10 @@ function printSummary(R, out) {
   console.log(`  ${tokens.toLocaleString('en-US')} tokens (${fmtTokCli(tokens)}) · est. $${cost.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · ${activeDays} active days`);
   if (agentsStr) console.log(`  Agents: ${agentsStr}`);
   console.log(`  Top model: ${T.top_model || '—'} (${T.top_model_share ?? 0}%) · first use: ${firstAt} (day ${dayNum})`);
+  if (R.persona?.name) {
+    const cov = R.profile?.coverage?.level ? ` · profile: ${R.profile.coverage.level}` : '';
+    console.log(`  Persona: ${R.persona.name} (${R.persona.en || ''})${cov}`);
+  }
   if (out) console.log(`  Output: ${out}`);
   console.log('');
 }
@@ -174,14 +185,30 @@ async function main() {
     const win = resolveDateWindow({ year: args.year, range: args.range, since: args.since, until: args.until, timezone: tz, now });
     if (win.since && win.until && win.since > win.until) fail(`Invalid date range: start (${win.since}) is after end (${win.until})`);
     const sources = args.sourceList || DEFAULT_SOURCES;
-    if (!args.json) console.log(`Scanning ${sources.length} local sources in parallel via ccusage (${win.label_en}, ${tz}) …`);
-    const results = await scanLocal({
-      year: win.year, since: win.since, until: win.until, timezone: tz, sources,
-      log: (...x) => console.error(...x), sessions: args.sessions !== false
-    });
+    const profileEnabled = args.profile !== false;
+    if (!args.json) console.log(`Scanning ${sources.length} local sources in parallel via ccusage${profileEnabled ? ' + local profile signals' : ''} (${win.label_en}, ${tz}) …`);
+    const [results, signals] = await Promise.all([
+      scanLocal({
+        year: win.year, since: win.since, until: win.until, timezone: tz, sources,
+        log: (...x) => console.error(...x), sessions: args.sessions !== false
+      }),
+      profileEnabled
+        ? scanLocalSignals({
+            since: win.since, until: win.until, timezone: tz, sources,
+            includeProjects: Boolean(args.includeProjects),
+            includeQuotes: Boolean(args.includeQuotes),
+            log: (...x) => console.error(...x)
+          }).catch(err => {
+            const safe = classifySafeError(err);
+            console.error(`  · profile: skipped (${safe.en})`);
+            return { sqlite_available: null, sources_scanned: [], __scanError: safe };
+          })
+        : Promise.resolve(null)
+    ]);
     R = buildReportFromSources(results, {
       year: win.year, range: args.range, since: args.since, until: args.until,
-      timezone: tz, now, lang: args.lang, handle: args.handle, paid: args.paidNum, style: args.style
+      timezone: tz, now, lang: args.lang, handle: args.handle, paid: args.paidNum, style: args.style,
+      signals, profileEnabled
     });
     if (!R) {
       console.error(`\nNo local usage found for ${win.label_en} in: ${sources.join(', ')}.`);

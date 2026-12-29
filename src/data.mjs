@@ -2,8 +2,10 @@
 // Supports full years AND arbitrary time windows (--range 7d/30d/90d/ytd/all, --since/--until).
 import {
   VERSION, CCUSAGE_VERSION, TOKEN_RULE, TOKEN_RULE_EN, COST_RULE, COST_RULE_EN, AUDIT_LIMITS, AUDIT_LIMITS_EN, FAMILY_COLORS,
-  sourceMeta, modelFamily, pickPersona, buildPunchlines, round2, safeDiv
+  sourceMeta, modelFamily, buildPunchlines, round2, safeDiv
 } from './schema.mjs';
+import { buildProfileAndPersona } from './persona.mjs';
+import { classifySafeError, sanitizeModelName } from './signals.mjs';
 
 const num = v => Number(v) || 0;
 const fmtInt = n => Math.round(num(n)).toLocaleString('en-US');
@@ -125,7 +127,7 @@ export function extractDay(day) {
     const fresh = num(m.inputTokens), cr = num(m.cacheReadTokens), cw = num(m.cacheCreationTokens), out = num(m.outputTokens);
     const t = fresh + cr + cw + out;
     comp.fresh += fresh; comp.cache_read += cr; comp.cache_write += cw; comp.output += out; sum4 += t;
-    const name = String(m.modelName || m.model || 'unknown');
+    const name = sanitizeModelName(m.modelName || m.model || 'unknown');
     const prev = models.get(name) || { model: name, tokens: 0, fresh: 0, cache_read: 0, cache_write: 0, output: 0, cost: 0 };
     prev.tokens += t; prev.fresh += fresh; prev.cache_read += cr; prev.cache_write += cw; prev.output += out; prev.cost += num(m.cost != null ? m.cost : m.costUSD);
     models.set(name, prev);
@@ -201,6 +203,7 @@ export function buildReportFromSources(results, opts = {}) {
 
   const agents = []; const auditSources = [];
   const dailyMap = new Map();
+  const perSourceDailyDates = new Map();
   const modelAgg = new Map();
   let sessionsKnownAny = false; let sessionsSum = 0;
 
@@ -209,9 +212,10 @@ export function buildReportFromSources(results, opts = {}) {
     const cost = round2(days.reduce((s, d) => s + d.cost, 0));
     const activeDays = days.length;
     if (!days.length) {
+      const safeErr = res.error ? classifySafeError(res.error) : null;
       auditSources.push({
         key: res.key, name: meta.name, status: 'not_found', days: 0, tokens: 0, cost: 0,
-        note: res.error ? `未发现可用本地日志（${String(res.error).slice(0, 90)}）` : '未检测到本地日志，或当前区间没有记录'
+        note: safeErr ? `未发现可用本地日志（${safeErr.zh}）` : '未检测到本地日志，或当前区间没有记录'
       });
       continue;
     }
@@ -229,6 +233,9 @@ export function buildReportFromSources(results, opts = {}) {
       const prev = dailyMap.get(d.date) || { tokens: 0, cost: 0 };
       prev.tokens += d.total; prev.cost = round2(prev.cost + d.cost);
       dailyMap.set(d.date, prev);
+      let dayAgents = perSourceDailyDates.get(d.date);
+      if (!dayAgents) { dayAgents = new Set(); perSourceDailyDates.set(d.date, dayAgents); }
+      dayAgents.add(res.key);
       for (const m of d.models) {
         if (!m.tokens) continue;
         const fam = modelFamily(m.model);
@@ -320,6 +327,22 @@ export function buildReportFromSources(results, opts = {}) {
     avg_tokens_per_session: sessionsKnownAny && sessionsSum > 0 ? Math.round(sessionsTokens / sessionsSum) : null
   };
   if (opts.latestHour != null) { superlatives.latest_hour = opts.latestHour; superlatives.latest_hour_events = opts.latestHourEvents || 0; }
+  else if (opts.signals?.rhythm?.hourly && Array.isArray(opts.signals.rhythm.hourly)) {
+    const h = opts.signals.rhythm.hourly;
+    const peakH = opts.signals.rhythm.peak_hour;
+    if (peakH != null) {
+      superlatives.peak_hour = peakH;
+      superlatives.peak_hour_events = h[peakH] || 0;
+    }
+    const nightOrder = [4, 3, 2, 1, 0, 23];
+    for (const hr of nightOrder) {
+      if ((h[hr] || 0) > 0) {
+        superlatives.latest_hour = hr;
+        superlatives.latest_hour_events = h[hr];
+        break;
+      }
+    }
+  }
 
   const firstAgent = agents.slice().sort((a, b) => String(a.start).localeCompare(String(b.start)))[0];
   const encounters = agents.slice().sort((a, b) => String(a.start).localeCompare(String(b.start))).map((a, i) => ({
@@ -340,9 +363,10 @@ export function buildReportFromSources(results, opts = {}) {
     };
   }
 
+  let parallelDays = 0;
+  for (const set of perSourceDailyDates.values()) { if (set.size >= 2) parallelDays++; }
   const cacheShare = round2(safeDiv(totalCr, totalTokens) * 100);
-  const persona = pickPersona({ agentsCount: agents.length, cacheShare, topShare: topAgent.share_tokens, activeDays: active_days, tokens: totalTokens });
-  const punchlines = buildPunchlines({ tokens: totalTokens, cost: totalCost, cacheShare, agentsCount: agents.length, activeDays: active_days, bestStreak: best.days, topAgent: topAgent.name, peakTokens: peakDay ? peakDay.tokens : 0 });
+  const punchlines = buildPunchlines({ tokens: totalTokens, cost: totalCost, cacheShare, agentsCount: agents.length, parallelDays, activeDays: active_days, bestStreak: best.days, topAgent: topAgent.name, peakTokens: peakDay ? peakDay.tokens : 0 });
   const spanDays = Math.max(1, diffDays(effSince, effUntil) + 1);
   const period = {
     kind: win.kind,
@@ -355,36 +379,58 @@ export function buildReportFromSources(results, opts = {}) {
   const titleZh = isYearMode ? `${year} AI 编程年度报告` : `AI 编程账单 · ${period.label_zh}`;
   const titleEn = isYearMode ? `${year} AI Coding Yearbook` : `AI Coding Receipt · ${period.label_en}`;
 
+  const resolvedPrompts = opts.prompts != null ? opts.prompts : (opts.signals?.collaboration?.messages_total ?? null);
+  const resolvedTools = opts.tools != null ? opts.tools : (opts.signals?.collaboration?.tool_calls_total ?? null);
+  if (first_use.decade) {
+    if (first_use.decade.prompts == null && resolvedPrompts != null) first_use.decade.prompts = resolvedPrompts * 10;
+    if (first_use.decade.tools == null && resolvedTools != null) first_use.decade.tools = resolvedTools * 10;
+  }
+
+  const meta = {
+    brand: 'AgentReceipt', title: titleZh, title_en: titleEn, year, period,
+    lang: opts.lang || 'zh', handle: opts.handle || '', paid: opts.paid != null ? Number(opts.paid) : null, style: opts.style || 'bento',
+    generated_at: opts.generatedAt || formatNow(now, tz), as_of: asOf,
+    mode: 'local', timezone: tz, tool_version: VERSION, ccusage_version: opts.ccusageVersion || CCUSAGE_VERSION,
+    disclaimer: '本地离线生成；费用为 API 估算/记录混合口径，不是实付。'
+  };
+  const totals = {
+    tokens: totalTokens, cost: totalCost, sessions: sessionsKnownAny ? sessionsSum : null,
+    active_days, prompts: resolvedPrompts, tools: resolvedTools,
+    peak_day: peakDay ? { date: peakDay.date, tokens: peakDay.tokens, cost: peakDay.cost } : null,
+    peak_month: { month: monthlyLabels[peakMonthIdx], tokens: tokens_total[peakMonthIdx], cost: cost_total[peakMonthIdx] },
+    avg_tokens_per_active_day: Math.round(safeDiv(totalTokens, active_days)), avg_cost_per_active_day: round2(safeDiv(totalCost, active_days)),
+    top_model: topModel.model, top_model_tokens: topModel.tokens, top_model_share: topModel.share,
+    top_agent: topAgent.key, top_agent_name: topAgent.name,
+    best_streak: best, current_streak,
+    fresh: totalFresh, cache_read: totalCr, cache_write: totalCw, output: totalOut, cache_share: cacheShare,
+    unattributed: totalTokens - (totalFresh + totalCr + totalCw + totalOut), model_tokens: modelSum,
+    models_count: models.length
+  };
+  const monthly = { labels: monthlyLabels, tokens_total, cost_total, by_agent };
+  const { persona, profile } = buildProfileAndPersona({
+    meta,
+    totals,
+    agents,
+    monthly,
+    daily,
+    perSourceDailyDates,
+    signals: opts.signals || null,
+    profileEnabled: opts.profileEnabled !== false
+  });
+
   return {
-    meta: {
-      brand: 'AgentReceipt', title: titleZh, title_en: titleEn, year, period,
-      lang: opts.lang || 'zh', handle: opts.handle || '', paid: opts.paid != null ? Number(opts.paid) : null, style: opts.style || 'bento',
-      generated_at: opts.generatedAt || formatNow(now, tz), as_of: asOf,
-      mode: 'local', timezone: tz, tool_version: VERSION, ccusage_version: opts.ccusageVersion || CCUSAGE_VERSION,
-      disclaimer: '本地离线生成；费用为 API 估算/记录混合口径，不是实付。'
-    },
-    totals: {
-      tokens: totalTokens, cost: totalCost, sessions: sessionsKnownAny ? sessionsSum : null,
-      active_days, prompts: opts.prompts != null ? opts.prompts : null, tools: opts.tools != null ? opts.tools : null,
-      peak_day: peakDay ? { date: peakDay.date, tokens: peakDay.tokens, cost: peakDay.cost } : null,
-      peak_month: { month: monthlyLabels[peakMonthIdx], tokens: tokens_total[peakMonthIdx], cost: cost_total[peakMonthIdx] },
-      avg_tokens_per_active_day: Math.round(safeDiv(totalTokens, active_days)), avg_cost_per_active_day: round2(safeDiv(totalCost, active_days)),
-      top_model: topModel.model, top_model_tokens: topModel.tokens, top_model_share: topModel.share,
-      top_agent: topAgent.key, top_agent_name: topAgent.name,
-      best_streak: best, current_streak,
-      fresh: totalFresh, cache_read: totalCr, cache_write: totalCw, output: totalOut, cache_share: cacheShare,
-      unattributed: totalTokens - (totalFresh + totalCr + totalCw + totalOut), model_tokens: modelSum,
-      models_count: models.length
-    },
-    agents, families, models, monthly: { labels: monthlyLabels, tokens_total, cost_total, by_agent },
-    daily, first_use, superlatives, persona, punchlines,
+    meta,
+    totals,
+    agents, families, models, monthly,
+    daily, first_use, superlatives, persona, profile, punchlines,
     audit: {
       token_rule: TOKEN_RULE, token_rule_en: TOKEN_RULE_EN,
       cost_rule: COST_RULE, cost_rule_en: COST_RULE_EN,
       sources: auditSources, checks: [
         { label: '100% 本地：', label_en: '100% Local:', value: '读取本机日志后渲染单文件 HTML，不上传任何数据、不加载外部资源。', value_en: 'Reads local logs and renders a single offline HTML file with zero uploads or external requests.' },
-        { label: '只读：', label_en: 'Read-only:', value: '通过 ccusage 只读解析本地日志，不修改原始会话或数据库。', value_en: 'Parses local logs read-only via ccusage without mutating sessions or databases.' },
-        { label: '无需 API Key：', label_en: 'No API Keys:', value: '不需要登录任何账号；token 来自工具本地记录的 usage 字段。', value_en: 'Zero login required; tokens come straight from recorded local usage fields.' },
+        { label: '只读：', label_en: 'Read-only:', value: '通过 ccusage 与本地只读扫描器解析日志，不修改原始会话或数据库。', value_en: 'Parses local logs read-only via ccusage and local signal scanners without mutating sessions or databases.' },
+        { label: '隐私脱敏：', label_en: 'Privacy by Default:', value: '报告 JSON 默认不写入真实项目名、路径与对话正文，项目以匿名槽位呈现。', value_en: 'Report JSON excludes real project names, paths, and raw prompt text by default.' },
+        { label: '无需 API Key：', label_en: 'No API Keys:', value: '不需要登录任何账号；token 与行为画像均来自本机记录，不调用外部 LLM。', value_en: 'Zero login or LLM calls required; tokens and persona metrics come strictly from local logs.' },
         { label: '可复算：', label_en: 'Reproducible:', value: '页面内嵌 report JSON，同一份数据可重新渲染或导出 JSON。', value_en: 'Full report JSON is embedded inside HTML for re-rendering or export.' },
         { label: '费用非账单：', label_en: 'Estimate ≠ Bill:', value: 'API 估算价值不代表订阅实付，也不能用来推算真实单价。', value_en: 'List-price API estimate is not actual subscription out-of-pocket spend.' }
       ],

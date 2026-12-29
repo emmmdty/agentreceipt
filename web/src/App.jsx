@@ -4,8 +4,9 @@ import {
 } from 'lucide-react';
 import { zipStore, crc32 } from '@shared/zip.mjs';
 import { DICT } from '@/lib/i18n.js';
-import { sanitizeReport, fmtTok, fmtTokParts, fmtUsd, fmtInt, maskModelName, redactText } from '@/lib/utils.js';
+import { sanitizeReport, applyReportPrivacy, fmtTokParts, fmtUsd, fmtInt, maskModelName, redactText } from '@/lib/utils.js';
 import { Button, Badge, NumberTicker, Toast } from '@/components/ui/primitives.jsx';
+import { PersonaSection } from '@/components/PersonaSection.jsx';
 import { ShareStudio } from '@/components/ShareStudio.jsx';
 import { AnalyticsSections } from '@/components/AnalyticsSections.jsx';
 import { StoryOverlay } from '@/components/StoryOverlay.jsx';
@@ -32,6 +33,8 @@ export default function App() {
   const [cardDark, setCardDark] = useState(false);
   const [hideUsd, setHideUsd] = useState(false);
   const [hideModels, setHideModels] = useState(false);
+  const [hidePersonal, setHidePersonal] = useState(true);
+  const [studioViewMode, setStudioViewMode] = useState('single'); // 'single' | 'persona' | 'gallery'
   const [paid, setPaid] = useState(() => report?.meta?.paid != null ? String(report.meta.paid) : '');
   const [roiCurrency, setRoiCurrency] = useState('USD');
   const [handle, setHandle] = useState(() => report?.meta?.handle || '');
@@ -91,6 +94,8 @@ export default function App() {
         setRoiCurrency('USD');
         setHideUsd(false);
         setHideModels(false);
+        setHidePersonal(true);
+        setStudioViewMode('single');
         showToast(parsed.meta.lang === 'en' ? 'Loaded local report JSON (0 uploads)' : '已本地载入你的 JSON 报告（全程零上传）');
       } catch {
         showToast(lang === 'en' ? 'Failed to parse JSON' : 'JSON 解析失败');
@@ -126,7 +131,7 @@ export default function App() {
     if (!report) return;
     const paidNumLocal = Number(paid) || 0;
     const paidUsdLocal = roiCurrency === 'CNY' ? Math.round((paidNumLocal / 7.2) * 100) / 100 : paidNumLocal;
-    const snapshot = {
+    const rawSnapshot = {
       ...report,
       meta: {
         ...report.meta,
@@ -136,6 +141,7 @@ export default function App() {
         paid: paidNumLocal > 0 ? paidUsdLocal : null
       }
     };
+    const snapshot = applyReportPrivacy(rawSnapshot, { hideUsd, hideModels, hidePersonal });
     const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -143,7 +149,7 @@ export default function App() {
     a.download = `agentreceipt-${report.meta.year}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 3000);
-    showToast(lang === 'en' ? 'Report JSON exported' : '报告 JSON 已导出');
+    showToast(lang === 'en' ? 'Report JSON exported (privacy switches applied)' : '报告 JSON 已导出（已按隐私开关裁剪）');
   }
 
   if (!report) {
@@ -217,6 +223,7 @@ export default function App() {
 
           <nav className="hidden md:flex items-center gap-0.5 text-xs font-semibold text-[var(--fg-muted)]">
             {[
+              ...(report.profile ? [['#persona', t.nav.persona]] : []),
               ['#studio', t.nav.studio],
               ['#heatmap', t.nav.heatmap],
               ['#agents', t.nav.agents],
@@ -224,7 +231,7 @@ export default function App() {
               ['#receipt', t.nav.receipt],
               ['#audit', t.nav.audit]
             ].map(([href, label]) => (
-              <a key={href} href={href} className="px-2.5 py-1.5 rounded-full hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)] transition whitespace-nowrap shrink-0">
+              <a key={href} href={href} className="px-2 py-1.5 rounded-full hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)] transition whitespace-nowrap shrink-0">
                 {label}
               </a>
             ))}
@@ -428,19 +435,42 @@ export default function App() {
           </div>
         </section>
 
-        {/* FRONT-AND-CENTER SHARE STUDIO (Right after Hero!) */}
+        {/* PERSONA YEARBOOK CHAPTER (Front-and-center right after Hero when profile exists!) */}
+        {report.profile && (
+          <PersonaSection
+            key={`persona-${reportRev}`}
+            report={report}
+            lang={lang}
+            darkMode={darkMode}
+            hideUsd={hideUsd}
+            hideModels={hideModels}
+            hidePersonal={hidePersonal}
+            setHidePersonal={setHidePersonal}
+            onOpenPersonaCard={() => {
+              setStudioViewMode('persona');
+              document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            t={t}
+          />
+        )}
+
+        {/* FRONT-AND-CENTER SHARE STUDIO */}
         <ShareStudio
           key={`studio-${reportRev}`}
           report={report}
           lang={lang}
           styleId={styleId}
           setStyleId={setStyleId}
+          viewMode={studioViewMode}
+          setViewMode={setStudioViewMode}
           cardDark={cardDark}
           setCardDark={setCardDark}
           hideUsd={hideUsd}
           setHideUsd={setHideUsd}
           hideModels={hideModels}
           setHideModels={setHideModels}
+          hidePersonal={hidePersonal}
+          setHidePersonal={setHidePersonal}
           paid={paid}
           setPaid={setPaid}
           roiCurrency={roiCurrency}
@@ -498,6 +528,7 @@ export default function App() {
         lang={lang}
         hideUsd={hideUsd}
         hideModels={hideModels}
+        hidePersonal={hidePersonal}
         handle={handle}
         paidUsd={paidUsd}
       />

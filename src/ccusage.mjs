@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { CCUSAGE_VERSION } from './schema.mjs';
 import { extractDay } from './data.mjs';
+import { classifySafeError } from './signals.mjs';
 
 // Prefer npm's JS entry point next to the running node binary: avoids .cmd/shell
 // quoting issues on Windows (and Node's DEP0190 warning).
@@ -130,8 +131,9 @@ async function scanOneSource(source, { since, until, year, timezone, timeout, se
     assertSafeSource(source);
     const dailyRes = await runCcusageAsync(buildRangeArgs(source, 'daily', { since, until, year, timezone }), { timeout });
     if (!dailyRes.ok) {
-      log(`  · ${source}: skipped (${dailyRes.error})`);
-      return { key: source, source, daily: [], sessions: [], sessionsKnown: false, error: dailyRes.error };
+      const safe = classifySafeError(dailyRes.error);
+      log(`  · ${source}: skipped (${safe.en})`);
+      return { key: source, source, daily: [], sessions: [], sessionsKnown: false, error: safe.category };
     }
     const days = Array.isArray(dailyRes.data.daily) ? dailyRes.data.daily.filter(d => d && typeof d === 'object') : [];
     const tokens = days.reduce((s, d) => s + extractDay(d).total, 0);
@@ -143,14 +145,14 @@ async function scanOneSource(source, { since, until, year, timezone, timeout, se
     if (sessions) {
       const sres = await runCcusageAsync(buildRangeArgs(source, 'session', { since, until, year, timezone }), { timeout });
       if (sres.ok) { sess = Array.isArray(sres.data.sessions) ? sres.data.sessions : []; sessionsKnown = true; }
-      else { log(`  · ${source}: sessions skipped (${sres.error})`); }
+      else { log(`  · ${source}: sessions skipped (${classifySafeError(sres.error).en})`); }
     }
     log(`  ✓ ${source}: ${days.length}d · ${tokens.toLocaleString('en-US')} tokens${sessionsKnown ? ` · ${sess.filter(s => (Number(s && s.totalTokens) || 0) > 0).length} sessions` : ''}`);
     return { key: source, source, daily: days, sessions: sess, sessionsKnown };
   } catch (err) {
-    const msg = err && err.message ? err.message : String(err);
-    log(`  · ${source}: skipped (${msg})`);
-    return { key: source, source, daily: [], sessions: [], sessionsKnown: false, error: msg };
+    const safe = classifySafeError(err);
+    log(`  · ${source}: skipped (${safe.en})`);
+    return { key: source, source, daily: [], sessions: [], sessionsKnown: false, error: safe.category };
   }
 }
 
@@ -159,7 +161,7 @@ async function scanOneSource(source, { since, until, year, timezone, timeout, se
  * Preserves input source ordering in the returned array.
  */
 export async function scanLocal({ year, since, until, timezone, sources, log = () => {}, timeout, sessions = true, concurrency = 4 } = {}) {
-  const list = Array.isArray(sources) ? sources : [];
+  const list = [...new Set(Array.isArray(sources) ? sources : [])];
   for (const s of list) assertSafeSource(s);
   const results = new Array(list.length);
   let cursor = 0;

@@ -5,8 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   VERSION, CCUSAGE_VERSION, TOKEN_RULE, TOKEN_RULE_EN, COST_RULE, COST_RULE_EN, AUDIT_LIMITS, AUDIT_LIMITS_EN, FAMILY_COLORS,
-  modelFamily, pickPersona, buildPunchlines, round2, safeDiv
+  modelFamily, buildPunchlines, round2, safeDiv
 } from '../src/schema.mjs';
+import { buildProfileAndPersona } from '../src/persona.mjs';
 import { buildFirstUse, addDays, diffDays } from '../src/data.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -152,8 +153,14 @@ for (const d of eligible) {
 const TARGET_ACTIVE = 251;
 const ranked = eligible.slice().sort((a, b) => weightsByDate.get(b) - weightsByDate.get(a));
 let active = new Set(ranked.slice(0, TARGET_ACTIVE));
-function ensureActive(d) { if (active.has(d)) return; const sortedByW = [...active].sort((a, b) => weightsByDate.get(a) - weightsByDate.get(b)); active.delete(sortedByW[0]); active.add(d); }
-ensureActive(FIRST_DATE); ensureActive(AS_OF); ensureActive('2026-11-28');
+const pinnedDates = new Set([FIRST_DATE, AS_OF, '2026-11-28', ...AGENT_DEFS.flatMap(d => [d.start, d.end])]);
+function ensureActive(d) {
+  if (active.has(d)) return;
+  const sortedByW = [...active].filter(x => !pinnedDates.has(x)).sort((a, b) => weightsByDate.get(a) - weightsByDate.get(b));
+  active.delete(sortedByW[0]);
+  active.add(d);
+}
+for (const d of pinnedDates) ensureActive(d);
 // make sure every month with tokens has at least 6 active days
 for (let mi = 0; mi < 12; mi++) {
   if (months[mi] <= 0) continue;
@@ -241,11 +248,226 @@ const modelSum = models.reduce((s, m) => s + m.tokens, 0);
 const modelParts = ['fresh', 'cache_read', 'cache_write', 'output'].map(k => models.reduce((s, m) => s + m[k], 0));
 if (modelSum !== TOTAL_TOKENS || modelParts.join() !== [fresh, cache_read, cache_write, output].join()) throw new Error('model components mismatch');
 const cacheShare = round2(cache_read / TOTAL_TOKENS * 100);
-const persona = pickPersona({ agentsCount: agents.length, cacheShare, topShare: agents[0].share_tokens, activeDays: activeDates.length, tokens: TOTAL_TOKENS });
-const punchlines = buildPunchlines({ tokens: TOTAL_TOKENS, cost: totalCost, cacheShare, agentsCount: agents.length, activeDays: activeDates.length, bestStreak: best.days, topAgent: agents[0].name, peakTokens: peakDay.tokens });
-// enrich persona copy for demo (still deterministic, measurable)
+
+// ---------- synthetic deterministic behavioral signals for demo (internally consistent) ----------
+// Exact sum = 22,410 === totals.prompts!
+const demoHourly = [412, 248, 134, 68, 0, 44, 96, 280, 620, 1180, 1490, 1640, 1120, 1290, 1480, 1520, 1410, 1080, 990, 1240, 1510, 1694, 1580, 1284];
+const demoHourlyTotal = demoHourly.reduce((s, v) => s + v, 0);
+if (demoHourlyTotal !== prompts) throw new Error(`demoHourlyTotal ${demoHourlyTotal} != prompts ${prompts}`);
+const demoWeekdayWeights = [0.11, 0.16, 0.16, 0.15, 0.15, 0.17, 0.10];
+// Allocate each hour column across 7 weekdays so column sums equal demoHourly[h] with zero rounding drift!
+const demoWeekdayHourly = Array.from({ length: 7 }, () => Array(24).fill(0));
+for (let h = 0; h < 24; h++) {
+  const col = allocate(demoHourly[h], demoWeekdayWeights);
+  for (let d = 0; d < 7; d++) demoWeekdayHourly[d][h] = col[d];
+}
+const demoLateNight = demoHourly.slice(0, 5).reduce((s, v) => s + v, 0);
+const demoEarlyMorning = demoHourly.slice(5, 9).reduce((s, v) => s + v, 0);
+const demoWeekendEv = demoWeekdayHourly[0].reduce((s, v) => s + v, 0) + demoWeekdayHourly[6].reduce((s, v) => s + v, 0);
+
+// Build perSourceDailyDates so EVERY agent has EXACTLY its declared active_days strictly within [start, end]
+// AND every positive-cost day has at least one paid agent active!
+const demoPerSourceDailyDates = new Map(activeDates.map(d => [d, new Set()]));
+const pickAgentDates = (a, requiredDates = []) => {
+  const inWindow = activeDates.filter(d => d >= a.start && d <= a.end);
+  if (inWindow.length < a.active_days) {
+    throw new Error(`demo agent ${a.key}: window has only ${inWindow.length} activeDates < declared ${a.active_days}`);
+  }
+  const chosen = new Set();
+  if (inWindow.includes(a.start)) chosen.add(a.start);
+  if (inWindow.includes(a.end)) chosen.add(a.end);
+  for (const rd of requiredDates) {
+    if (chosen.size < a.active_days && inWindow.includes(rd)) chosen.add(rd);
+  }
+  const rest = inWindow.filter(d => !chosen.has(d));
+  const need = a.active_days - chosen.size;
+  for (let i = 0; i < need; i++) {
+    const idx = Math.floor((i * rest.length) / need);
+    chosen.add(rest[idx]);
+  }
+  for (const d of chosen) demoPerSourceDailyDates.get(d).add(a.key);
+  return chosen;
+};
+// Place Claude first, then make Codex cover any active day Claude skipped (so EVERY day has a paid agent!)
+const claudeSet = pickAgentDates(agents.find(a => a.key === 'claude'));
+const claudeSkipped = activeDates.filter(d => !claudeSet.has(d));
+pickAgentDates(agents.find(a => a.key === 'codex'), claudeSkipped);
+for (const a of agents) {
+  if (a.key === 'claude' || a.key === 'codex') continue;
+  pickAgentDates(a);
+}
+// Verify invariants: every agent's exact start & end & active_days match, and zero paid-cost days have only $0 OpenCode!
+const paidAgentKeys = new Set(agents.filter(a => a.cost > 0).map(a => a.key));
+for (const d of daily) {
+  const activeHere = demoPerSourceDailyDates.get(d.date);
+  if (d.cost > 0 && ![...activeHere].some(k => paidAgentKeys.has(k))) {
+    throw new Error(`demo day ${d.date} has cost ${d.cost} with no paid agent active`);
+  }
+}
+let demoParallelDays = 0;
+for (const set of demoPerSourceDailyDates.values()) { if (set.size >= 2) demoParallelDays++; }
+const punchlines = buildPunchlines({ tokens: TOTAL_TOKENS, cost: totalCost, cacheShare, agentsCount: agents.length, parallelDays: demoParallelDays, activeDays: activeDates.length, bestStreak: best.days, topAgent: agents[0].name, peakTokens: peakDay.tokens });
+
+const demoSignals = {
+  sqlite_available: true,
+  privacy: { projects_mode: 'anonymized', quotes_included: false, redacted_secrets_count: 0, redacted_paths_count: 0 },
+  sources_scanned: [
+    { key: 'claude', name: 'Claude Code', status: 'sampled', capabilities: ['timestamps', 'sessions', 'messages', 'tools', 'subagents', 'slash_commands', 'projects'], sessions_scanned: 2480, messages_total: 7840, messages_sampled: 2500, truncated: true, note: '合成演示：扫描 2,480 个会话、抽样 2,500/7,840 条用户消息', note_en: 'Synthetic demo: 2,480 sessions, sampled 2,500/7,840 prompts' },
+    { key: 'codex', name: 'Codex', status: 'sampled', capabilities: ['timestamps', 'sessions', 'messages', 'tools', 'subagents', 'slash_commands', 'reasoning_effort', 'projects'], sessions_scanned: 1642, messages_total: 7120, messages_sampled: 2500, truncated: true, note: '合成演示：扫描 1,642 个线程、抽样 2,500/7,120 条用户消息', note_en: 'Synthetic demo: 1,642 threads, sampled 2,500/7,120 prompts' },
+    { key: 'opencode', name: 'OpenCode', status: 'sampled', capabilities: ['timestamps', 'sessions', 'messages', 'tools', 'subagents', 'projects'], sessions_scanned: 1258, messages_total: 5460, messages_sampled: 2500, truncated: true, note: '合成演示：只读 SQLite 扫描 1,258 个会话、抽样 2,500/5,460 条消息', note_en: 'Synthetic demo: read-only SQLite scanned 1,258 sessions, sampled 2,500/5,460 prompts' },
+    { key: 'antigravity', name: 'Antigravity', status: 'scanned', capabilities: ['timestamps', 'sessions', 'messages', 'tools'], sessions_scanned: 286, messages_total: 1180, messages_sampled: 1180, truncated: false, note: '合成演示：286 个会话、1,180 条用户消息', note_en: 'Synthetic demo: 286 sessions, 1,180 prompts' },
+    { key: 'dsh', name: 'DeepSeek Harness', status: 'scanned', capabilities: ['timestamps', 'sessions', 'messages', 'tools', 'projects'], sessions_scanned: 142, messages_total: 690, messages_sampled: 690, truncated: false, note: '合成演示：142 个会话、690 条用户消息', note_en: 'Synthetic demo: 142 sessions, 690 prompts' },
+    { key: 'pi', name: 'Pi', status: 'scanned', capabilities: ['timestamps', 'sessions', 'messages', 'tools'], sessions_scanned: 34, messages_total: 120, messages_sampled: 120, truncated: false, note: '合成演示：34 个会话、120 条用户消息', note_en: 'Synthetic demo: 34 sessions, 120 prompts' }
+  ],
+  rhythm: {
+    hourly: demoHourly,
+    weekday_hourly: demoWeekdayHourly,
+    hourly_events_total: demoHourlyTotal,
+    peak_hour: 21,
+    late_night_share: Math.round((demoLateNight / demoHourlyTotal) * 1000) / 10,
+    early_morning_share: Math.round((demoEarlyMorning / demoHourlyTotal) * 1000) / 10,
+    weekend_events_share: Math.round((demoWeekendEv / demoHourlyTotal) * 1000) / 10,
+    latest_night: '03:18',
+    longest_session_min: 284,
+    median_session_min: 22,
+    long_session_count: 118
+  },
+  collaboration: {
+    messages_total: prompts,
+    messages_analyzed: 9490,
+    avg_chars: 214,
+    median_chars: 46,
+    short_command_share: 26.8,
+    long_spec_share: 9.4,
+    question_share: 30.6,
+    bilingual_en_share: 24.2,
+    signals: {
+      polite: { count: 550, rate: 5.8 },
+      directive: { count: 2050, rate: 21.6 },
+      urgency: { count: 180, rate: 1.9 },
+      correction: { count: 617, rate: 6.5 },
+      verification: { count: 1215, rate: 12.8 },
+      delegation: { count: 484, rate: 5.1 },
+      frustration: { count: 47, rate: 0.5 }
+    },
+    tool_calls_total: tools,
+    tool_sessions_scanned: sessions,
+    top_tools: [
+      { name: 'exec_command', count: 148200, category: 'shell' },
+      { name: 'Bash', count: 84600, category: 'shell' },
+      { name: 'Read', count: 62400, category: 'read_search' },
+      { name: 'apply_patch', count: 39800, category: 'edit_write' },
+      { name: 'Edit', count: 29100, category: 'edit_write' },
+      { name: 'Grep', count: 18400, category: 'read_search' },
+      { name: 'wait_agent', count: 9850, category: 'delegation' },
+      { name: 'update_plan', count: 8855, category: 'planning' }
+    ],
+    tool_categories: [
+      { key: 'shell', label: '终端执行', label_en: 'Shell & Exec', count: 232800, share: 58.0 },
+      { key: 'read_search', label: '读取与检索', label_en: 'Read & Search', count: 80800, share: 20.1 },
+      { key: 'edit_write', label: '代码编辑与写入', label_en: 'Edit & Write', count: 68900, share: 17.2 },
+      { key: 'delegation', label: '子代理与编排', label_en: 'Subagents & Orchestration', count: 9850, share: 2.5 },
+      { key: 'planning', label: '规划与任务管理', label_en: 'Planning & Tasks', count: 8855, share: 2.2 }
+    ],
+    subagents_total: 412,
+    slash_commands_total: 486,
+    top_slash_commands: [
+      { command: '/model', count: 142 },
+      { command: '/new', count: 118 },
+      { command: '/resume', count: 74 },
+      { command: '/compact', count: 68 },
+      { command: '/plan', count: 44 },
+      { command: '/status', count: 40 }
+    ],
+    reasoning_effort: {
+      total: 1642,
+      basis: 'threads',
+      high_share: 74.2,
+      distribution: [
+        { level: 'xhigh', count: 862, share: 52.5 },
+        { level: 'high', count: 356, share: 21.7 },
+        { level: 'medium', count: 246, share: 15.0 },
+        { level: 'low', count: 178, share: 10.8 }
+      ]
+    },
+    quotes: []
+  },
+  focus: {
+    keywords: [
+      { term: '验收', count: 420, category: 'verification' },
+      { term: 'subagent', count: 318, category: 'ai_workflow' },
+      { term: 'test', count: 294, category: 'testing' },
+      { term: 'agent', count: 268, category: 'ai_workflow' },
+      { term: 'git', count: 244, category: 'engineering' },
+      { term: 'api', count: 210, category: 'backend' },
+      { term: '修复', count: 196, category: 'debugging' },
+      { term: 'cache', count: 172, category: 'ai_workflow' },
+      { term: 'react', count: 158, category: 'frontend' },
+      { term: 'python', count: 149, category: 'engineering' }
+    ],
+    domains: [
+      { key: 'ai_agents', label: 'AI Agent 与工作流', label_en: 'AI Agents & Workflows', signals: 980, share: 36.2 },
+      { key: 'testing_qa', label: '测试验收与质量治理', label_en: 'Testing & Verification', signals: 640, share: 23.6 },
+      { key: 'backend_systems', label: '后端与系统工程', label_en: 'Backend & Systems', signals: 510, share: 18.8 },
+      { key: 'frontend_ui', label: '前端与可视化界面', label_en: 'Frontend & UI', signals: 340, share: 12.6 },
+      { key: 'devops_infra', label: '环境运维与跨端工具链', label_en: 'DevOps & Tooling', signals: 238, share: 8.8 }
+    ],
+    languages: [
+      { name: 'TypeScript', count: 1840, share: 34.1 },
+      { name: 'Python', count: 1520, share: 28.2 },
+      { name: 'JavaScript', count: 960, share: 17.8 },
+      { name: 'Markdown', count: 490, share: 9.1 },
+      { name: 'Shell', count: 340, share: 6.3 },
+      { name: 'JSON/YAML', count: 245, share: 4.5 }
+    ],
+    projects_count: 18,
+    projects: [
+      { slot: 'Project A', slot_zh: '项目 A', name: null, domain: 'AI Agents & Workflows', domain_zh: 'AI Agent 与工作流', sessions: 1980, share: 33.9, agents: ['claude', 'codex', 'opencode'] },
+      { slot: 'Project B', slot_zh: '项目 B', name: null, domain: 'Frontend & UI', domain_zh: '前端与可视化界面', sessions: 1260, share: 21.6, agents: ['claude', 'opencode'] },
+      { slot: 'Project C', slot_zh: '项目 C', name: null, domain: 'Backend & Systems', domain_zh: '后端与系统工程', sessions: 940, share: 16.1, agents: ['codex', 'claude'] },
+      { slot: 'Project D', slot_zh: '项目 D', name: null, domain: 'Testing & Verification', domain_zh: '测试验收与质量治理', sessions: 620, share: 10.6, agents: ['codex', 'antigravity'] }
+    ]
+  }
+};
+
+const demoMeta = {
+  brand: 'AgentReceipt', title: `${YEAR} AI 编程年度报告`, title_en: `${YEAR} AI Coding Yearbook`, year: YEAR,
+  period: { kind: 'year', since: `${YEAR}-01-01`, until: AS_OF, span_days: 361, label_zh: `${YEAR} 年度`, label_en: `${YEAR} Year in Review` },
+  lang: 'zh', handle: '', paid: 1200, style: 'bento',
+  generated_at: '2026-12-27 21:45:00 +08:00', as_of: AS_OF,
+  mode: 'demo', timezone: 'Asia/Shanghai', tool_version: VERSION, ccusage_version: CCUSAGE_VERSION,
+  demo_notice: '合成演示数据（非真实个人日志）。所有数字由脚本确定性生成，用于展示报告形态与分享工作室。',
+  disclaimer: '合成演示数据；费用为 API 估算口径，不是实付。'
+};
+const demoTotals = {
+  tokens: TOTAL_TOKENS, cost: totalCost, sessions, active_days: activeDates.length, prompts, tools,
+  peak_day: { date: peakDay.date, tokens: peakDay.tokens, cost: peakDay.cost },
+  peak_month: { month: `${YEAR}-${String(peakMonthIdx + 1).padStart(2, '0')}`, tokens: months[peakMonthIdx], cost: monthCost[peakMonthIdx] },
+  avg_tokens_per_active_day: Math.round(totalTokens / activeDates.length), avg_cost_per_active_day: round2(totalCost / activeDates.length),
+  top_model: topModel.model, top_model_tokens: topModel.tokens, top_model_share: topModel.share,
+  top_agent: agents[0].key, top_agent_name: agents[0].name,
+  best_streak: best, current_streak,
+  fresh, cache_read, cache_write, output, cache_share: cacheShare, unattributed: 0, model_tokens: modelSum, models_count: models.length
+};
+const demoMonthly = { labels: Array.from({ length: 12 }, (_, i) => `${YEAR}-${String(i + 1).padStart(2, '0')}`), tokens_total: months, cost_total: monthCost, by_agent: byAgent };
+const { persona, profile } = buildProfileAndPersona({
+  meta: demoMeta,
+  totals: demoTotals,
+  agents,
+  monthly: demoMonthly,
+  daily,
+  perSourceDailyDates: demoPerSourceDailyDates,
+  signals: demoSignals,
+  profileEnabled: true
+});
+// enrich persona copy for demo (strictly consistent with measured demo stats)
 if (persona.name === '上下文炼金术士') {
-  persona.traits = [`缓存重读：${cacheShare.toFixed(1)}% token 是旧账重读`, `多线编排：${agents.length} 个 Agent 同时开工`, '成本敏感：$0 的 OpenCode 扛下 20.6% 的量', `验证驱动：${activeDates.length} 个活跃日都有记录`];
+  persona.traits = [
+    `缓存重读：${cacheShare.toFixed(1)}% token 是旧账重读`,
+    `多工位轮换：${agents.length} 个 Agent，${profile.rhythm.parallel_agent_days} 天同日多工位（单日最高 ${profile.rhythm.max_agents_same_day} 个）`,
+    '成本敏感：$0 的 OpenCode 扛下 20.6% 的量',
+    `验证驱动：${activeDates.length} 个活跃日都有记录`
+  ];
 }
 const auditSources = [
   { key: 'claude', name: 'Claude Code', status: 'counted', days: 238, tokens: agents[0].tokens, cost: agents[0].cost, note: 'ccusage claude · 2,480 个有用量会话 · 官方 Opus 为主' },
@@ -259,30 +481,13 @@ const auditSources = [
 ];
 
 const R = {
-  meta: {
-    brand: 'AgentReceipt', title: `${YEAR} AI 编程年度报告`, title_en: `${YEAR} AI Coding Yearbook`, year: YEAR,
-    period: { kind: 'year', since: `${YEAR}-01-01`, until: AS_OF, span_days: 361, label_zh: `${YEAR} 年度`, label_en: `${YEAR} Year in Review` },
-    lang: 'zh', handle: '', paid: 1200, style: 'bento',
-    generated_at: '2026-12-27 21:45:00 +08:00', as_of: AS_OF,
-    mode: 'demo', timezone: 'Asia/Shanghai', tool_version: VERSION, ccusage_version: CCUSAGE_VERSION,
-    demo_notice: '合成演示数据（非真实个人日志）。所有数字由脚本确定性生成，用于展示报告形态与分享工作室。',
-    disclaimer: '合成演示数据；费用为 API 估算口径，不是实付。'
-  },
-  totals: {
-    tokens: TOTAL_TOKENS, cost: totalCost, sessions, active_days: activeDates.length, prompts, tools,
-    peak_day: { date: peakDay.date, tokens: peakDay.tokens, cost: peakDay.cost },
-    peak_month: { month: `${YEAR}-${String(peakMonthIdx + 1).padStart(2, '0')}`, tokens: months[peakMonthIdx], cost: monthCost[peakMonthIdx] },
-    avg_tokens_per_active_day: Math.round(totalTokens / activeDates.length), avg_cost_per_active_day: round2(totalCost / activeDates.length),
-    top_model: topModel.model, top_model_tokens: topModel.tokens, top_model_share: topModel.share,
-    top_agent: agents[0].key, top_agent_name: agents[0].name,
-    best_streak: best, current_streak,
-    fresh, cache_read, cache_write, output, cache_share: cacheShare, unattributed: 0, model_tokens: modelSum, models_count: models.length
-  },
+  meta: demoMeta,
+  totals: demoTotals,
   agents, families, models,
-  monthly: { labels: Array.from({ length: 12 }, (_, i) => `${YEAR}-${String(i + 1).padStart(2, '0')}`), tokens_total: months, cost_total: monthCost, by_agent: byAgent },
+  monthly: demoMonthly,
   daily, first_use,
-  superlatives: { longest_gap: longestGap, busiest_weekday: DOW[busiestDow], busiest_weekday_en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][busiestDow], busiest_weekday_note: '按星期几（周一至周日）', peak_cost_day: { date: peakCostDay.date, cost: peakCostDay.cost }, latest_hour: 23, latest_hour_events: 1284, avg_tokens_per_session: Math.round(totalTokens / sessions) },
-  persona, punchlines,
+  superlatives: { longest_gap: longestGap, busiest_weekday: DOW[busiestDow], busiest_weekday_en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][busiestDow], busiest_weekday_note: '按星期几（周一至周日）', peak_cost_day: { date: peakCostDay.date, cost: peakCostDay.cost }, latest_hour: 3, latest_hour_events: demoHourly[3], avg_tokens_per_session: Math.round(totalTokens / sessions) },
+  persona, profile, punchlines,
   audit: {
     token_rule: TOKEN_RULE, token_rule_en: TOKEN_RULE_EN, cost_rule: COST_RULE, cost_rule_en: COST_RULE_EN, sources: auditSources,
     checks: [

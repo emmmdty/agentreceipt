@@ -128,6 +128,7 @@ export function ShareCardCanvas({
   lang = 'zh',
   hideUsd = false,
   hideModels = false,
+  hidePersonal = true,
   handle = '',
   paidUsd = 0,
   customHeadline = '',
@@ -160,12 +161,38 @@ export function ShareCardCanvas({
   const activeHeadline = safeCustomHeadline || safePunchline;
 
   const personaName = isEn ? (R.persona?.en || R.persona?.name || 'BUILDER') : (R.persona?.name || '稳健建造者');
+  const personaBadge = isEn ? (R.persona?.badge_en || R.persona?.badge || '') : (R.persona?.badge || '');
   const personaTag = redactText(
     isEn ? (R.persona?.tagline_en || R.persona?.tagline || '') : (R.persona?.tagline || ''),
     redactOpts
   );
   const personaTraits = (isEn ? (R.persona?.traits_en || R.persona?.traits || []) : (R.persona?.traits || []))
     .map(t => redactText(t, redactOpts));
+  const personaEvidence = Array.isArray(R.persona?.evidence)
+    ? R.persona.evidence.slice(0, 4).map(ev => ({
+      key: ev.key,
+      label: isEn ? (ev.label_en || ev.label) : ev.label,
+      value: redactText(ev.value, redactOpts),
+      detail: redactText(isEn ? (ev.detail_en || ev.detail) : ev.detail, redactOpts)
+    }))
+    : [];
+  const personaSecondary = R.persona?.secondary
+    ? {
+      name: isEn ? (R.persona.secondary.en || R.persona.secondary.name) : R.persona.secondary.name,
+      reason: redactText(isEn ? (R.persona.secondary.reason_en || R.persona.secondary.reason) : R.persona.secondary.reason, redactOpts)
+    }
+    : null;
+  const rhythmPeakHour = R.profile?.rhythm?.peak_hour;
+  const rhythmChrono = isEn ? R.profile?.rhythm?.chronotype_label_en : R.profile?.rhythm?.chronotype_label;
+  const styleTagPills = Array.isArray(R.profile?.collaboration?.style_tags)
+    ? R.profile.collaboration.style_tags.slice(0, 3).map(st => isEn ? (st.label_en || st.label) : st.label).filter(Boolean)
+    : [];
+  const focusKeywordPills = Array.isArray(R.profile?.focus?.keywords)
+    ? R.profile.focus.keywords.slice(0, 4)
+      .map(kw => redactText(kw?.term || '', redactOpts).trim())
+      .filter(k => k && k !== '••••' && k !== '主力模型' && k !== 'Top Model')
+    : [];
+  void hidePersonal; // Cards never render raw quotes or real project names
   const scaleItems = lifeScale(T.tokens, T.cost, lang, { hideUsd });
   const autoCoverTitle = safeCustomHeadline || (isEn
     ? `${R.agents.length} AI Agents. ${fmtTok(T.tokens, 'en')} Tokens.`
@@ -427,26 +454,295 @@ export function ShareCardCanvas({
     }
 
     if (slide === 'persona') {
-      return (
-        <div className="flex flex-col justify-between h-full">
-          <div>
-            <div style={{ color: accent, fontFamily: mono }} className="text-[24px] tracking-[0.16em] uppercase">07 / {isEn ? 'CODING ARCHETYPE' : 'AI 编程人格'}</div>
-            <div style={{ color: ink, fontFamily: 'var(--font-sans)' }} className="text-[78px] font-extrabold tracking-tight mt-4 leading-tight">{personaName}</div>
-            <div style={{ color: accent, fontFamily: mono }} className="text-[22px] tracking-[0.16em] uppercase mt-2">
-              {isEn ? `${periodLabel} · ${R.agents.length} AGENTS · ${T.active_days}D ACTIVE` : R.persona?.en}
+      const hasEvidence = personaEvidence.length > 0;
+      const rhythmChips = [
+        rhythmPeakHour != null ? `${isEn ? 'PEAK' : '峰值'} ${String(rhythmPeakHour).padStart(2, '0')}:00` : null,
+        rhythmChrono || null,
+        R.profile?.rhythm?.parallel_agent_days > 0
+          ? (isEn ? `${R.profile.rhythm.parallel_agent_days}d multi-agent` : `${R.profile.rhythm.parallel_agent_days}天多工位`)
+          : null,
+        ...styleTagPills.slice(0, 2)
+      ].filter(Boolean).slice(0, 4);
+
+      if (isWide) {
+        return (
+          <div className="grid grid-cols-12 gap-7 h-full items-center">
+            <div className="col-span-6 flex flex-col justify-between h-full py-1">
+              <div>
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <span style={{ color: accent, fontFamily: mono }} className="text-[19px] font-bold tracking-[0.14em] uppercase">
+                    07 / {isEn ? 'CODING ARCHETYPE' : 'AI 协作人格'}
+                  </span>
+                  {personaBadge && (
+                    <span style={{ background: panelBg, border: `1px solid ${accent}`, color: accent, fontFamily: mono }} className="rounded-full px-3 py-0.5 text-[15px] font-bold">
+                      {personaBadge}
+                    </span>
+                  )}
+                </div>
+                <div style={{ color: ink, fontFamily: styleId === 'editorial' ? 'var(--font-serif)' : 'var(--font-sans)' }} className="text-[54px] font-extrabold tracking-tight mt-2.5 leading-[1.06]">
+                  {personaName}
+                </div>
+                {!isEn && R.persona?.en && (
+                  <div style={{ color: accent, fontFamily: mono }} className="text-[17px] tracking-[0.14em] uppercase mt-1.5">
+                    {R.persona.en}
+                  </div>
+                )}
+                {personaSecondary && (
+                  <div style={{ color: muted, fontFamily: mono }} className="text-[17px] mt-2 truncate">
+                    {isEn ? 'SECONDARY:' : '次原型：'} <strong style={{ color: ink }}>{personaSecondary.name}</strong>
+                  </div>
+                )}
+              </div>
+
+              <div style={{ color: muted, fontFamily: 'var(--font-sans)', ...prettyText }} className="text-[23px] leading-snug my-3">
+                “{personaTag}”
+              </div>
+
+              {(rhythmChips.length > 0 || focusKeywordPills.length > 0) && (
+                <div className="flex flex-wrap gap-2">
+                  {rhythmChips.map(ch => (
+                    <span key={ch} style={{ background: panelBg, border: `1px solid ${borderCol}`, color: ink, fontFamily: mono }} className="rounded-full px-3.5 py-1 text-[16px] font-semibold whitespace-nowrap">
+                      {ch}
+                    </span>
+                  ))}
+                  {focusKeywordPills.slice(0, 3).map(kw => (
+                    <span key={kw} style={{ background: panelBg, border: `1px solid ${accent}`, color: accent, fontFamily: mono }} className="rounded-full px-3 py-1 text-[15px] font-bold whitespace-nowrap">
+                      #{kw}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="col-span-6 grid grid-cols-2 gap-4 content-center">
+              {hasEvidence ? (
+                personaEvidence.slice(0, 4).map(ev => (
+                  <div key={ev.key} style={{ background: panelBg, border: `1.5px solid ${borderCol}` }} className="rounded-2xl p-5 flex flex-col justify-between gap-1.5">
+                    <div style={{ color: muted, fontFamily: mono }} className="text-[16px] uppercase tracking-wider truncate">{ev.label}</div>
+                    <div style={{ color: accent, fontFamily: mono }} className="text-[36px] font-black leading-none tracking-tight whitespace-nowrap">{ev.value}</div>
+                    <div style={{ color: ink, fontFamily: 'var(--font-sans)' }} className="text-[18px] leading-snug line-clamp-2">{ev.detail}</div>
+                  </div>
+                ))
+              ) : (
+                personaTraits.slice(0, 4).map((tr, i) => (
+                  <div key={i} style={{ background: panelBg, border: `1.5px solid ${borderCol}` }} className="rounded-2xl p-5 flex items-start gap-2.5">
+                    <span style={{ color: accent, fontFamily: mono }} className="text-[20px] font-bold">0{i + 1}</span>
+                    <span style={{ color: ink, fontFamily: 'var(--font-sans)' }} className="text-[20px] leading-snug font-medium">{tr}</span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
-          <div style={{ color: muted, fontFamily: 'var(--font-sans)', ...prettyText }} className="text-[31px] leading-relaxed my-6">
-            “{personaTag}”
-          </div>
-          <div className="grid grid-cols-2 gap-5">
-            {personaTraits.slice(0, 4).map((tr, i) => (
-              <div key={i} style={{ background: panelBg, border: `1.5px solid ${borderCol}` }} className="rounded-2xl p-6 flex items-start gap-3">
-                <span style={{ color: accent, fontFamily: mono }} className="text-[24px] font-bold">0{i + 1}</span>
-                <span style={{ color: ink, fontFamily: 'var(--font-sans)' }} className="text-[24px] leading-snug font-medium">{tr}</span>
+        );
+      }
+
+      if (isSquare) {
+        return (
+          <div className="flex flex-col justify-between h-full gap-4">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span style={{ color: accent, fontFamily: mono }} className="text-[18px] font-bold tracking-[0.14em] uppercase">
+                  07 / {isEn ? 'CODING ARCHETYPE' : 'AI 协作人格'}
+                </span>
+                {personaBadge && (
+                  <span style={{ background: panelBg, border: `1px solid ${accent}`, color: accent, fontFamily: mono }} className="rounded-full px-3.5 py-0.5 text-[15px] font-bold">
+                    {personaBadge}
+                  </span>
+                )}
               </div>
-            ))}
+              <div style={{ color: ink, fontFamily: styleId === 'editorial' ? 'var(--font-serif)' : 'var(--font-sans)' }} className="text-[56px] font-extrabold tracking-tight mt-2 leading-[1.08]">
+                {personaName}
+              </div>
+              {personaSecondary && (
+                <div style={{ color: muted, fontFamily: mono }} className="text-[17px] mt-1.5 truncate">
+                  {isEn ? 'SECONDARY:' : '次原型：'} <strong style={{ color: ink }}>{personaSecondary.name}</strong> · {personaSecondary.reason}
+                </div>
+              )}
+              <div style={{ color: muted, fontFamily: 'var(--font-sans)', ...prettyText }} className="text-[22px] leading-snug mt-3">
+                “{personaTag}”
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3.5">
+              {hasEvidence ? (
+                personaEvidence.slice(0, 4).map(ev => (
+                  <div key={ev.key} style={{ background: panelBg, border: `1.5px solid ${borderCol}` }} className="rounded-2xl p-4 space-y-1">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span style={{ color: muted, fontFamily: mono }} className="text-[15px] uppercase tracking-wider truncate">{ev.label}</span>
+                      <span style={{ color: accent, fontFamily: mono }} className="text-[28px] font-black leading-none whitespace-nowrap">{ev.value}</span>
+                    </div>
+                    <div style={{ color: ink, fontFamily: 'var(--font-sans)' }} className="text-[17px] leading-snug line-clamp-2">{ev.detail}</div>
+                  </div>
+                ))
+              ) : (
+                personaTraits.slice(0, 4).map((tr, i) => (
+                  <div key={i} style={{ background: panelBg, border: `1.5px solid ${borderCol}` }} className="rounded-2xl p-4 flex items-start gap-2.5">
+                    <span style={{ color: accent, fontFamily: mono }} className="text-[19px] font-bold">0{i + 1}</span>
+                    <span style={{ color: ink, fontFamily: 'var(--font-sans)' }} className="text-[19px] leading-snug font-medium">{tr}</span>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {(rhythmChips.length > 0 || focusKeywordPills.length > 0) && (
+              <div className="flex flex-wrap gap-2">
+                {rhythmChips.slice(0, 3).map(ch => (
+                  <span key={ch} style={{ background: panelBg, border: `1px solid ${borderCol}`, color: ink, fontFamily: mono }} className="rounded-full px-3 py-1 text-[16px] font-semibold">
+                    {ch}
+                  </span>
+                ))}
+                {focusKeywordPills.slice(0, 3).map(kw => (
+                  <span key={kw} style={{ background: panelBg, border: `1px solid ${accent}`, color: accent, fontFamily: mono }} className="rounded-full px-3 py-1 text-[15px] font-bold">
+                    #{kw}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
+        );
+      }
+
+      const hourlyArr = Array.isArray(R.profile?.rhythm?.hourly) && R.profile.rhythm.hourly.length === 24
+        ? R.profile.rhythm.hourly
+        : null;
+      const hourlyMax = hourlyArr ? Math.max(1, ...hourlyArr) : 1;
+      const topScores = Array.isArray(R.persona?.scores) ? R.persona.scores.slice(0, 3) : [];
+
+      return (
+        <div className="flex flex-col justify-between h-full gap-5">
+          <div className="space-y-4">
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <div style={{ color: accent, fontFamily: mono }} className="text-[22px] font-bold tracking-[0.16em] uppercase">
+                  07 / {isEn ? 'CODING ARCHETYPE' : 'AI 协作人格'}
+                </div>
+                {personaBadge && (
+                  <span style={{ background: panelBg, border: `1.5px solid ${accent}`, color: accent, fontFamily: mono }} className="rounded-full px-4 py-1 text-[18px] font-bold whitespace-nowrap">
+                    {personaBadge}
+                  </span>
+                )}
+              </div>
+              <div style={{ color: ink, fontFamily: styleId === 'editorial' ? 'var(--font-serif)' : 'var(--font-sans)' }} className="text-[68px] font-extrabold tracking-tight mt-2.5 leading-[1.06]">
+                {personaName}
+              </div>
+              <div style={{ color: accent, fontFamily: mono }} className="text-[19px] tracking-[0.15em] uppercase mt-1.5">
+                {isEn ? `${periodLabel} · ${R.agents.length} AGENTS · ${T.active_days}D ACTIVE` : R.persona?.en}
+              </div>
+              {personaSecondary && (
+                <div style={{ background: panelBg, border: `1px solid ${borderCol}`, color: muted, fontFamily: mono }} className="inline-flex items-center gap-2 rounded-full px-4 py-1 text-[17px] mt-2.5 max-w-full">
+                  <span>{isEn ? 'SECONDARY' : '次原型'}</span>
+                  <strong style={{ color: ink }} className="truncate">{personaSecondary.name}</strong>
+                </div>
+              )}
+            </div>
+
+            <div style={{ color: muted, fontFamily: 'var(--font-sans)', ...prettyText }} className="text-[27px] leading-snug">
+              “{personaTag}”
+            </div>
+          </div>
+
+          {/* Mid-band visual anchor: 24h rhythm sparkline (or archetype score meters) to balance 3:4 & 9:16 cards */}
+          {hourlyArr ? (
+            <div style={{ background: panelBg, border: `1.5px solid ${borderCol}` }} className="rounded-2xl px-6 py-4 space-y-2.5">
+              <div style={{ color: muted, fontFamily: mono }} className="text-[16px] uppercase tracking-[0.14em] flex items-center justify-between gap-2">
+                <span>{isEn ? '24H RHYTHM PULSE' : '24 小时活跃节奏'}</span>
+                <span style={{ color: ink }} className="font-semibold">
+                  {rhythmPeakHour != null ? `${isEn ? 'PEAK' : '峰值'} ${String(rhythmPeakHour).padStart(2, '0')}:00` : ''}
+                  {rhythmChrono ? ` · ${rhythmChrono}` : ''}
+                </span>
+              </div>
+              <div className="flex items-end gap-1.5 h-[54px] pt-1">
+                {hourlyArr.map((v, h) => {
+                  const pctH = v > 0 ? Math.max(12, Math.round((v / hourlyMax) * 100)) : 6;
+                  const isPeak = h === rhythmPeakHour;
+                  const isLate = h >= 0 && h <= 4;
+                  const barCol = isPeak ? accent : (v > 0 ? (isLate ? '#6366f1' : muted) : borderCol);
+                  return (
+                    <div key={h} className="flex-1 h-full flex items-end">
+                      <div
+                        style={{
+                          height: `${pctH}%`,
+                          background: barCol,
+                          opacity: isPeak ? 1 : (v > 0 ? 0.65 : 0.45)
+                        }}
+                        className="w-full rounded-t-[3px]"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+              <div style={{ color: muted, fontFamily: mono }} className="flex justify-between text-[14px]">
+                <span>00:00</span>
+                <span>06:00</span>
+                <span>12:00</span>
+                <span>18:00</span>
+                <span>23:00</span>
+              </div>
+            </div>
+          ) : topScores.length > 0 ? (
+            <div style={{ background: panelBg, border: `1.5px solid ${borderCol}` }} className="rounded-2xl px-6 py-4 space-y-2.5">
+              <div style={{ color: muted, fontFamily: mono }} className="text-[16px] uppercase tracking-[0.14em]">
+                {isEn ? 'ARCHETYPE MATCH SCORES' : '原型匹配得分'}
+              </div>
+              <div className="space-y-2">
+                {topScores.map((sc, idx) => (
+                  <div key={sc.id || idx} className="flex items-center gap-3">
+                    <span style={{ color: ink, fontFamily: 'var(--font-sans)' }} className="text-[18px] font-semibold w-[220px] truncate">
+                      {isEn ? (sc.en || sc.name) : sc.name}
+                    </span>
+                    <div style={{ background: borderCol }} className="flex-1 h-2.5 rounded-full overflow-hidden">
+                      <div style={{ width: `${Math.max(6, Math.min(100, Number(sc.score) || 0))}%`, background: idx === 0 ? accent : muted }} className="h-full rounded-full" />
+                    </div>
+                    <span style={{ color: idx === 0 ? accent : muted, fontFamily: mono }} className="text-[17px] font-bold w-[44px] text-right">
+                      {Math.round(Number(sc.score) || 0)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          <div className="grid grid-cols-2 gap-3.5">
+            {hasEvidence ? (
+              personaEvidence.slice(0, 4).map(ev => (
+                <div key={ev.key} style={{ background: panelBg, border: `1.5px solid ${borderCol}` }} className="rounded-2xl p-5 space-y-1.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span style={{ color: muted, fontFamily: mono }} className="text-[16px] uppercase tracking-wider truncate">{ev.label}</span>
+                    <span style={{ color: accent, fontFamily: mono }} className="text-[36px] font-black leading-none whitespace-nowrap">{ev.value}</span>
+                  </div>
+                  <div style={{ color: ink, fontFamily: 'var(--font-sans)' }} className="text-[20px] leading-snug font-medium line-clamp-2">{ev.detail}</div>
+                </div>
+              ))
+            ) : (
+              personaTraits.slice(0, 4).map((tr, i) => (
+                <div key={i} style={{ background: panelBg, border: `1.5px solid ${borderCol}` }} className="rounded-2xl p-5 flex items-start gap-3">
+                  <span style={{ color: accent, fontFamily: mono }} className="text-[21px] font-bold">0{i + 1}</span>
+                  <span style={{ color: ink, fontFamily: 'var(--font-sans)' }} className="text-[21px] leading-snug font-medium">{tr}</span>
+                </div>
+              ))
+            )}
+          </div>
+
+          {(rhythmChips.length > 0 || focusKeywordPills.length > 0) && (
+            <div style={{ background: panelBg, border: `1.5px solid ${borderCol}` }} className="rounded-2xl px-6 py-4 space-y-2.5">
+              <div style={{ color: muted, fontFamily: mono }} className="text-[16px] uppercase tracking-[0.14em] flex justify-between">
+                <span>{isEn ? 'RHYTHM & FOCUS FINGERPRINT' : '作息与关键词指纹'}</span>
+                <span>{tokDisplay} · {T.active_days}{dayUnit}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {rhythmChips.map(ch => (
+                  <span key={ch} style={{ border: `1px solid ${borderCol}`, color: ink, fontFamily: mono }} className="rounded-full px-3.5 py-1 text-[17px] font-semibold">
+                    {ch}
+                  </span>
+                ))}
+                {focusKeywordPills.slice(0, 4).map(kw => (
+                  <span key={kw} style={{ border: `1px solid ${accent}`, color: accent, fontFamily: mono }} className="rounded-full px-3.5 py-1 text-[16px] font-bold">
+                    #{kw}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       );
     }
@@ -468,19 +764,19 @@ export function ShareCardCanvas({
       return (
         <div
           style={{ width: `${width}px`, height: `${height}px`, background: backdrop, fontFamily: 'var(--font-mono)' }}
-          className="relative flex flex-col items-center justify-center p-10 select-none overflow-hidden"
+          className={`relative flex flex-col items-center justify-center select-none overflow-hidden ${dense ? 'p-6' : 'p-10'}`}
         >
-          <div style={{ width: receiptWidth, filter: 'drop-shadow(0 28px 45px rgba(0,0,0,0.22))' }} className="flex flex-col h-full">
+          <div style={{ width: isWide ? '1380px' : (isSquare ? '960px' : receiptWidth), filter: 'drop-shadow(0 28px 45px rgba(0,0,0,0.22))' }} className="flex flex-col h-full">
             <div className="receipt-zig-top w-full shrink-0" />
-            <div className="bg-[#fbfaf6] text-[#141413] px-11 py-7 paper-grain flex-1 flex flex-col justify-between overflow-hidden">
-              <div className="border-b-2 border-dashed border-[#141413]/25 pb-4 flex justify-between items-center text-[19px] text-[#57534e]">
+            <div className={`bg-[#fbfaf6] text-[#141413] paper-grain flex-1 flex flex-col justify-between overflow-hidden ${dense ? 'px-9 py-5' : 'px-11 py-7'}`}>
+              <div className="border-b-2 border-dashed border-[#141413]/25 pb-3 flex justify-between items-center text-[18px] text-[#57534e] shrink-0">
                 <span className="font-bold text-[#141413]">AGENTRECEIPT POS</span>
                 <span>{displayHandle || periodLabel}</span>
               </div>
-              <div className="flex-1 py-5">
+              <div className="flex-1 py-4 min-h-0">
                 {renderSlideBody({ ink: '#141413', muted: '#57534e', accent: '#059669', panelBg: 'rgba(20,20,19,0.035)', borderCol: 'rgba(20,20,19,0.16)', mono: 'var(--font-mono)' })}
               </div>
-              <div className="border-t-2 border-dashed border-[#141413]/25 pt-4 flex justify-between text-[16px] text-[#78716c] uppercase">
+              <div className="border-t-2 border-dashed border-[#141413]/25 pt-3 flex justify-between text-[16px] text-[#78716c] uppercase shrink-0">
                 <span>{stampText}</span>
                 <span>{periodRange}</span>
               </div>
@@ -561,9 +857,13 @@ export function ShareCardCanvas({
                   <span>{roiVal.toFixed(1)}× VALUE</span>
                 </div>
               )}
-              <div className={`flex justify-between text-[#57534e] ${dense ? 'text-[17px]' : 'text-[20px] pt-1'}`}>
-                <span className="truncate max-w-[65%]">TOP MODEL: {topModelName}</span>
+              <div className={`flex justify-between text-[#57534e] ${dense ? 'text-[16px]' : 'text-[19px] pt-1'}`}>
+                <span className="truncate max-w-[60%]">TOP MODEL: {topModelName}</span>
                 <span className="shrink-0">STREAK: {T.best_streak?.days || 0}{dayUnit}</span>
+              </div>
+              <div className={`flex justify-between text-[#059669] font-bold ${dense ? 'text-[16px]' : 'text-[19px]'}`}>
+                <span className="truncate max-w-[64%]">PERSONA: {personaName}</span>
+                <span className="shrink-0">{rhythmPeakHour != null ? `PEAK ${String(rhythmPeakHour).padStart(2, '0')}:00` : `${R.agents.length} AGENTS`}</span>
               </div>
             </div>
 
@@ -605,16 +905,17 @@ export function ShareCardCanvas({
       : ['#e5dfd2', '#fed7aa', '#fb923c', '#ea580c', '#9a3412'];
 
     if (slide !== 'hero') {
+      const compactPad = isWide || isSquare;
       return (
-        <div style={{ width: `${width}px`, height: `${height}px`, background: bg }} className="p-14 flex flex-col justify-between paper-grain select-none overflow-hidden">
-          <div style={{ borderBottom: `2px solid ${ink}` }} className="pb-4 flex justify-between items-center font-mono text-[20px] tracking-[0.16em] uppercase">
+        <div style={{ width: `${width}px`, height: `${height}px`, background: bg }} className={`${compactPad ? 'p-9' : 'p-14'} flex flex-col justify-between paper-grain select-none overflow-hidden`}>
+          <div style={{ borderBottom: `2px solid ${ink}` }} className="pb-3 flex justify-between items-center font-mono text-[19px] tracking-[0.16em] uppercase shrink-0">
             <span style={{ color: ink }} className="font-bold">AGENTRECEIPT / ISSUE {R.meta.year}</span>
             <span style={{ color: muted }}>{displayHandle || periodLabel}</span>
           </div>
-          <div className="flex-1 py-8">
+          <div className={`flex-1 min-h-0 ${compactPad ? 'py-5' : 'py-8'}`}>
             {renderSlideBody({ ink, muted, accent, panelBg: panel, borderCol: border, mono: 'var(--font-mono)' })}
           </div>
-          <div style={{ borderTop: `1.5px solid ${border}`, color: muted }} className="pt-4 flex justify-between font-mono text-[18px] tracking-widest uppercase">
+          <div style={{ borderTop: `1.5px solid ${border}`, color: muted }} className="pt-3 flex justify-between font-mono text-[17px] tracking-widest uppercase shrink-0">
             <span>{stampText}</span>
             <span>{periodRange}</span>
           </div>
@@ -800,17 +1101,18 @@ export function ShareCardCanvas({
     const border = cardDark ? 'rgba(148,163,184,0.22)' : '#e2e8f0';
 
     if (slide !== 'hero') {
+      const compactPad = isWide || isSquare;
       return (
-        <div style={{ width: `${width}px`, height: `${height}px`, background: outerBg }} className="p-12 flex items-center justify-center select-none overflow-hidden">
-          <div style={{ background: cardBg, border: `1.5px solid ${border}` }} className="w-full h-full rounded-[36px] p-12 flex flex-col justify-between shadow-2xl">
-            <div className="flex justify-between items-center font-mono text-[20px] tracking-[0.16em] uppercase" style={{ color: accent }}>
+        <div style={{ width: `${width}px`, height: `${height}px`, background: outerBg }} className={`${compactPad ? 'p-8' : 'p-12'} flex items-center justify-center select-none overflow-hidden`}>
+          <div style={{ background: cardBg, border: `1.5px solid ${border}` }} className={`w-full h-full rounded-[36px] ${compactPad ? 'p-9' : 'p-12'} flex flex-col justify-between shadow-2xl overflow-hidden`}>
+            <div className="flex justify-between items-center font-mono text-[19px] tracking-[0.16em] uppercase shrink-0" style={{ color: accent }}>
               <span>✈ AGENTRECEIPT PASS · {periodLabel}</span>
               <span style={{ color: muted }}>{displayHandle || `DAY ${R.first_use?.day_number || T.active_days}`}</span>
             </div>
-            <div className="flex-1 py-8">
+            <div className={`flex-1 min-h-0 ${compactPad ? 'py-5' : 'py-8'}`}>
               {renderSlideBody({ ink, muted, accent, panelBg: cardDark ? 'rgba(255,255,255,0.04)' : '#f8fafc', borderCol: border, mono: 'var(--font-mono)' })}
             </div>
-            <div className="flex justify-between items-center font-mono text-[18px]" style={{ color: muted }}>
+            <div className="flex justify-between items-center font-mono text-[17px] shrink-0" style={{ color: muted }}>
               <span>{stampText}</span>
               <span>{periodRange}</span>
             </div>
@@ -954,16 +1256,17 @@ export function ShareCardCanvas({
     const sparkline = monthlyBars.map(v => blocks[Math.min(7, Math.floor((v / maxM) * 7.99))]).join(' ');
 
     if (slide !== 'hero') {
+      const compactPad = isWide || isSquare;
       return (
-        <div style={{ width: `${width}px`, height: `${height}px`, background: bg, fontFamily: 'var(--font-mono)' }} className="p-12 flex flex-col justify-between crt-scanlines select-none overflow-hidden">
-          <div style={{ borderBottom: `1.5px solid ${border}` }} className="pb-4 flex justify-between items-center text-[20px]">
+        <div style={{ width: `${width}px`, height: `${height}px`, background: bg, fontFamily: 'var(--font-mono)' }} className={`${compactPad ? 'p-8' : 'p-12'} flex flex-col justify-between crt-scanlines select-none overflow-hidden`}>
+          <div style={{ borderBottom: `1.5px solid ${border}` }} className="pb-3 flex justify-between items-center text-[19px] shrink-0">
             <span style={{ color: accent }}>AGENTRECEIPT // {slide.toUpperCase()}</span>
             <span style={{ color: amber }}>{displayHandle || periodLabel}</span>
           </div>
-          <div className="flex-1 py-7">
+          <div className={`flex-1 min-h-0 ${compactPad ? 'py-5' : 'py-7'}`}>
             {renderSlideBody({ ink, muted: '#86efac', accent, panelBg: panel, borderCol: border, mono: 'var(--font-mono)' })}
           </div>
-          <div style={{ borderTop: `1.5px solid ${border}`, color: '#4ade80' }} className="pt-4 flex justify-between text-[18px]">
+          <div style={{ borderTop: `1.5px solid ${border}`, color: '#4ade80' }} className="pt-3 flex justify-between text-[17px] shrink-0">
             <span>[OK] {stampText}</span>
             <span>{periodRange}</span>
           </div>
@@ -1069,9 +1372,10 @@ export function ShareCardCanvas({
     : ['#ece9e0', '#a7f3d0', '#34d399', '#059669', '#065f46'];
 
   if (slide !== 'hero') {
+    const compactPad = isWide || isSquare;
     return (
-      <div style={{ width: `${width}px`, height: `${height}px`, background: bg, color: ink }} className="p-14 flex flex-col justify-between select-none overflow-hidden">
-        <div className="flex items-center justify-between">
+      <div style={{ width: `${width}px`, height: `${height}px`, background: bg, color: ink }} className={`${compactPad ? 'p-9' : 'p-14'} flex flex-col justify-between select-none overflow-hidden`}>
+        <div className="flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div style={{ background: accent, color: cardDark ? '#052e21' : '#ffffff' }} className="w-11 h-11 rounded-xl font-mono font-extrabold text-[20px] flex items-center justify-center">AR</div>
             <span className="font-mono text-[22px] font-bold tracking-wider">AGENTRECEIPT</span>
@@ -1080,10 +1384,10 @@ export function ShareCardCanvas({
             {displayHandle || periodLabel}
           </span>
         </div>
-        <div className="flex-1 py-7">
+        <div className={`flex-1 min-h-0 ${compactPad ? 'py-5' : 'py-7'}`}>
           {renderSlideBody({ ink, muted, accent, panelBg: tileBg, borderCol: border, mono: 'var(--font-mono)' })}
         </div>
-        <div className="flex justify-between items-center font-mono text-[18px]" style={{ color: muted }}>
+        <div className="flex justify-between items-center font-mono text-[17px] shrink-0" style={{ color: muted }}>
           <span>{stampText}</span>
           <span>{periodRange}</span>
         </div>

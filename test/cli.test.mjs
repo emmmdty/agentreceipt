@@ -14,6 +14,7 @@ test('CLI --version and --help', () => {
   assert.equal(v.status, 0); assert.match(v.stdout.trim(), /^\d+\.\d+\.\d+$/);
   const h = spawnSync(process.execPath, [bin, '--help'], { encoding: 'utf8' });
   assert.equal(h.status, 0); assert.match(h.stdout, /Usage:/); assert.match(h.stdout, /--demo/);
+  assert.match(h.stdout, /--no-profile/); assert.match(h.stdout, /--include-projects/); assert.match(h.stdout, /--include-quotes/);
 });
 
 test('CLI --demo renders HTML and writes report JSON', () => {
@@ -100,4 +101,12 @@ test('CLI --input renders a custom report JSON (including minimal JSON without f
   const r2 = spawnSync(process.execPath, [bin, '--input', minimalPath, '--no-open', '--out', outMin], { encoding: 'utf8' });
   assert.equal(r2.status, 0, r2.stderr);
   assert.ok(fs.existsSync(outMin));
+});
+
+test('CLI deduplicates --source list and accepts --no-profile / --include-projects / --include-quotes with --demo', () => {
+  const out = path.join(tmp, 'demo-flags.json');
+  const r = spawnSync(process.execPath, [bin, '--demo', '--no-profile', '--include-projects', '--include-quotes', '--source', 'claude,claude,codex', '--json', '--out', out], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const data = JSON.parse(fs.readFileSync(out, 'utf8'));
+  assert.equal(data.meta.mode, 'demo');
 });

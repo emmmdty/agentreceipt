@@ -1,6 +1,6 @@
 {
   "name": "agentreceipt",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "AgentReceipt — AI coding yearbook & receipt studio with verifiable local logs. Multi-style Bento/Receipt/Editorial cards, 365-day heatmap, XHS 3:4 & X 16:9 exports.",
   "type": "module",
   "bin": {
