@@ -2,6 +2,32 @@
 
 All notable changes to AgentReceipt. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] — 2026-12-29
+
+Complete product, visual, and publishing overhaul — **3 cohesive editorial themes**, **full-format image & 12-second video export**, and cleaner quantified persona scoring (still **0 runtime dependencies**, **100% offline**, and fully backward compatible with legacy `--style` presets and v0.2/v0.3 JSON).
+
+### Added
+- **3 cohesive visual themes across web report + every export (`monograph`, `atlas`, `zine`)**:
+  - **Monograph (印刷专刊, default)** — Warm archival paper, editorial serif headlines, Swiss hairline rules, vermilion accent.
+  - **Celestial Atlas (复古天文图录)** — Archival parchment paper, Prussian-blue serif typography, brass-gold hairlines, and an orbital SVG hero diagram showing your agent constellation.
+  - **Zine Cutout (粗野剪贴报)** — Riso-yellow print zine aesthetic, cobalt-violet display framing, crisp black offset shadows, and bold graphic badges.
+  - Instant live switching across all 3 themes × Light/Dark × EN/ZH; legacy `--style` values (`bento`, `receipt`, `editorial`, `boarding`, `terminal`) map cleanly onto the 3 cohesive themes for backward compatibility.
+- **5-tab Full-Format Publishing Studio (`web/src/components/ShareStudio.jsx`, `web/src/lib/motionReel.js`)**:
+  - **Vertical (3:4 & 9:16)** — Cover, Heatmap, Agents, Rhythm, Persona, and 80mm Thermal Receipt cards at 2× Retina PNG + clipboard copy.
+  - **Landscape (16:9)** — 2560×1440px X / YouTube / Bilibili / README header card.
+  - **Single Long-Scroll PNG** — Full annual infographic poster in one seamless 1080px-wide image.
+  - **6-Slide Carousel ZIP** — Pure-JS store-method ZIP bundle of 6 curated 3:4 slides ready for Xiaohongshu / Instagram / LinkedIn carousels.
+  - **True 12-Second 4-Act Motion Video (9:16 & 16:9)** — Native Canvas 4-act animated reel (Cover → Annual Scale → Agent Roster → Persona Verdict) recorded client-side as H.264 `.mp4` (or `.webm` fallback) with zero server uploads.
+- **Full 12-Archetype Quantified Catalog & Compact Collapsible Footer (`web/src/components/ReportBody.jsx`)**:
+  - Added bilingual `summary` and `criteria` to all 12 archetypes (`persona.catalog`) rendered in a collapsible bottom drawer alongside a compact merged Local Audit table.
+  - Rebalanced Monthly Compute Curve & Agent Onboarding Timeline side-by-side layout with equalized visual height, deduplicated month prefixes, and clean balanced line wrapping (`text-wrap: balance/pretty`).
+
+### Fixed
+- **Accurate project domain inference (`src/signals.mjs`)**: `inferProjectDomain()` now returns `null` for unrecognized project folder names instead of falsely defaulting them to `backend_systems`, eliminating inflated Backend & Systems percentages; Workspace rows now display real agent combinations instead of guessed domain tags.
+- **Separated persona scoring (`src/persona.mjs`)**: Rebuilt multi-archetype scoring normalization so heavy users get clear score separation (e.g., `95 / 87 / 82 / 76 / 70` instead of flat `100 / 96 / 95 / 94 / 92`) while preserving 100% deterministic archetype assignment.
+- **Cleaner editorial voice**: Removed repetitive disclaimer boilerplate ("先说清口径……" / "已默认匿名处理") from the AI Receipt Letter.
+- **Leaner single-file shell**: Retired 4 unused legacy v0.2/v0.3 components (`PersonaSection.jsx`, `AnalyticsSections.jsx`, `StoryOverlay.jsx`, `ui/primitives.jsx`), cutting `assets/report-shell.html` roughly in half (~762 KB).
+
 ## [0.3.0] — 2026-12-29
 
 Evidence-backed **AI Collaboration Persona Yearbook** upgrade (100% local read-only, zero external LLMs, zero runtime dependencies, fully backward compatible with v0.2.0 `--input` JSON).
@@ -54,6 +80,7 @@ Major product, visual, privacy, and discoverability overhaul built on mature ope
 
 First public release with zero-dependency Node CLI, `ccusage@20.1.4` local scan adapter, single-file HTML renderer, 8 report chapters, Canvas share studio, pure-JS ZIP, WebM reel recorder, deterministic synthetic demo dataset, and agent skill.
 
+[0.4.0]: https://github.com/emmmdty/agentreceipt/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/emmmdty/agentreceipt/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/emmmdty/agentreceipt/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/emmmdty/agentreceipt/releases/tag/v0.1.0
