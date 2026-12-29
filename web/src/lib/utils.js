@@ -134,7 +134,8 @@ function sanitizePersona(rawP) {
       basis: null,
       evidence: [],
       secondary: null,
-      scores: []
+      scores: [],
+      catalog: []
     };
   }
   const conf = ['high', 'medium', 'basic'].includes(rawP.confidence) ? rawP.confidence : null;
@@ -168,8 +169,26 @@ function sanitizePersona(rawP) {
       matched_rule_en: String(sc.matched_rule_en || sc.matched_rule || '')
     }))
     : [];
+  const catalog = Array.isArray(rawP.catalog)
+    ? rawP.catalog.filter(isObj).map((ct, i) => ({
+      id: String(ct.id || `cat-${i}`),
+      name: String(ct.name || ct.en || ''),
+      en: String(ct.en || ct.name || ''),
+      badge: String(ct.badge || ''),
+      badge_en: String(ct.badge_en || ct.badge || ''),
+      summary: String(ct.summary || ct.summary_en || ''),
+      summary_en: String(ct.summary_en || ct.summary || ''),
+      criteria: String(ct.criteria || ct.criteria_en || ''),
+      criteria_en: String(ct.criteria_en || ct.criteria || ''),
+      score: Math.max(0, Math.min(100, num(ct.score))),
+      qualified: Boolean(ct.qualified),
+      matched_rule: String(ct.matched_rule || ct.matched_rule_en || ''),
+      matched_rule_en: String(ct.matched_rule_en || ct.matched_rule || '')
+    }))
+    : [];
   return {
     ...rawP,
+    catalog,
     id: optStr(rawP.id),
     name: String(rawP.name || '稳健建造者'),
     en: String(rawP.en || 'THE STEADY BUILDER'),

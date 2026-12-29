@@ -20,7 +20,7 @@
     "as_of": "2026-12-27",
     "mode": "demo",
     "timezone": "Asia/Shanghai",
-    "tool_version": "0.3.0",
+    "tool_version": "0.4.0",
     "ccusage_version": "20.1.4",
     "demo_notice": "合成演示数据（非真实个人日志）。所有数字由脚本确定性生成，用于展示报告形态与分享工作室。",
     "disclaimer": "合成演示数据；费用为 API 估算口径，不是实付。"
@@ -2429,41 +2429,223 @@
         "id": "context-alchemist",
         "name": "上下文炼金术士",
         "en": "THE CONTEXT ALCHEMIST",
-        "score": 98,
-        "matched_rule": "缓存重读 95.8% 且使用 6 个 Agent",
+        "score": 91,
+        "matched_rule": "缓存重读 95.8% · 6 个 Agent",
         "matched_rule_en": "95.8% cache read across 6 agents"
       },
       {
         "id": "pit-crew",
         "name": "工具链维修站长",
         "en": "THE PIT CREW CHIEF",
-        "score": 96,
+        "score": 84,
         "matched_rule": "累计 401,205 次工具调用（均 69 次/工具会话）",
         "matched_rule_en": "401,205 tool calls (~69/tool session)"
-      },
-      {
-        "id": "multi-agent-conductor",
-        "name": "多线编排指挥官",
-        "en": "THE MULTI-AGENT CONDUCTOR",
-        "score": 94,
-        "matched_rule": "6 个 Agent，94.8% 活跃日同日使用 ≥2 个",
-        "matched_rule_en": "6 agents, 94.8% multi-agent days"
       },
       {
         "id": "subagent-foreman",
         "name": "子代理总包工头",
         "en": "THE SUBAGENT FOREMAN",
-        "score": 94,
-        "matched_rule": "累计调度 412 个子代理/子会话",
-        "matched_rule_en": "412 subagents/child sessions dispatched"
+        "score": 78,
+        "matched_rule": "累计调度 412 个子代理 / 子会话",
+        "matched_rule_en": "412 subagents / child sessions dispatched"
+      },
+      {
+        "id": "multi-agent-conductor",
+        "name": "多线编排指挥官",
+        "en": "THE MULTI-AGENT CONDUCTOR",
+        "score": 73,
+        "matched_rule": "6 个 Agent，94.8% 活跃日同日使用 ≥2 个",
+        "matched_rule_en": "6 agents, 94.8% multi-agent days"
       },
       {
         "id": "relentless-shipper",
         "name": "全年在线选手",
         "en": "THE RELENTLESS SHIPPER",
-        "score": 84,
+        "score": 64,
         "matched_rule": "251 个活跃日，最长连击 28 天",
         "matched_rule_en": "251 active days, 28-day best streak"
+      }
+    ],
+    "catalog": [
+      {
+        "id": "context-alchemist",
+        "name": "上下文炼金术士",
+        "en": "THE CONTEXT ALCHEMIST",
+        "badge": "缓存大师",
+        "badge_en": "Cache Master",
+        "summary": "极度擅长复用长上下文与 prompt cache，在多工位高算力下把边际成本压到极低。",
+        "summary_en": "Turns prompt caching into leverage across multiple agents, squeezing high volume into a lean effective cost.",
+        "criteria": "≥3 个 Agent 且缓存重读 ≥92%（按缓存复用与总量加权）",
+        "criteria_en": "3+ agents with ≥92% cache read ratio (weighted by reuse & scale)",
+        "score": 91,
+        "qualified": true,
+        "matched_rule": "缓存重读 95.8% · 6 个 Agent",
+        "matched_rule_en": "95.8% cache read across 6 agents"
+      },
+      {
+        "id": "pit-crew",
+        "name": "工具链维修站长",
+        "en": "THE PIT CREW CHIEF",
+        "badge": "高频工具流",
+        "badge_en": "Tool Heavy",
+        "summary": "让 Agent 深度接管终端、文件检索、补丁与测试执行，工具调用极高。",
+        "summary_en": "Drives agents directly through shell commands, searches, patches, and test loops.",
+        "criteria": "累计 ≥500 次工具调用（结合单会话调用密度计分）",
+        "criteria_en": "500+ tool executions (weighted by per-session tool density)",
+        "score": 84,
+        "qualified": true,
+        "matched_rule": "累计 401,205 次工具调用（均 69 次/工具会话）",
+        "matched_rule_en": "401,205 tool calls (~69/tool session)"
+      },
+      {
+        "id": "subagent-foreman",
+        "name": "子代理总包工头",
+        "en": "THE SUBAGENT FOREMAN",
+        "badge": "并行派单",
+        "badge_en": "Agent Foreman",
+        "summary": "不止单线对话，而是高频拆解任务并调度大量子代理 / 支线会话并行干活。",
+        "summary_en": "Breaks complex tasks into parallel tracks and dispatches subagents like a production foreman.",
+        "criteria": "日志记录 ≥30 个子代理 / 支线会话（按对数规模计分）",
+        "criteria_en": "30+ logged subagents / child sessions (log-scaled)",
+        "score": 78,
+        "qualified": true,
+        "matched_rule": "累计调度 412 个子代理 / 子会话",
+        "matched_rule_en": "412 subagents / child sessions dispatched"
+      },
+      {
+        "id": "multi-agent-conductor",
+        "name": "多线编排指挥官",
+        "en": "THE MULTI-AGENT CONDUCTOR",
+        "badge": "多工位编排",
+        "badge_en": "Multi-Agent",
+        "summary": "同时驾驭多个编程 Agent，按场景分派不同工具并高频同日协同推进。",
+        "summary_en": "Orchestrates multiple coding agents by specialty with frequent same-day multi-cockpit collaboration.",
+        "criteria": "≥3 个 Agent 或同日多工位 ≥35%（按工位数与协同占比加权）",
+        "criteria_en": "3+ agents or ≥35% multi-agent days (weighted by breadth & overlap)",
+        "score": 73,
+        "qualified": true,
+        "matched_rule": "6 个 Agent，94.8% 活跃日同日使用 ≥2 个",
+        "matched_rule_en": "6 agents, 94.8% multi-agent days"
+      },
+      {
+        "id": "relentless-shipper",
+        "name": "全年在线选手",
+        "en": "THE RELENTLESS SHIPPER",
+        "badge": "高频在线",
+        "badge_en": "Always On",
+        "summary": "把 AI 编程彻底融入日常基础设施，全年超半数日子稳定在线推进。",
+        "summary_en": "Ships relentlessly across the calendar — AI coding is a daily habit, not a novelty.",
+        "criteria": "活跃日 ≥180 天（结合最长连击天数加权）",
+        "criteria_en": "≥180 active days (weighted by longest consecutive streak)",
+        "score": 64,
+        "qualified": true,
+        "matched_rule": "251 个活跃日，最长连击 28 天",
+        "matched_rule_en": "251 active days, 28-day best streak"
+      },
+      {
+        "id": "deep-thinker",
+        "name": "高推理深度控",
+        "en": "THE DEEP REASONER",
+        "badge": "高推理偏好",
+        "badge_en": "High Effort",
+        "summary": "宁可多等半分钟也要一次想透，长期把推理档位推到 high / xhigh / max / ultra。",
+        "summary_en": "Prefers deep reasoning modes (high/xhigh/max/ultra) over fast shallow replies.",
+        "criteria": "高推理档位线程占比 ≥55%（样本 ≥5 个线程）",
+        "criteria_en": "≥55% threads at high/xhigh/max/ultra effort (min 5 threads)",
+        "score": 57,
+        "qualified": true,
+        "matched_rule": "74.2% 线程处于 high/xhigh/max/ultra 推理档位",
+        "matched_rule_en": "74.2% threads ran at high/xhigh/max/ultra effort"
+      },
+      {
+        "id": "verification-commander",
+        "name": "验收驱动指挥官",
+        "en": "THE VERIFICATION COMMANDER",
+        "badge": "严格验收",
+        "badge_en": "Spec & QA",
+        "summary": "坚持“先证据、后放行”，高频在指令里要求跑单测、核验与回归检查。",
+        "summary_en": "Demands tests, audits, and hard proof before accepting any agent output.",
+        "criteria": "验收 / 测试类指令占比 ≥10% 且 ≥15 条（样本 ≥20 条）",
+        "criteria_en": "≥10% verification/test prompts & ≥15 hits (min 20 prompts)",
+        "score": 51,
+        "qualified": true,
+        "matched_rule": "12.8% 消息含测试 / 验收 / 核验要求（1,215 条）",
+        "matched_rule_en": "12.8% prompts requested verification/testing (1,215)"
+      },
+      {
+        "id": "steady-builder",
+        "name": "稳健建造者",
+        "en": "THE STEADY BUILDER",
+        "badge": "稳健节奏",
+        "badge_en": "Steady Cadence",
+        "summary": "不追浮夸峰值，按清晰节奏稳定推进真实代码交付。",
+        "summary_en": "Avoids vanity spikes and ships steady, intentional code at a sustainable pace.",
+        "criteria": "全周期稳健推进基线画像",
+        "criteria_en": "Baseline steady-cadence archetype",
+        "score": 39,
+        "qualified": true,
+        "matched_rule": "251 个活跃日稳健推进",
+        "matched_rule_en": "Steady cadence across 251 active days"
+      },
+      {
+        "id": "weekend-hacker",
+        "name": "周末暗黑建造者",
+        "en": "THE WEEKEND BUILDER",
+        "badge": "周末主力",
+        "badge_en": "Weekend Crew",
+        "summary": "把周六周日变成不受打扰的建造窗口，周末输出占比显著高于常人。",
+        "summary_en": "Turns Saturdays and Sundays into uninterrupted deep-building sessions.",
+        "criteria": "周末活跃占比 ≥34%（活跃日 ≥10 天，事件样本 ≥20）",
+        "criteria_en": "≥34% weekend activity share (min 10 days & 20 events)",
+        "score": 26,
+        "qualified": false,
+        "matched_rule": "周末活跃占比 21%",
+        "matched_rule_en": "21% weekend activity share"
+      },
+      {
+        "id": "loyalist",
+        "name": "专一主力派",
+        "en": "THE LOYALIST",
+        "badge": "单一主力",
+        "badge_en": "Single Cockpit",
+        "summary": "认准一个主力 Agent 打磨到极致，零切换摩擦、工作流高度稳定。",
+        "summary_en": "Commits to one primary agent until it becomes pure muscle memory.",
+        "criteria": "仅使用 1 个 Agent 且主力占比 ≥85%",
+        "criteria_en": "Single coding agent with ≥85% share",
+        "score": 16,
+        "qualified": false,
+        "matched_rule": "共使用 6 个 Agent，主力占 41.9%",
+        "matched_rule_en": "6 agents used, primary 41.9%"
+      },
+      {
+        "id": "midnight-architect",
+        "name": "深夜值守架构师",
+        "en": "THE MIDNIGHT ARCHITECT",
+        "badge": "深夜主场",
+        "badge_en": "Night Owl",
+        "summary": "午夜到凌晨五点灵感最旺，习惯在万籁俱寂的深夜与 Agent 攻克硬骨头。",
+        "summary_en": "Does deepest architectural work between midnight and 5 AM when the world goes quiet.",
+        "criteria": "00:00–04:59 活跃事件占比 ≥14%（样本 ≥20 条）",
+        "criteria_en": "≥14% activity between 00:00–04:59 (min 20 events)",
+        "score": 12,
+        "qualified": false,
+        "matched_rule": "00–04 时深夜活跃占比 3.8%（最晚 03:18）",
+        "matched_rule_en": "3.8% late-night activity (00:00–04:59)"
+      },
+      {
+        "id": "sprint-shipper",
+        "name": "脉冲冲刺选手",
+        "en": "THE SPRINT SHIPPER",
+        "badge": "高密冲刺",
+        "badge_en": "Burst Mode",
+        "summary": "平时收力筹备，一到关键交付月便火力全开，单月扛下过半算力。",
+        "summary_en": "Conserves pace until key milestones, then surges to carry half the period in one peak month.",
+        "criteria": "峰值单月 Token 占比 ≥50%（活跃月 ≥2 个）",
+        "criteria_en": "Peak month carries ≥50% of period tokens (min 2 active months)",
+        "score": 12,
+        "qualified": false,
+        "matched_rule": "峰值单月占全周期 13.5%",
+        "matched_rule_en": "Peak month accounted for 13.5% of total"
       }
     ]
   },
@@ -3484,20 +3666,20 @@
         ]
       },
       "ai_letter": {
-        "title": "来自本地日志的一封回执",
-        "title_en": "A Note From Your Local Logs",
+        "title": "年度回执信",
+        "title_en": "Year-End Receipt Note",
         "paragraphs": [
-          "先说清口径：这封回执全部从你本机的只读日志里整理出来，没联网、没上传，也绝不编造日志里没出现过的事。在2026 年度里，你在 251 个活跃日里跑出了 684.2亿 tokens，主力是 Claude Code，最长连续推进了 28 天。",
-          "从节奏和协作方式看，你最常在 21:00 前后开工，有 238 天同日用到了多个 Agent，在分析到的 9,490 条消息里，中位长度 46 字、提问占比 30.6%，一共触发了 401,205 次工具调用。因此本地证据把你归类为「上下文炼金术士」。",
-          "这一段周期里，你把精力花得很明确：重心落在「AI Agent 与工作流」，高频语言集中在 TypeScript / Python / JavaScript，跨了 18 个本地项目目录（已默认匿名处理）。下一个周期，愿你的单测一次绿、上下文不白烧、每次交接都清清爽爽。"
+          "在2026 年度里，你在 251 个活跃日里跑出了 684.2亿 tokens，主力工位是 Claude Code，最长连续推进了 28 天。",
+          "从节奏和协作方式看，你最常在 21:00 前后开工，有 238 天同日用到了多个 Agent，在分析到的 9,490 条消息里，中位长度 46 字、提问占比 30.6%，一共触发了 401,205 次工具调用。综合这些行为轨迹，你这一年的角色是「上下文炼金术士」。",
+          "这一段周期里，你把精力花得很明确：重心落在「AI Agent 与工作流」，高频语言集中在 TypeScript / Python / JavaScript，横跨了 18 个本地工作区。下一个周期，愿你的单测一次绿、上下文不白烧、每次交接都清清爽爽。"
         ],
         "paragraphs_en": [
-          "Up front on scope: this note was assembled 100% locally from read-only logs — zero cloud uploads, zero invented stories. Across 2026 Year in Review, you logged 68.42B tokens over 251 active days — anchored by Claude Code with a 28-day best streak.",
-          "Looking at your cadence and workflow, your peak hour landed around 21:00, 238 days logged multiple agents, across 9,490 analyzed prompts, median length was 46 chars with 30.6% questions, triggering 401,205 logged tool calls. That evidence puts you squarely in \"THE CONTEXT ALCHEMIST\".",
-          "Your focus was unmistakable: most signals centered on AI Agents & Workflows, frequently touching TypeScript / Python / JavaScript, spanning 18 local project workspaces (anonymized by default). Here is to greener tests, cleaner context windows, and smoother handoffs ahead."
+          "Across 2026 Year in Review, you logged 68.42B tokens over 251 active days — anchored by Claude Code with a 28-day best streak.",
+          "Looking at your cadence and workflow, your peak hour landed around 21:00, 238 days logged multiple agents, across 9,490 analyzed prompts, median length was 46 chars with 30.6% questions, triggering 401,205 logged tool calls. Together, those traces define your year as \"THE CONTEXT ALCHEMIST\".",
+          "Your focus was unmistakable: most signals centered on AI Agents & Workflows, frequently touching TypeScript / Python / JavaScript, spanning 18 local workspaces. Here is to greener tests, cleaner context windows, and smoother handoffs ahead."
         ],
-        "signoff": "你的本地 Coding Agents · 仅基于本机日志（2026 年度）",
-        "signoff_en": "Your Local Coding Agents · Strictly from local logs (2026 Year in Review)"
+        "signoff": "你的本地 Coding Agents · 2026 年度",
+        "signoff_en": "Your Local Coding Agents · 2026 Year in Review"
       }
     }
   },

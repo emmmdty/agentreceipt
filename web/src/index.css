@@ -1,126 +1,231 @@
 @import "tailwindcss";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
-@font-face {
-  font-family: 'Manrope';
-  src: url('../../assets/fonts/manrope-variable.woff2') format('woff2');
-  font-weight: 200 800;
-  font-style: normal;
-  font-display: swap;
+@layer base {
+  /* ===== Theme 1: MONOGRAPH (Default — Editorial Swiss Annual Publication) ===== */
+  :root,
+  [data-theme="monograph"] {
+    --bg: #F3F1EC;
+    --bg-subtle: #E8E4DB;
+    --card: #F8F6F1;
+    --card-alt: #ECE8DF;
+    --fg: #121211;
+    --fg-muted: #4D4B45;
+    --fg-dim: #7B776D;
+    --accent: #C9341E;
+    --accent-fg: #FAF8F4;
+    --accent-soft: rgba(201, 52, 30, 0.11);
+    --accent-2: #121211;
+    --border: rgba(18, 18, 17, 0.16);
+    --border-strong: #181715;
+    --rule-w: 1px;
+    --radius: 0px;
+    --shadow: none;
+    --font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --heat-0: #E3DFD5;
+    --heat-1: #C8C3B8;
+    --heat-2: #7D7970;
+    --heat-3: #262522;
+    --heat-4: #C9341E;
+  }
+
+  .dark[data-theme="monograph"] {
+    --bg: #111110;
+    --bg-subtle: #1A1917;
+    --card: #161513;
+    --card-alt: #1E1D1A;
+    --fg: #F3F1EC;
+    --fg-muted: #B6B1A6;
+    --fg-dim: #858075;
+    --accent: #E2533B;
+    --accent-fg: #FFFFFF;
+    --accent-soft: rgba(226, 83, 59, 0.16);
+    --accent-2: #F3F1EC;
+    --border: rgba(243, 241, 236, 0.14);
+    --border-strong: rgba(243, 241, 236, 0.72);
+    --heat-0: #22201D;
+    --heat-1: #3E3A34;
+    --heat-2: #6E685D;
+    --heat-3: #B6B1A6;
+    --heat-4: #E2533B;
+  }
+
+  /* ===== Theme 2: ATLAS (Celestial Ephemeris — Cream Paper, Cobalt Blue, Brass Gold) ===== */
+  [data-theme="atlas"] {
+    --bg: #EFEAD8;
+    --bg-subtle: #E4DDC6;
+    --card: #F5F1E3;
+    --card-alt: #EAE2CC;
+    --fg: #0E1525;
+    --fg-muted: #3D4A63;
+    --fg-dim: #6C778D;
+    --accent: #1E3E8A;
+    --accent-fg: #EFEAD8;
+    --accent-soft: rgba(30, 62, 138, 0.12);
+    --accent-2: #A67936;
+    --border: rgba(30, 62, 138, 0.22);
+    --border-strong: #1E3E8A;
+    --rule-w: 1px;
+    --radius: 2px;
+    --shadow: none;
+    --font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --heat-0: #DFD8C0;
+    --heat-1: #B8C4DE;
+    --heat-2: #6A85BD;
+    --heat-3: #1E3E8A;
+    --heat-4: #A67936;
+  }
+
+  .dark[data-theme="atlas"] {
+    --bg: #0B1221;
+    --bg-subtle: #121D34;
+    --card: #101A2F;
+    --card-alt: #162440;
+    --fg: #EFEAD8;
+    --fg-muted: #A9B8D4;
+    --fg-dim: #7487AB;
+    --accent: #6A97F5;
+    --accent-fg: #08101E;
+    --accent-soft: rgba(106, 151, 245, 0.15);
+    --accent-2: #D9A756;
+    --border: rgba(169, 184, 212, 0.18);
+    --border-strong: rgba(106, 151, 245, 0.72);
+    --heat-0: #162138;
+    --heat-1: #233863;
+    --heat-2: #3A5BA0;
+    --heat-3: #6A97F5;
+    --heat-4: #D9A756;
+  }
+
+  /* ===== Theme 3: ZINE (Neo-Brutalist Cutout — Canary Yellow, Electric Violet, Hard Ink Shadows) ===== */
+  [data-theme="zine"] {
+    --bg: #F7EC59;
+    --bg-subtle: #EFE44E;
+    --card: #FFFDF7;
+    --card-alt: #2EE59D;
+    --fg: #0D0D10;
+    --fg-muted: #27272A;
+    --fg-dim: #52525B;
+    --accent: #4F1CFF;
+    --accent-fg: #FFFFFF;
+    --accent-soft: rgba(79, 28, 255, 0.14);
+    --accent-2: #FF4F2B;
+    --border: #0D0D10;
+    --border-strong: #0D0D10;
+    --rule-w: 3px;
+    --radius: 0px;
+    --shadow: 6px 6px 0 #0D0D10;
+    --font-display: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --heat-0: #EAE6D9;
+    --heat-1: #C4B5FD;
+    --heat-2: #7C5CFF;
+    --heat-3: #4F1CFF;
+    --heat-4: #FF4F2B;
+  }
+
+  .dark[data-theme="zine"] {
+    --bg: #111115;
+    --bg-subtle: #1A1A22;
+    --card: #18181F;
+    --card-alt: #22222C;
+    --fg: #FFFDF7;
+    --fg-muted: #D4D4D8;
+    --fg-dim: #9CA3AF;
+    --accent: #C8FF00;
+    --accent-fg: #0D0D10;
+    --accent-soft: rgba(200, 255, 0, 0.15);
+    --accent-2: #FF4F2B;
+    --border: #F7EC59;
+    --border-strong: #C8FF00;
+    --rule-w: 2px;
+    --shadow: 5px 5px 0 #C8FF00;
+    --heat-0: #24242E;
+    --heat-1: #3D3566;
+    --heat-2: #6B52FF;
+    --heat-3: #C8FF00;
+    --heat-4: #FF4F2B;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 15px;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
 }
 
-@font-face {
-  font-family: 'Geist Mono';
-  src: url('../../assets/fonts/geist-mono.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
+.font-display {
+  font-family: var(--font-display);
+}
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-@theme {
-  --font-sans: 'Manrope', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', monospace, sans-serif;
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'Microsoft YaHei', serif;
+/* Theme-native surface framing */
+.theme-shell {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 0 36px;
+}
+[data-theme="atlas"] .theme-outer-frame {
+  max-width: 1260px;
+  margin: 20px auto 36px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg);
+}
+[data-theme="atlas"] .theme-outer-frame .theme-shell {
+  padding: 0 40px;
+}
+[data-theme="zine"] .theme-section {
+  background: var(--card);
+  border: 3px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  padding: 28px;
+  margin-bottom: 24px;
+}
+[data-theme="monograph"] .theme-section,
+[data-theme="atlas"] .theme-section {
+  padding: 44px 0;
+  border-bottom: 1px solid var(--border-strong);
 }
 
-:root {
-  --bg: #f8f7f3;
-  --bg-subtle: #f1efe9;
-  --card: #ffffff;
-  --card-hover: #fdfcfa;
-  --border: #e5e2d9;
-  --border-strong: #d4cfc3;
-  --fg: #111318;
-  --fg-muted: #525866;
-  --fg-dim: #7b8190;
-  --accent: #059669;
-  --accent-soft: rgba(5, 150, 105, 0.1);
-  --accent-fg: #ffffff;
-  --warm: #ea580c;
-  --ring: rgba(5, 150, 105, 0.35);
+.zine-shadow-sm {
+  box-shadow: 3px 3px 0 var(--border-strong);
 }
 
-.dark {
-  --bg: #080a0d;
-  --bg-subtle: #0f1318;
-  --card: #12171e;
-  --card-hover: #171d26;
-  --border: #222a35;
-  --border-strong: #2f3a48;
-  --fg: #f3f5f8;
-  --fg-muted: #9aa5b4;
-  --fg-dim: #8b98ab;
-  --accent: #34d399;
-  --accent-soft: rgba(52, 211, 153, 0.12);
-  --accent-fg: #042419;
-  --warm: #fb923c;
-  --ring: rgba(52, 211, 153, 0.38);
+/* Prevent orphan unit breaks */
+.no-break {
+  white-space: nowrap;
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 84px;
-  overflow-x: clip;
-}
-
-body {
-  margin: 0;
-  background-color: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
-  transition: background-color 0.25s ease, color 0.25s ease;
-}
-
-/* Subtle paper grain overlay for receipt / editorial styles */
-.paper-grain {
-  background-image:
-    radial-gradient(rgba(17, 19, 24, 0.035) 1px, transparent 0),
-    radial-gradient(rgba(17, 19, 24, 0.02) 1px, transparent 0);
-  background-size: 16px 16px;
-  background-position: 0 0, 8px 8px;
-}
-
-/* Thermal receipt serrated top & bottom edges */
-.receipt-zig-top {
-  height: 12px;
-  background:
-    linear-gradient(135deg, transparent 50%, #fbfaf6 50%) 0 0 / 16px 12px repeat-x,
-    linear-gradient(225deg, transparent 50%, #fbfaf6 50%) 0 0 / 16px 12px repeat-x;
-}
-
-.receipt-zig-bottom {
-  height: 12px;
-  background:
-    linear-gradient(45deg, transparent 50%, #fbfaf6 50%) 0 0 / 16px 12px repeat-x,
-    linear-gradient(315deg, transparent 50%, #fbfaf6 50%) 0 0 / 16px 12px repeat-x;
-}
-
-/* Cyber terminal subtle CRT lines */
-.crt-scanlines {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(52, 211, 153, 0.04) 0px,
-    rgba(52, 211, 153, 0.04) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-}
-
-/* Smooth MagicUI-inspired subtle card hover */
-.bento-card {
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.bento-card:hover {
-  border-color: var(--border-strong);
-}
-
-/* Scrollbar polish */
+/* Clean custom scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -130,5 +235,19 @@ body {
 }
 ::-webkit-scrollbar-thumb {
   background: var(--border-strong);
-  border-radius: 999px;
+  opacity: 0.35;
+}
+
+@media (max-width: 768px) {
+  .theme-shell,
+  [data-theme="atlas"] .theme-outer-frame .theme-shell {
+    padding: 0 18px;
+  }
+  [data-theme="atlas"] .theme-outer-frame {
+    margin: 8px 8px 24px;
+  }
+  [data-theme="zine"] .theme-section {
+    padding: 18px;
+    box-shadow: 4px 4px 0 var(--border-strong);
+  }
 }

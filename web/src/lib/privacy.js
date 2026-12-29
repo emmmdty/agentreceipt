@@ -154,6 +154,13 @@ export function applyReportPrivacy(report, { hideUsd = false, hideModels = false
           sc.matched_rule_en = scrubStr(sc.matched_rule_en);
         }
       }
+      if (Array.isArray(r.persona.catalog)) {
+        for (const ct of r.persona.catalog) {
+          if (!ct || typeof ct !== 'object') continue;
+          ct.matched_rule = scrubStr(ct.matched_rule);
+          ct.matched_rule_en = scrubStr(ct.matched_rule_en);
+        }
+      }
     }
     if (r.punchlines && typeof r.punchlines === 'object') {
       r.punchlines.zh = scrubArr(r.punchlines.zh);
