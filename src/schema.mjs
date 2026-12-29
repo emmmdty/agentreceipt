@@ -1,7 +1,7 @@
 // Shared metadata, model-family rules, persona & punchline logic.
 import { pickRichPersona } from './persona.mjs';
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.4.2';
 export const PROFILE_SCHEMA_VERSION = 1;
 export const CCUSAGE_VERSION = '20.1.4';
 

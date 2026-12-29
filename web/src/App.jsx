@@ -222,6 +222,16 @@ export default function App() {
             </div>
           </header>
 
+          <nav className="report-nav" aria-label={isEn ? 'Report sections' : '报告章节'}>
+            <a href="#story">{isEn ? 'Story' : '故事'}</a>
+            <a href="#calendar">{t.nav.calendar}</a>
+            <a href="#persona">{t.nav.persona}</a>
+            <a href="#rhythm">{t.nav.rhythm}</a>
+            <a href="#ledger">{t.nav.ledger}</a>
+            <a href="#studio">{t.nav.publish}</a>
+            <a href="#audit">{isEn ? 'Audit' : '审计'}</a>
+          </nav>
+
           <main>
             <ReportBody
               report={report}

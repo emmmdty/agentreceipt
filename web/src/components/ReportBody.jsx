@@ -203,6 +203,57 @@ export function ReportBody({
   const maxLangCnt = Math.max(...languages.map(l => l.count), 1);
   const maxProjSess = Math.max(...projects.map(p => p.sessions), 1);
 
+  const storyChapters = useMemo(() => {
+    const peakMonth = R.monthly?.labels?.[R.monthly?.tokens_total?.indexOf(Math.max(...(R.monthly?.tokens_total || [0])))] || T.peak_month?.month || '—';
+    const peakMonthTokens = T.peak_month?.tokens || Math.max(...(R.monthly?.tokens_total || [0]));
+    const firstDate = R.first_use?.first_date || R.meta?.period?.since || '—';
+    const rhythm = R.profile?.rhythm || {};
+    const toolCalls = R.profile?.collaboration?.tool_calls_total || 0;
+    const chapterText = [
+      {
+        number: '01',
+        kicker: isEn ? 'THE FIRST TRACE' : '第一次留下轨迹',
+        title: isEn ? `Day ${R.first_use?.day_number || 1} of the run` : `从第 ${R.first_use?.day_number || 1} 天开始`,
+        body: isEn
+          ? `${firstDate} is the first local trace in this report. ${R.first_use?.first_agent_name || topAgent?.name || 'Your first agent'} opened the yearbook.`
+          : `${firstDate} 是这份报告里最早的本地记录。${R.first_use?.first_agent_name || topAgent?.name || '第一个 Agent'} 在这里打开了这一年的年鉴。`,
+        stat: R.first_use?.first_day_tokens ? fmtTok(R.first_use.first_day_tokens, lang) : '—',
+        statLabel: isEn ? 'tokens on day one' : '首日 tokens'
+      },
+      {
+        number: '02',
+        kicker: isEn ? 'THE TURNING POINT' : '年度转折点',
+        title: isEn ? `${peakMonth} carried the heaviest load` : `${peakMonth} 扛下了最大算力`,
+        body: isEn
+          ? `${fmtTok(peakMonthTokens, 'en')} tokens landed in the peak month, making the quiet months part of the same story.`
+          : `峰值月份留下 ${fmtTok(peakMonthTokens, 'zh')} tokens，前面的低谷也因此成为同一条叙事线。`,
+        stat: peakMonth,
+        statLabel: isEn ? 'peak month' : '峰值月份'
+      },
+      {
+        number: '03',
+        kicker: isEn ? 'THE CREW ARRIVES' : '工位陆续入场',
+        title: isEn ? `${R.agents.length} agents, one working rhythm` : `${R.agents.length} 个 Agent，合成一套节奏`,
+        body: isEn
+          ? `${migrations.length || R.agents.length} onboarding beats mark how the workflow expanded from one cockpit into a small local fleet.`
+          : `从单一工位到多工位舰队，${migrations.length || R.agents.length} 个入场节点记录了工作流如何逐渐展开。`,
+        stat: `${R.agents.length}`,
+        statLabel: isEn ? 'agent tracks' : '代理轨道'
+      },
+      {
+        number: '04',
+        kicker: isEn ? 'THE WORKING FINGERPRINT' : '协作指纹',
+        title: isEn ? (R.persona?.en || 'A local working style') : (R.persona?.name || '一套本地工作方式'),
+        body: isEn
+          ? `${fmtInt(toolCalls)} tool calls, ${rhythm.parallel_agent_days || 0} multi-agent days, and a ${rhythm.chronotype_label_en || 'distinct cadence'} shape the evidence behind this persona.`
+          : `${fmtInt(toolCalls)} 次工具调用、${rhythm.parallel_agent_days || 0} 天同日多工位，以及「${rhythm.chronotype_label || '独特节奏'}」共同构成这份画像的证据。`,
+        stat: R.persona?.confidence === 'high' ? (isEn ? 'HIGH' : '高') : (R.persona?.confidence || '—'),
+        statLabel: isEn ? 'confidence' : '置信度'
+      }
+    ];
+    return chapterText;
+  }, [R, T, isEn, lang, migrations.length, topAgent?.name]);
+
   const heatBg = lvl => `var(--heat-${lvl})`;
   const reasonColors = isAtlas
     ? ['var(--accent)', 'var(--accent-2)', '#4B6DB5', '#7B96CC', '#B2C2E0', '#D4DEC8']
@@ -377,6 +428,44 @@ export function ReportBody({
           </div>
         </section>
       )}
+
+      {/* ==================== STORY MODE / ANNUAL NARRATIVE ==================== */}
+      <section id="story" className="theme-section story-section scroll-mt-20">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+          <div>
+            <div className="story-eyebrow font-mono-num text-[11px] tracking-[0.18em] text-[var(--accent)] mb-2">
+              {isEn ? 'A YEAR IN FOUR SCENES' : '把年度数据读成四幕故事'}
+            </div>
+            <h2 className="font-display text-[clamp(30px,4vw,54px)] font-bold leading-[1.02] tracking-[-0.03em]">
+              {isEn ? 'The year had a shape.' : '这一年，其实有一条形状。'}
+            </h2>
+          </div>
+          <div className="story-intro max-w-sm text-[13px] leading-relaxed text-[var(--fg-muted)]">
+            {isEn
+              ? 'A compact reading path from first trace to working fingerprint. Every line is grounded in the local report.'
+              : '从第一次记录走到协作指纹。每一幕都来自本地报告里的可核验数字。'}
+          </div>
+        </div>
+        <div className="story-rail" aria-hidden="true"><span /></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
+          {storyChapters.map(chapter => (
+            <article key={chapter.number} className="story-card group relative bg-[var(--card)] border border-[var(--border)] p-5 sm:p-6 min-h-[220px] flex flex-col justify-between">
+              <div className="flex items-start justify-between gap-4">
+                <span className="story-number font-mono-num text-[12px] font-bold text-[var(--accent)]">{chapter.number}</span>
+                <span className="font-mono-num text-[10px] tracking-[0.13em] text-[var(--fg-dim)] text-right">{chapter.kicker}</span>
+              </div>
+              <div className="mt-8">
+                <h3 className="font-display text-[23px] sm:text-[27px] font-bold leading-tight tracking-[-0.02em]">{chapter.title}</h3>
+                <p className="mt-3 text-[13px] leading-relaxed text-[var(--fg-muted)] max-w-[38ch]">{chapter.body}</p>
+              </div>
+              <div className="mt-7 pt-3 border-t border-[var(--border)] flex items-end justify-between gap-4">
+                <strong className="story-stat font-mono-num text-[24px] leading-none text-[var(--accent)]">{chapter.stat}</strong>
+                <span className="font-mono-num text-[10px] uppercase tracking-[0.12em] text-[var(--fg-dim)] text-right">{chapter.statLabel}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {/* ==================== 1. CALENDAR HEATMAP + EQUAL-HEIGHT MONTHLY & TIMELINE ==================== */}
       <section id="calendar" className="theme-section scroll-mt-20">
@@ -989,6 +1078,31 @@ export function ReportBody({
 
 export function ReportFooter({ report: R, lang, hideUsd, hideModels }) {
   const isEn = lang === 'en';
+  const coverage = R.profile?.coverage || {};
+  const persona = R.persona || {};
+  const evidence = Array.isArray(persona.evidence) ? persona.evidence : [];
+  const confidenceLabel = persona.confidence === 'high'
+    ? (isEn ? 'High confidence' : '高置信度')
+    : persona.confidence === 'medium'
+      ? (isEn ? 'Medium confidence' : '中置信度')
+      : (isEn ? 'Basic confidence' : '基础置信度');
+  const basisLabel = persona.basis === 'full_signals'
+    ? (isEn ? 'Full local signals' : '完整本地信号')
+    : persona.basis === 'partial_signals'
+      ? (isEn ? 'Partial local signals' : '部分本地信号')
+      : (isEn ? 'Token-only fallback' : '仅 Token 降级');
+  const sourceCount = Array.isArray(coverage.sources_scanned)
+    ? coverage.sources_scanned.filter(s => s?.status && !['not_found', 'unavailable'].includes(s.status)).length
+    : R.agents.length;
+  const capabilities = Array.isArray(coverage.capabilities) ? coverage.capabilities : [];
+  const mergeNote = R.profile?.merge_note || R.meta?.merge?.approximate_fields?.length
+    ? (isEn ? 'Cross-machine merge includes weighted approximations where raw event distributions were unavailable.' : '跨机器合并时，部分事件分布使用加权近似，原始事件不可用。')
+    : null;
+  const mergeWarning = R.meta?.merge?.overlap_warning
+    ? (isEn
+      ? `Overlapping dates detected across bundles (${R.meta.merge.overlap_dates?.length || 0} days). Totals may double-count shared logs.`
+      : `发现跨 bundle 重叠日期（${R.meta.merge.overlap_dates?.length || 0} 天），共享日志可能被重复计入。`)
+    : null;
   const fullCatalog = useMemo(() => {
     if (Array.isArray(R.persona?.catalog) && R.persona.catalog.length >= 6) return R.persona.catalog;
     const scoreMap = new Map((R.persona?.scores || []).map(s => [s.id, s]));
@@ -1073,6 +1187,90 @@ export function ReportFooter({ report: R, lang, hideUsd, hideModels }) {
                 </div>
               );
             })}
+          </div>
+        </details>
+
+        {/* Drawer 2: Evidence-led persona dossier */}
+        <details className="border-b border-[var(--border)] pb-3 group">
+          <summary className="list-none cursor-pointer flex flex-wrap justify-between items-center gap-2 py-1.5 select-none">
+            <span>
+              {isEn
+                ? `Persona evidence ledger — ${persona.en || 'No persona'}`
+                : `画像证据账本 — ${persona.name || '暂无画像'}`}
+            </span>
+            <span className="inline-flex items-center gap-1 text-[var(--accent)] font-bold whitespace-nowrap">
+              {isEn ? 'Show evidence & coverage' : '展开证据与覆盖范围'} <ChevronDown className="w-3.5 h-3.5" />
+            </span>
+          </summary>
+          <div className="pt-4 grid grid-cols-1 lg:grid-cols-12 gap-8 font-sans">
+            <div className="lg:col-span-7">
+              <div className="flex flex-wrap gap-2 mb-4">
+                <span className="inline-flex items-center px-2 py-1 border border-[var(--accent)] text-[11px] font-mono-num font-bold text-[var(--accent)]">{confidenceLabel}</span>
+                <span className="inline-flex items-center px-2 py-1 border border-[var(--border)] text-[11px] font-mono-num">{basisLabel}</span>
+                <span className="inline-flex items-center px-2 py-1 border border-[var(--border)] text-[11px] font-mono-num">
+                  {isEn ? `${sourceCount} local sources` : `${sourceCount} 个本地来源`}
+                </span>
+              </div>
+              {evidence.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {evidence.map((item, idx) => (
+                    <div key={item.key || idx} className="p-3 border border-[var(--border)] bg-[var(--card)]">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <strong className="text-[13px]">{isEn ? (item.label_en || item.label) : item.label}</strong>
+                        <span className="font-mono-num text-[13px] font-bold text-[var(--accent)] whitespace-nowrap">{item.value || '—'}</span>
+                      </div>
+                      <p className="text-[11px] leading-relaxed text-[var(--fg-muted)] mt-1.5">
+                        {isEn ? (item.detail_en || item.detail) : item.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[12px] text-[var(--fg-dim)]">{isEn ? 'This report has no structured persona evidence.' : '当前报告没有结构化画像证据。'}</p>
+              )}
+            </div>
+            <div className="lg:col-span-5 space-y-3 text-[12px] text-[var(--fg-muted)]">
+              <div className="p-3 border border-[var(--border)] bg-[var(--card-alt)]">
+                <div className="font-mono-num text-[10px] tracking-[0.12em] uppercase text-[var(--fg-dim)] mb-1.5">{isEn ? 'What this means' : '如何理解这份画像'}</div>
+                <p className="leading-relaxed m-0">
+                  {isEn
+                    ? 'Scores describe observed local usage patterns. They are a compact reading of evidence, not a psychological diagnosis.'
+                    : '分数描述的是本地日志里可观察到的使用模式，是证据摘要，不是心理诊断。'}
+                </p>
+              </div>
+              {capabilities.length > 0 && (
+                <div className="p-3 border border-[var(--border)]">
+                  <div className="font-mono-num text-[10px] tracking-[0.12em] uppercase text-[var(--fg-dim)] mb-1.5">{isEn ? 'Observed capabilities' : '已覆盖能力'}</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {capabilities.slice(0, 8).map((cap, idx) => <span key={`${cap}-${idx}`} className="px-2 py-0.5 bg-[var(--bg-subtle)] text-[11px] font-mono-num">{cap}</span>)}
+                  </div>
+                </div>
+              )}
+              {mergeWarning && (
+                <div className="p-3 border-l-2 border-[#d97706] bg-[var(--card-alt)] leading-relaxed text-[#a14f00]">{mergeWarning}</div>
+              )}
+              {mergeNote && (
+                <div className="p-3 border-l-2 border-[var(--accent-2)] bg-[var(--card-alt)] leading-relaxed">
+                  <strong className="text-[var(--fg)]">{isEn ? 'Merge note. ' : '合并说明。 '}</strong>{mergeNote}
+                </div>
+              )}
+              {Array.isArray(coverage[isEn ? 'disclosures_en' : 'disclosures']) && coverage[isEn ? 'disclosures_en' : 'disclosures'].length > 0 && (
+                <div className="p-3 border border-[var(--border)] leading-relaxed">
+                  <div className="font-mono-num text-[10px] tracking-[0.12em] uppercase text-[var(--fg-dim)] mb-1.5">{isEn ? 'Coverage notes' : '覆盖说明'}</div>
+                  <ul className="list-disc pl-4 m-0 space-y-1">
+                    {coverage[isEn ? 'disclosures_en' : 'disclosures'].slice(0, 4).map((note, idx) => <li key={idx}>{note}</li>)}
+                  </ul>
+                </div>
+              )}
+              {persona.secondary?.name && (
+                <div className="p-3 border border-[var(--border)] leading-relaxed">
+                  <strong className="text-[var(--fg)]">{isEn ? 'Observed tension. ' : '观察到的张力。 '}</strong>
+                  {isEn
+                    ? `Primary ${persona.en || persona.name} and runner-up ${persona.secondary.en || persona.secondary.name} reflect two coexisting work modes.`
+                    : `主原型「${persona.name}」与次原型「${persona.secondary.name}」代表两种同时存在的工作模式。`}
+                </div>
+              )}
+            </div>
           </div>
         </details>
 

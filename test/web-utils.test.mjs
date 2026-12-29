@@ -30,6 +30,15 @@ test('sanitizeReport preserves v0.3.0 persona extensions and full profile cleanl
   assert.ok(clean.profile.narrative.ai_letter.paragraphs.length >= 3);
 });
 
+test('sanitizeReport preserves merged report mode and merge disclosure', () => {
+  const merged = JSON.parse(JSON.stringify(demo));
+  merged.meta.mode = 'merged';
+  merged.profile.merge_note = 'Cross-machine merge approximation';
+  const clean = sanitizeReport(merged);
+  assert.equal(clean.meta.mode, 'merged');
+  assert.equal(clean.profile.merge_note, 'Cross-machine merge approximation');
+});
+
 test('sanitizeReport stays backward compatible with legacy v0.2.0 JSON without profile', () => {
   const legacy = JSON.parse(JSON.stringify(demo));
   delete legacy.profile;
@@ -220,7 +229,7 @@ test('generateSocialCopy integrates persona/keywords truthfully and respects pri
 
   const xDefault = generateSocialCopy(demo, { platform: 'x', hideUsd: false, hideModels: false, paidUsd: 1200 });
   assert.ok(xDefault.length <= 280, `X post must be <=280 chars (got ${xDefault.length})`);
-  assert.ok(xDefault.includes('npx github:emmmdty/agentreceipt'));
+  assert.ok(xDefault.includes('npx @emmmtjk/agentreceipt'));
   assert.ok(xDefault.includes('THE CONTEXT ALCHEMIST'));
 
   // Legacy v0.2.0 report without profile should not fabricate peak hour or keywords

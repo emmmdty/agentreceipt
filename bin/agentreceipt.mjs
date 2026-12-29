@@ -8,11 +8,14 @@ import { scanLocal } from '../src/ccusage.mjs';
 import { scanLocalSignals, classifySafeError } from '../src/signals.mjs';
 import { buildReportFromSources, resolveDateWindow, formatDateInTz } from '../src/data.mjs';
 import { writeReport, ROOT } from '../src/render.mjs';
+import { createScanBundle, mergeScanBundles } from '../src/bundle.mjs';
 
 const HELP = `AgentReceipt ${VERSION} — AI coding yearbook & share studio with receipts.
 
 Usage:
-  npx github:emmmdty/agentreceipt [options]
+  npx @emmmtjk/agentreceipt [options]
+  npx @emmmtjk/agentreceipt collect [options]
+  npx @emmmtjk/agentreceipt merge --from win=bundle.json --from wsl=bundle.json [options]
 
 Time Window Options (pick one; default: current year):
   --year <YYYY>        Full calendar year report (e.g. 2026)
@@ -38,14 +41,17 @@ Scan & Output Options:
   --include-quotes     Include up to 5 scrubbed short prompt snippets (default: off)
   --json               Print report JSON instead of HTML (use --out to save)
   --input <file>       Render an existing report JSON instead of scanning
+  --from <name=file>   Bundle input for merge (repeatable; numbers-only JSON)
+  collect              Scan local logs and write a portable numbers-only bundle
+  merge                Merge bundles from multiple machines, then render a report
   --demo               Use bundled synthetic demo data (no local logs read)
   --help, -h           Show this help
   --version, -v        Show version
 
 Examples:
-  npx github:emmmdty/agentreceipt --demo
-  npx github:emmmdty/agentreceipt --range 30d --style atlas --handle @alex
-  npx github:emmmdty/agentreceipt --since 2026-10-01 --until 2026-12-27 --lang en --paid 200
+  npx @emmmtjk/agentreceipt --demo
+  npx @emmmtjk/agentreceipt --range 30d --style atlas --handle @alex
+  npx @emmmtjk/agentreceipt --since 2026-10-01 --until 2026-12-27 --lang en --paid 200
 `;
 
 function fail(msg, code = 2) { console.error(msg); process.exit(code); }
@@ -58,13 +64,15 @@ function isValidIsoDate(s) {
 
 function parseArgs(argv) {
   const a = { _: [] };
-  const need = new Set(['--year', '--range', '--since', '--until', '--source', '--timezone', '--out', '--input', '--lang', '--style', '--handle', '--paid']);
+  const need = new Set(['--year', '--range', '--since', '--until', '--source', '--timezone', '--out', '--input', '--lang', '--style', '--handle', '--paid', '--from']);
   for (let i = 0; i < argv.length; i++) {
     const x = argv[i];
     if (need.has(x)) {
       const v = argv[i + 1];
       if (v == null || (v.startsWith('-') && x !== '--handle' && !(x === '--paid' && /^-\d/.test(v)))) fail(`Missing value for ${x}\nRun with --help for usage.`);
-      a[x.slice(2)] = v; i++; continue;
+      if (x === '--from') (a.from ||= []).push(v);
+      else a[x.slice(2)] = v;
+      i++; continue;
     }
     if (x === '--no-open') a.open = false;
     else if (x === '--no-sessions') a.sessions = false;
@@ -108,6 +116,13 @@ function validateArgs(a) {
     const list = [...new Set(String(a.source).split(',').map(s => s.trim()).filter(Boolean))];
     if (!list.length || list.some(s => !/^[a-z0-9][a-z0-9_-]*$/.test(s))) fail(`Invalid --source: ${a.source} (expected comma-separated names like claude,codex)`);
     a.sourceList = list;
+  }
+  if (a.from != null) {
+    if (!Array.isArray(a.from) || !a.from.length) fail('Missing value for --from (expected name=file.json)');
+    for (const spec of a.from) {
+      const i = String(spec).indexOf('=');
+      if (i <= 0 || i >= String(spec).length - 1) fail(`Invalid --from: ${spec} (expected name=file.json)`);
+    }
   }
   return a;
 }
@@ -158,11 +173,77 @@ function printSummary(R, out) {
   console.log('');
 }
 
+async function scanBundle(args) {
+  const tz = args.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const now = new Date();
+  const currentYear = Number(formatDateInTz(now, tz).slice(0, 4));
+  if (args.year != null && Number(args.year) > currentYear) fail(`Year ${args.year} has not started yet (current year in ${tz} is ${currentYear}).`);
+  const win = resolveDateWindow({ year: args.year, range: args.range, since: args.since, until: args.until, timezone: tz, now });
+  const sources = args.sourceList || DEFAULT_SOURCES;
+  const profileEnabled = args.profile !== false;
+  const [results, signals] = await Promise.all([
+    scanLocal({ year: win.year, since: win.since, until: win.until, timezone: tz, sources, log: (...x) => console.error(...x), sessions: args.sessions !== false }),
+    profileEnabled ? scanLocalSignals({ since: win.since, until: win.until, timezone: tz, sources, includeProjects: false, includeQuotes: false, log: (...x) => console.error(...x) }).catch(err => ({ __scanError: classifySafeError(err), sqlite_available: null, sources_scanned: [] })) : Promise.resolve(null)
+  ]);
+  return { win, bundle: createScanBundle({ results, signals, year: win.year, range: args.range || win.kind, since: win.since, until: win.until, timezone: tz }) };
+}
+
+function readBundleSpec(spec) {
+  const raw = String(spec);
+  const i = raw.indexOf('=');
+  const label = raw.slice(0, i).trim();
+  const file = raw.slice(i + 1).trim();
+  if (!fs.existsSync(file)) fail(`Bundle not found: ${file}`, 1);
+  let bundle;
+  try { bundle = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (err) { fail(`Invalid bundle JSON in ${file}: ${err.message}`, 1); }
+  if (!bundle || bundle.kind !== 'agentreceipt-scan-bundle') fail(`Not an AgentReceipt scan bundle: ${file}`, 1);
+  return { label, file, bundle };
+}
+
+async function runCollect(args) {
+  const { bundle } = await scanBundle(args);
+  const out = args.out || `agentreceipt-bundle-${safeSlug(bundle.window.range || bundle.window.year || 'report')}.json`;
+  fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
+  fs.writeFileSync(out, JSON.stringify(bundle, null, 2), 'utf8');
+  console.log(`\n  AgentReceipt bundle · ${bundle.machine_id}`);
+  console.log(`  ${bundle.results.filter(x => x.daily.length).length} sources · numbers only · 0 raw prompts / paths`);
+  console.log(`  Output: ${path.resolve(out)}\n`);
+}
+
+async function runMerge(args) {
+  const specs = (args.from || []).map(readBundleSpec);
+  const merged = mergeScanBundles(specs.map(x => x.bundle));
+  const w = merged.window || {};
+  const mergeRange = ['7d', '30d', '90d', 'ytd', 'all'].includes(w.range) ? w.range : null;
+  const R = buildReportFromSources(merged.results, {
+    year: mergeRange ? null : w.year, range: mergeRange, since: w.since, until: w.until,
+    timezone: w.timezone || 'UTC', now: new Date(), lang: args.lang, style: args.style, handle: args.handle, paid: args.paidNum,
+    signals: merged.signals, profileEnabled: Boolean(merged.signals), mergeMetadata: { machine_count: merged.machine_count, bundle_count: merged.merge.bundle_count, machine_ids: merged.machine_ids }
+  });
+  if (!R) fail('Merged bundles contain no usage in the selected window.', 1);
+  R.meta.mode = 'merged';
+  R.meta.merge = merged.merge;
+  R.audit.merge = merged.merge;
+  if (args.json || String(args.out || '').toLowerCase().endsWith('.json')) {
+    const out = args.out;
+    const text = JSON.stringify(R, null, 2);
+    if (out) { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, text, 'utf8'); console.error('JSON written: ' + path.resolve(out)); }
+    else process.stdout.write(text + '\n');
+    return;
+  }
+  const out = args.out || `agentreceipt-merged-${safeSlug(R.meta.period?.kind || 'report')}.html`;
+  const res = writeReport(R, out);
+  printSummary(R, res.path);
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) { console.log(HELP); return; }
   if (args.version) { console.log(VERSION); return; }
   validateArgs(args);
+
+  if (args._[0] === 'collect') return runCollect(args);
+  if (args._[0] === 'merge') return runMerge(args);
 
   let R;
   if (args.input) {
@@ -212,7 +293,7 @@ async function main() {
     });
     if (!R) {
       console.error(`\nNo local usage found for ${win.label_en} in: ${sources.join(', ')}.`);
-      console.error('Try the demo first:  npx github:emmmdty/agentreceipt --demo');
+      console.error('Try the demo first:  npx @emmmtjk/agentreceipt --demo');
       process.exit(1);
     }
   }

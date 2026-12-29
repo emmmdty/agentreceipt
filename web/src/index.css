@@ -194,6 +194,35 @@
   margin: 0 auto;
   padding: 0 36px;
 }
+
+.report-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  overflow-x: auto;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(14px);
+  scrollbar-width: none;
+}
+.report-nav::-webkit-scrollbar { display: none; }
+.report-nav a {
+  flex: 0 0 auto;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .04em;
+  text-decoration: none;
+  transition: color .18s ease, transform .18s ease;
+}
+.report-nav a:hover,
+.report-nav a:focus-visible { color: var(--accent); transform: translateY(-1px); }
+[data-theme="zine"] .report-nav { border-width: 2px; border-color: var(--border-strong); background: var(--card); }
+[data-theme="zine"] .report-nav a { color: var(--fg); font-weight: 800; }
 [data-theme="atlas"] .theme-outer-frame {
   max-width: 1260px;
   margin: 20px auto 36px;
@@ -218,6 +247,63 @@
 
 .zine-shadow-sm {
   box-shadow: 3px 3px 0 var(--border-strong);
+}
+
+/* Story mode borrows the clear pacing of a yearbook while staying native to each theme. */
+.story-section {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 4%, transparent), transparent 42%),
+    var(--bg);
+}
+.story-section::after {
+  content: '';
+  position: absolute;
+  inset: 16px 18px auto auto;
+  width: 110px;
+  height: 110px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  opacity: .55;
+  pointer-events: none;
+}
+.story-rail {
+  height: 1px;
+  background: var(--border-strong);
+  margin: 0 0 20px;
+  position: relative;
+}
+.story-rail span {
+  display: block;
+  width: 22%;
+  height: 3px;
+  background: var(--accent);
+  transform: translateY(-1px);
+}
+.story-card {
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+.story-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--fg) 9%, transparent);
+  background: color-mix(in srgb, var(--card) 92%, var(--accent-soft));
+}
+[data-theme="zine"] .story-card:hover {
+  box-shadow: 5px 5px 0 var(--border-strong);
+}
+.story-number {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+.story-stat {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Prevent orphan unit breaks */
@@ -250,4 +336,5 @@
     padding: 18px;
     box-shadow: 4px 4px 0 var(--border-strong);
   }
+  .report-nav { gap: 14px; padding: 9px 0; }
 }

@@ -9,7 +9,7 @@
 <br/>
 
 [![在线 Demo](https://img.shields.io/badge/▶%20在线%20Demo-立即体验-b82c1d?style=for-the-badge)](https://emmmdty.github.io/agentreceipt/)
-[![版本](https://img.shields.io/badge/v0.4.0-161412?style=for-the-badge)](CHANGELOG.md)
+[![版本](https://img.shields.io/badge/v0.4.1-161412?style=for-the-badge)](CHANGELOG.md)
 [![零运行时依赖](https://img.shields.io/badge/runtime%20deps-0-10b981?style=for-the-badge)](package.json)
 [![License](https://img.shields.io/badge/MIT-10b981?style=for-the-badge)](LICENSE)
 
@@ -20,7 +20,7 @@
 
 <br/>
 
-<img src="docs/og.png" alt="AgentReceipt v0.4.0 — 3 套一致性主题与全格式分享工作室" width="100%" />
+<img src="docs/og.png" alt="AgentReceipt v0.4.1 — 3 套一致性主题与全格式分享工作室" width="100%" />
 
 </div>
 
@@ -33,7 +33,7 @@
 ```text
 请使用 https://github.com/emmmdty/agentreceipt 为我生成 2026 年 AI 编程年度报告，
 直接运行：
-  npx github:emmmdty/agentreceipt --year 2026
+  npx @emmmtjk/agentreceipt --year 2026
 
 全程保持只读、离线，不要上传日志，也不要把隐私路径或对话正文贴到聊天里。
 完成后告诉我核心统计摘要和生成的 HTML 文件路径。
@@ -51,13 +51,17 @@
 
 ```bash
 # 先看合成演示（不读本机任何日志）
-npx github:emmmdty/agentreceipt --demo
+npx @emmmtjk/agentreceipt --demo
 
 # 生成你的 2026 全年 AI 编程年报
-npx github:emmmdty/agentreceipt --year 2026
+npx @emmmtjk/agentreceipt --year 2026
 
 # 近 30 天 + 复古天文图录风格 + 署名 + 回本倍数
-npx github:emmmdty/agentreceipt --range 30d --style atlas --handle @yourname --paid 200
+npx @emmmtjk/agentreceipt --range 30d --style atlas --handle @yourname --paid 200
+
+# 双端采集后合并（bundle 只包含汇总数字，不含原始对话和路径）
+node bin/agentreceipt.mjs collect --year 2026 --out win.bundle.json
+node bin/agentreceipt.mjs merge --from win=win.bundle.json --from wsl=wsl.bundle.json --out agentreceipt-merged.html
 ```
 
 产出是**一份自包含单文件 HTML**，双击即可离线打开——零外网请求、零 API Key、零数据上传。
@@ -111,6 +115,8 @@ npx github:emmmdty/agentreceipt --range 30d --style atlas --handle @yourname --p
 | `--include-projects` / `--include-quotes` | 可选收录脱敏项目短名 / 最多 5 条脱敏短引语 |
 | `--json` / `--input <file>` | 导出规范化 JSON / 直接用已有 JSON 渲染 HTML |
 | `--demo` | 使用内置合成演示数据（不读本机任何日志） |
+| `collect` | 扫描当前机器并写出 numbers-only bundle，适合跨 Windows / WSL 合并 |
+| `merge --from <name=file>` | 合并多个 bundle 并生成单文件报告，`--from` 可重复 |
 
 </details>
 

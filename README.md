@@ -9,7 +9,7 @@ Turn local logs from Claude Code, Codex, OpenCode, Antigravity, and 4 more agent
 <br/>
 
 [![Live Demo](https://img.shields.io/badge/▶%20Live%20Demo-Try%20Now-b82c1d?style=for-the-badge)](https://emmmdty.github.io/agentreceipt/)
-[![Version](https://img.shields.io/badge/v0.4.0-161412?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/v0.4.1-161412?style=for-the-badge)](CHANGELOG.md)
 [![Runtime Deps](https://img.shields.io/badge/runtime%20deps-0-10b981?style=for-the-badge)](package.json)
 [![License](https://img.shields.io/badge/MIT-10b981?style=for-the-badge)](LICENSE)
 
@@ -20,7 +20,7 @@ Turn local logs from Claude Code, Codex, OpenCode, Antigravity, and 4 more agent
 
 <br/>
 
-<img src="docs/og.png" alt="AgentReceipt v0.4.0 — 3 Cohesive Editorial Themes & Full-Format Share Studio" width="100%" />
+<img src="docs/og.png" alt="AgentReceipt v0.4.1 — 3 Cohesive Editorial Themes & Full-Format Share Studio" width="100%" />
 
 </div>
 
@@ -33,7 +33,7 @@ Don't want to touch CLI flags? Copy and paste this into **Claude Code**, **Codex
 ```text
 Use https://github.com/emmmdty/agentreceipt to generate my 2026 AI coding yearbook
 from local logs by running:
-  npx github:emmmdty/agentreceipt --year 2026 --lang en
+  npx @emmmtjk/agentreceipt --year 2026 --lang en
 
 Keep everything strictly read-only and offline. Never upload logs or paste private
 paths/prompts into chat. When done, share the summary stats and the HTML file path.
@@ -51,13 +51,13 @@ Requires **Node.js >= 20** *(Node >= 22.12 adds strict read-only `node:sqlite` m
 
 ```bash
 # Preview the synthetic demo (reads zero local logs)
-npx github:emmmdty/agentreceipt --demo --lang en
+npx @emmmtjk/agentreceipt --demo --lang en
 
 # Generate your full-year AI coding yearbook
-npx github:emmmdty/agentreceipt --year 2026 --lang en
+npx @emmmtjk/agentreceipt --year 2026 --lang en
 
 # Last 30 days in Celestial Atlas theme with your handle & ROI
-npx github:emmmdty/agentreceipt --range 30d --style atlas --handle @yourname --paid 200 --lang en
+npx @emmmtjk/agentreceipt --range 30d --style atlas --handle @yourname --paid 200 --lang en
 ```
 
 Generates **one self-contained offline `.html` file** — double-click to open anywhere, with zero uploads and zero external requests.

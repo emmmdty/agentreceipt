@@ -2,6 +2,27 @@
 
 All notable changes to AgentReceipt. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] — 2026-12-29
+
+Cross-machine scan bundles and a more navigable evidence-led report experience.
+
+### Added
+- Added `collect` to create portable numbers-only scan bundles and `merge --from` to combine reports from multiple machines.
+- Added overlap warnings and merge disclosures for dates and approximate behavioral fields.
+- Added a story chapter, sticky report navigation, and an image evidence ledger drawer.
+
+### Changed
+- Improved responsive report styling and theme-aware story and evidence sections.
+- Preserved merged-report metadata through frontend sanitization and export rendering.
+
+## [0.4.1] — 2026-12-29
+
+Published to npm as `@emmmtjk/agentreceipt` and switched all install instructions from `npx github:emmmdty/agentreceipt` (blocked by npm 12's default `allow-git=none`) to `npx @emmmtjk/agentreceipt`.
+
+### Changed
+- Renamed package to `@emmmtjk/agentreceipt` (npm rejected `agentreceipt` as too similar to `agent-receipt`) and fixed the `bin` path to `bin/agentreceipt.mjs`.
+- Updated every surfaced run command — READMEs (EN/ZH), skill, CLI help/errors, share-card canvas, social captions, motion reel, and contributing guide.
+
 ## [0.4.0] — 2026-12-29
 
 Complete product, visual, and publishing overhaul — **3 cohesive editorial themes**, **full-format image & 12-second video export**, and cleaner quantified persona scoring (still **0 runtime dependencies**, **100% offline**, and fully backward compatible with legacy `--style` presets and v0.2/v0.3 JSON).
@@ -71,7 +92,7 @@ Major product, visual, privacy, and discoverability overhaul built on mature ope
 ### Fixed (Multi-Expert Review & Visual QA)
 - **Zero clipping across all 5 styles × 4 aspect ratios (20 combos)**: added dense layouts for Thermal Receipt `16:9`/`1:1`, dedicated grid layouts for Editorial & Bento `1:1`, full-width aligned mini heatmaps, filled Story Mode cover visual anchor, and fixed English style-tab truncation.
 - **Complete privacy redaction under `Hide USD` & `Hide Models`**: replaced USD-derived Latte Index with token-based code context when `Hide USD` is enabled, redacted social captions & punchlines, masked model family names & vendor descriptions under `Hide Models`, and cleared stale caption previews on toggle/import.
-- **Truthful CLI & data accuracy**: replaced nonexistent `--verify` / `--slide` flags on Cyber Terminal cards with real runnable `npx github:emmmdty/agentreceipt` commands; prevented `extractDay` double-counting when both `modelBreakdowns` and `models` exist; anchored `--range all` heatmaps to the most recent 371 days instead of truncating early; validated `--year` range (1970–2100 + future year rejection) and minimal `--input` JSON without `first_use`; unified Chinese (`亿/万`) vs English (`B/M/K`) token units and CJK monospace fallbacks.
+- **Truthful CLI & data accuracy**: replaced nonexistent `--verify` / `--slide` flags on Cyber Terminal cards with real runnable `npx @emmmtjk/agentreceipt` commands; prevented `extractDay` double-counting when both `modelBreakdowns` and `models` exist; anchored `--range all` heatmaps to the most recent 371 days instead of truncating early; validated `--year` range (1970–2100 + future year rejection) and minimal `--input` JSON without `first_use`; unified Chinese (`亿/万`) vs English (`B/M/K`) token units and CJK monospace fallbacks.
 
 ### Removed
 - Retired legacy v1 vanilla DOM/Canvas assets (`assets/template.html`, `assets/report.css`, `assets/app.js`) and 12 unreferenced v1 screenshots.
@@ -80,6 +101,7 @@ Major product, visual, privacy, and discoverability overhaul built on mature ope
 
 First public release with zero-dependency Node CLI, `ccusage@20.1.4` local scan adapter, single-file HTML renderer, 8 report chapters, Canvas share studio, pure-JS ZIP, WebM reel recorder, deterministic synthetic demo dataset, and agent skill.
 
+[0.4.1]: https://github.com/emmmdty/agentreceipt/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/emmmdty/agentreceipt/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/emmmdty/agentreceipt/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/emmmdty/agentreceipt/compare/v0.1.0...v0.2.0

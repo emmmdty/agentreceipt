@@ -336,7 +336,7 @@ export function drawReelFrame(ctx, {
     ctx.fillStyle = themeId === 'zine' ? '#F7EC59' : P.bg;
     ctx.font = `700 ${isLand ? 20 : 18}px ${P.mono}`;
     ctx.textAlign = 'center';
-    ctx.fillText('npx github:emmmdty/agentreceipt', W / 2, barY + 35);
+    ctx.fillText('npx @emmmtjk/agentreceipt', W / 2, barY + 35);
     ctx.textAlign = 'left';
     ctx.globalAlpha = 1;
   }

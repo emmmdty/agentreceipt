@@ -228,7 +228,7 @@ export function ShareCardCanvas({
       fontFamily: P.mono, fontSize: 17, color: P.dim
     }}>
       <span>{isEn ? '100% LOCAL · ZERO UPLOAD' : '100% 本地只读 · 零上传'}</span>
-      <span style={{ color: P.ink, fontWeight: 700 }}>npx github:emmmdty/agentreceipt</span>
+      <span style={{ color: P.ink, fontWeight: 700 }}>npx @emmmtjk/agentreceipt</span>
     </div>
   );
 
@@ -494,7 +494,7 @@ export function ShareCardCanvas({
               background: 'repeating-linear-gradient(90deg, #111 0 3px, transparent 3px 6px, #111 6px 11px, transparent 11px 14px, #111 14px 16px, transparent 16px 21px)'
             }} />
             <div style={{ textAlign: 'center', fontSize: 15, color: '#666', marginTop: 10 }}>
-              npx github:emmmdty/agentreceipt · 0 UPLOAD
+              npx @emmmtjk/agentreceipt · 0 UPLOAD
             </div>
           </div>
         </div>

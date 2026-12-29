@@ -393,6 +393,7 @@ export function buildReportFromSources(results, opts = {}) {
     mode: 'local', timezone: tz, tool_version: VERSION, ccusage_version: opts.ccusageVersion || CCUSAGE_VERSION,
     disclaimer: '本地离线生成；费用为 API 估算/记录混合口径，不是实付。'
   };
+  if (opts.mergeMetadata) meta.merge = { ...opts.mergeMetadata };
   const totals = {
     tokens: totalTokens, cost: totalCost, sessions: sessionsKnownAny ? sessionsSum : null,
     active_days, prompts: resolvedPrompts, tools: resolvedTools,

@@ -482,7 +482,8 @@ function sanitizeProfile(raw) {
     rhythm,
     collaboration,
     focus,
-    narrative
+    narrative,
+    merge_note: typeof raw.merge_note === 'string' ? raw.merge_note.slice(0, 240) : null
   };
 }
 
@@ -494,7 +495,7 @@ export function sanitizeReport(raw) {
   const r = structuredClone ? structuredClone(raw) : JSON.parse(JSON.stringify(raw));
   r.meta = isObj(r.meta) ? r.meta : {};
   r.meta.year = String(r.meta.year || new Date().getFullYear()).replace(/[^\d]/g, '').slice(0, 4) || String(new Date().getFullYear());
-  r.meta.mode = r.meta.mode === 'demo' ? 'demo' : 'local';
+  r.meta.mode = ['demo', 'merged'].includes(r.meta.mode) ? r.meta.mode : 'local';
   r.meta.lang = r.meta.lang === 'en' ? 'en' : 'zh';
   r.meta.handle = String(r.meta.handle || '').slice(0, 40);
   r.meta.style = ['bento', 'receipt', 'editorial', 'boarding', 'terminal'].includes(r.meta.style) ? r.meta.style : 'bento';

@@ -20,6 +20,6 @@ npm test            # run node:test suite
 
 ## Important conventions
 
-1. **Zero runtime dependencies**: CLI users run `npx github:emmmdty/agentreceipt` without installing frontend build deps. Keep `dependencies` empty and put UI tooling under `devDependencies`.
+1. **Zero runtime dependencies**: CLI users run `npx @emmmtjk/agentreceipt` without installing frontend build deps. Keep `dependencies` empty and put UI tooling under `devDependencies`.
 2. **Keep built artifacts in sync**: Any change under `web/`, `scripts/build-demo.mjs`, or `src/render.mjs` must be followed by `npm run demo:build` so `assets/report-shell.html`, `assets/demo-data.json`, and `docs/index.html` stay deterministic (enforced by CI).
 3. **100% local & privacy-first**: Generated local reports must never initiate external network requests or embed prompt/code content. Respect `Hide USD` and `Hide Models` across every page widget, chart, card, caption, ZIP, and reel.

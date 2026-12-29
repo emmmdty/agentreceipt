@@ -171,9 +171,9 @@ export function generateSocialCopy(R, { platform = 'xhs', hideUsd = false, hideM
       ? `Archetype: ${personaEn}${peakStr ? ` · Peak ${peakStr}` : ''}\n`
       : '';
     const kwBit = keywords.length ? ` · Focus: ${keywords.slice(0, 2).join(', ')}` : '';
-    const full = `My ${periodEn} AI coding receipt (100% local logs):\n${personaLine}${fmtTok(T.tokens, 'en')} tokens · ${R.agents.length} agents · ${T.active_days}d${costBit}${roiBit}\nTop: ${topA}${modelBit}${kwBit}\n\nnpx github:emmmdty/agentreceipt`;
+    const full = `My ${periodEn} AI coding receipt (100% local logs):\n${personaLine}${fmtTok(T.tokens, 'en')} tokens · ${R.agents.length} agents · ${T.active_days}d${costBit}${roiBit}\nTop: ${topA}${modelBit}${kwBit}\n\nnpx @emmmtjk/agentreceipt`;
     if (full.length <= 280) return full;
-    const compact = `My ${periodEn} AI coding receipt:\n${personaEn ? `${personaEn} · ` : ''}${fmtTok(T.tokens, 'en')} tokens · ${R.agents.length} agents · ${T.active_days}d${costBit}\nTop: ${topA}${modelBit}\n\nnpx github:emmmdty/agentreceipt`;
+    const compact = `My ${periodEn} AI coding receipt:\n${personaEn ? `${personaEn} · ` : ''}${fmtTok(T.tokens, 'en')} tokens · ${R.agents.length} agents · ${T.active_days}d${costBit}\nTop: ${topA}${modelBit}\n\nnpx @emmmtjk/agentreceipt`;
     return compact.length <= 280 ? compact : compact.slice(0, 277) + '…';
   }
 
@@ -201,7 +201,7 @@ export function generateSocialCopy(R, { platform = 'xhs', hideUsd = false, hideM
     !hideUsd ? `· API 估算价值：${fmtUsd(T.cost, 0)}${roi >= 1.2 ? `（订阅回本约 ${roi.toFixed(1)}×）` : '（非实付账单）'}` : null,
     safePunch ? `\n「${safePunch}」` : null,
     '',
-    '一行命令本地生成：npx github:emmmdty/agentreceipt',
+    '一行命令本地生成：npx @emmmtjk/agentreceipt',
     tagsLine
   ].filter(Boolean);
   return lines.join('\n');

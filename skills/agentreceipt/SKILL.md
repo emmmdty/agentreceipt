@@ -19,23 +19,27 @@ Run from any directory (Node.js >= 20 required; first run caches `ccusage@20.1.4
 
 ```bash
 # Safe synthetic demo — reads zero local logs
-npx github:emmmdty/agentreceipt --demo --no-open --out agentreceipt-demo.html
+npx @emmmtjk/agentreceipt --demo --no-open --out agentreceipt-demo.html
 
 # Real local report for a rolling window or full year
-npx github:emmmdty/agentreceipt --range 30d --style atlas --handle @yourname --paid 200 --no-open
-npx github:emmmdty/agentreceipt --year 2026 --no-open
+npx @emmmtjk/agentreceipt --range 30d --style atlas --handle @yourname --paid 200 --no-open
+npx @emmmtjk/agentreceipt --year 2026 --no-open
 
 # Custom date window + English output (ideal for X / Twitter)
-npx github:emmmdty/agentreceipt --since 2026-10-01 --until 2026-12-27 --lang en --style zine --no-open --out agentreceipt-q4.html
+npx @emmmtjk/agentreceipt --since 2026-10-01 --until 2026-12-27 --lang en --style zine --no-open --out agentreceipt-q4.html
 
 # Structured JSON only (scan logs go to stderr); add --out to write a file
-npx github:emmmdty/agentreceipt --year 2026 --timezone Asia/Shanghai --json --out report.json
+npx @emmmtjk/agentreceipt --year 2026 --timezone Asia/Shanghai --json --out report.json
 
 # Render from an existing report JSON (no scanning; can also be dragged & dropped onto the live demo page)
-npx github:emmmdty/agentreceipt --input report.json --no-open --out custom.html
+npx @emmmtjk/agentreceipt --input report.json --no-open --out custom.html
+
+# Collect numbers-only bundles on separate machines, then merge locally
+node bin/agentreceipt.mjs collect --year 2026 --out win.bundle.json
+node bin/agentreceipt.mjs merge --from win=win.bundle.json --from wsl=wsl.bundle.json --out agentreceipt-merged.html
 ```
 
-Useful flags: `--range 7d|30d|90d|ytd|all`, `--since YYYY-MM-DD`, `--until YYYY-MM-DD`, `--lang zh|en`, `--style monograph|atlas|zine` (legacy presets `bento|receipt|editorial|boarding|terminal` map automatically), `--handle @name`, `--paid <usd>`, `--source claude,codex,opencode,antigravity,dsh,pi,gemini,copilot` (default set), `--no-sessions` (skip session scan), `--no-profile` (skip local behavioral log scan for tokens-only fallback), `--include-projects` (opt-in sanitized project basenames instead of `Project A/B`), `--include-quotes` (opt-in up to 5 scrubbed short prompt snippets), `--help`, `--version`. Note: SQLite behavioral dimensions (OpenCode/Codex) require Node >= 22.12 for strict read-only `node:sqlite` and degrade gracefully on Node 20.
+Useful flags: `--range 7d|30d|90d|ytd|all`, `--since YYYY-MM-DD`, `--until YYYY-MM-DD`, `--lang zh|en`, `--style monograph|atlas|zine` (legacy presets `bento|receipt|editorial|boarding|terminal` map automatically), `--handle @name`, `--paid <usd>`, `--source claude,codex,opencode,antigravity,dsh,pi,gemini,copilot` (default set), `--no-sessions` (skip session scan), `--no-profile` (skip local behavioral log scan for tokens-only fallback), `--include-projects` (opt-in sanitized project basenames instead of `Project A/B`), `--include-quotes` (opt-in up to 5 scrubbed short prompt snippets), `--help`, `--version`. `collect` writes a numbers-only bundle. `merge --from name=file` accepts repeated bundles and reports overlapping dates. Note: SQLite behavioral dimensions (OpenCode/Codex) require Node >= 22.12 for strict read-only `node:sqlite` and degrade gracefully on Node 20.
 
 If the repository is already cloned locally, `node bin/agentreceipt.mjs ...` from the repo root is equivalent.
 
@@ -50,7 +54,7 @@ If the repository is already cloned locally, `node bin/agentreceipt.mjs ...` fro
 
 Top-level keys:
 
-- `meta`: `brand`, `title`, `title_en`, `year`, `period` (`kind`, `since`, `until`, `span_days`, `label_zh`, `label_en`), `lang`, `handle`, `paid`, `style`, `generated_at`, `as_of`, `mode` (`local` | `demo`), `timezone`, `tool_version`, `ccusage_version`, `disclaimer`
+- `meta`: `brand`, `title`, `title_en`, `year`, `period` (`kind`, `since`, `until`, `span_days`, `label_zh`, `label_en`), `lang`, `handle`, `paid`, `style`, `generated_at`, `as_of`, `mode` (`local` | `merged` | `demo`), `timezone`, `tool_version`, `ccusage_version`, `disclaimer`
 - `totals`: `tokens`, `cost`, `sessions` (nullable), `active_days`, `peak_day`, `peak_month`, `avg_tokens_per_active_day`, `avg_cost_per_active_day`, `top_model`, `top_model_tokens`, `top_model_share`, `top_agent`, `top_agent_name`, `best_streak`, `current_streak`, `fresh`, `cache_read`, `cache_write`, `output`, `cache_share`, `unattributed`, `model_tokens`, `models_count`
 - `agents[]`: `key`, `name`, `short`, `color`, `description`, `description_en`, `tokens`, `cost`, `share_tokens`, `share_cost`, `active_days`, `sessions` (nullable), `start`, `end`, `monthly_tokens[]`, `monthly_cost[]`, `top_models[]`, `fresh`, `cache_read`, `cache_write`, `output`, `unattributed`
 - `families[]`: `family`, `tokens`, `share`, `color`
