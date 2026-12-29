@@ -4,15 +4,19 @@
 
 **Spotify Wrapped meets an auditable thermal receipt — for your AI coding agents.**
 
-Turn local logs from **Claude Code**, **Codex**, **OpenCode**, **Antigravity**, **DeepSeek Harness**, **Pi**, **Gemini CLI**, and **Copilot CLI** into a **single self-contained offline HTML yearbook** — with **3 cohesive editorial themes**, **12 evidence-backed personas**, a **365-day activity wall**, and **one-click PNG / Long-Scroll / 6-Slide ZIP / 12-second MP4 exports**.
+Turn local logs from Claude Code, Codex, OpenCode, Antigravity, and 4 more agents into one offline HTML yearbook — with 3 editorial themes, 12 personas, and PNG / Long-Scroll / ZIP / 12s MP4 exports.
 
-[![Live Demo](https://img.shields.io/badge/▶%20Live%20Demo-Interactive-b82c1d?style=for-the-badge)](https://emmmdty.github.io/agentreceipt/)
-[![Version](https://img.shields.io/badge/version-v0.4.0-161412?style=for-the-badge)](CHANGELOG.md)
-[![Zero Runtime Deps](https://img.shields.io/badge/runtime%20deps-0-10b981?style=for-the-badge)](package.json)
-[![License: MIT](https://img.shields.io/badge/license-MIT-10b981?style=for-the-badge)](LICENSE)
-[![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-3b82f6?style=for-the-badge)](package.json)
+<br/>
 
-**[▶ Try the Live Demo](https://emmmdty.github.io/agentreceipt/)** *(synthetic data — drag & drop your own `--json` onto the page to render 100% locally)* · **[简体中文文档](README.zh-CN.md)**
+[![Live Demo](https://img.shields.io/badge/▶%20Live%20Demo-Try%20Now-b82c1d?style=for-the-badge)](https://emmmdty.github.io/agentreceipt/)
+[![Version](https://img.shields.io/badge/v0.4.0-161412?style=for-the-badge)](CHANGELOG.md)
+[![Runtime Deps](https://img.shields.io/badge/runtime%20deps-0-10b981?style=for-the-badge)](package.json)
+[![License](https://img.shields.io/badge/MIT-10b981?style=for-the-badge)](LICENSE)
+
+<br/>
+
+**[▶ Live Interactive Demo](https://emmmdty.github.io/agentreceipt/)** · **[简体中文文档](README.zh-CN.md)**<br/>
+<sub>Synthetic demo data — drag &amp; drop your own <code>--json</code> onto the page to render 100% locally.</sub>
 
 <br/>
 
@@ -22,137 +26,116 @@ Turn local logs from **Claude Code**, **Codex**, **OpenCode**, **Antigravity**, 
 
 ---
 
-## Try in 10 Seconds (Zero Install, Zero Upload)
+## Easiest Way: Paste This to Your AI Agent
 
-Requires **Node.js >= 20** (*Node >= 22.12 enables strict read-only `node:sqlite` behavioral metrics for OpenCode/Codex; gracefully skipped on Node 20*). Runs **100% locally and read-only** via `ccusage@20.1.4` (`--offline`, `DO_NOT_TRACK=1`) with **zero runtime dependencies** and **zero external LLM calls**.
+Don't want to touch CLI flags? Copy and paste this into **Claude Code**, **Codex**, **OpenCode**, **Cursor**, **Antigravity**, or any coding agent:
 
-```bash
-# 1. Preview the synthetic demo first (reads zero local logs)
-npx github:emmmdty/agentreceipt --demo --lang en
+```text
+Use https://github.com/emmmdty/agentreceipt to generate my 2026 AI coding yearbook
+from local logs by running:
+  npx github:emmmdty/agentreceipt --year 2026 --lang en
 
-# 2. Generate your full-year AI coding yearbook
-npx github:emmmdty/agentreceipt --year 2026 --lang en
-
-# 3. Last 30 days in Celestial Atlas theme with handle & ROI calculator
-npx github:emmmdty/agentreceipt --range 30d --style atlas --handle @yourname --paid 200 --lang en
-
-# 4. Custom date window in Chinese for Xiaohongshu
-npx github:emmmdty/agentreceipt --since 2026-10-01 --until 2026-12-29 --lang zh --style monograph
+Keep everything strictly read-only and offline. Never upload logs or paste private
+paths/prompts into chat. When done, share the summary stats and the HTML file path.
 ```
 
-Output is **one portable offline `.html` file** (~760 KB shell + your data). Double-click to open anywhere — **zero network requests, zero API keys, zero cloud uploads**.
+> **Tip:** Want a different range or theme? Just add `"last 30 days"`, `"Celestial Atlas theme"`, or `"try --demo first"`.
+>
+> Skill-capable agents can also load [`skills/agentreceipt/SKILL.md`](skills/agentreceipt/SKILL.md).
 
 ---
 
-## 3 Cohesive Visual Themes (Web + Every Export In Sync)
+## Or Run Yourself (Zero Install)
 
-Not just a CSS palette swap — switching themes in the top masthead transforms the **entire report layout, typography, SVG artwork, share cards, long-scroll poster, 6-slide ZIP, and 12-second animated MP4 reels** atomically (each supporting Light/Dark + `EN / 中文`):
+Requires **Node.js >= 20** *(Node >= 22.12 adds strict read-only `node:sqlite` metrics for OpenCode & Codex)*.
 
-| Monograph (`--style monograph`) | Celestial Atlas (`--style atlas`) | Zine Cutout (`--style zine`) |
-| --- | --- | --- |
-| ![Monograph Theme](docs/screenshots/hero-en.png) | ![Celestial Atlas Theme](docs/screenshots/theme-atlas-en.png) | ![Zine Cutout Theme](docs/screenshots/theme-zine-en.png) |
-| Warm archival paper, editorial serif headlines, Swiss hairlines, vermilion accents | Archival parchment, Prussian-blue serif typography, brass-gold hairlines & orbital SVG agent constellation | Riso-yellow canvas, cobalt-violet display block, bold black offset borders & high-impact pop badges |
+```bash
+# Preview the synthetic demo (reads zero local logs)
+npx github:emmmdty/agentreceipt --demo --lang en
 
----
+# Generate your full-year AI coding yearbook
+npx github:emmmdty/agentreceipt --year 2026 --lang en
 
-## Built to Share Everywhere (5-Tab Publishing Studio)
+# Last 30 days in Celestial Atlas theme with your handle & ROI
+npx github:emmmdty/agentreceipt --range 30d --style atlas --handle @yourname --paid 200 --lang en
+```
 
-One report generates every asset you need for **X (Twitter)**, **Xiaohongshu (小红书)**, **Instagram**, **Bilibili**, **YouTube**, or **blog posts**:
-
-| Format | Spec & Platforms |
-| --- | --- |
-| **Vertical Cards & Thermal Receipt** | `3:4` (2160×2880px 2× PNG) for Xiaohongshu/Instagram & `9:16` (2160×3840px) 80mm thermal receipt — Cover, Heatmap, Agents, Rhythm, Persona & Receipt views + 1-click clipboard copy |
-| **Landscape Banner** | `16:9` (2560×1440px 2× PNG) tailored for X timeline cards, YouTube/Bilibili covers & README headers |
-| **Single Long-Scroll PNG** | Seamless `1080px`-wide full-year infographic poster in one image (ideal for WeChat Moments / Threads / long posts) |
-| **6-Slide Carousel ZIP** | Pure-JS store-method `.zip` containing 6 curated `3:4` 2× PNG slides ready for carousel posting |
-| **12-Second 4-Act Motion MP4** | True client-side Canvas animation (Cover → Annual Scale → Agent Roster → Persona Verdict) exported directly as **`9:16` vertical** or **`16:9` landscape** H.264 `.mp4` (or `.webm`) — zero servers |
-| **Ready-to-Post Captions** | Persona- and keyword-aware **X posts (≤280 chars)** and **Xiaohongshu hooks (≤20-char titles)** with live privacy redaction |
-
-| Monograph 3:4 Cover | Celestial Atlas 3:4 | Zine Cutout 3:4 | Thermal Receipt 9:16 |
-| --- | --- | --- | --- |
-| ![Monograph Card](docs/screenshots/card-monograph-3x4.png) | ![Atlas Card](docs/screenshots/card-atlas-3x4.png) | ![Zine Card](docs/screenshots/card-zine-3x4.png) | ![Receipt 9:16](docs/screenshots/card-receipt-9x16.png) |
-
-![Publishing Studio](docs/screenshots/studio-en.png)
+Generates **one self-contained offline `.html` file** — double-click to open anywhere, with zero uploads and zero external requests.
 
 ---
 
-## Multi-Dimensional & Evidence-Backed (Zero Made-Up Labels)
+## 3 Cohesive Themes
 
-Every persona, badge, roast, and metric is computed deterministically from your real local logs — never guessed by an external LLM:
+Switch themes in the top bar — the **entire report, share cards, long-scroll poster, 6-slide ZIP, and 12s MP4 videos** switch together (Light/Dark + `EN / 中文`):
 
-- **12 Deterministic Archetypes + Separated Quantified Scoring**: Top-5 runner-up scores with clean separation, real numeric evidence chains, and a collapsible **Full 12-Archetype Catalog & Rubric** drawer at the bottom.
-- **365-Day Contribution Calendar & Equal-Height Monthly Curves**: GitHub-style 7×53 heatmap, monthly token curve paired evenly with your **Agent Onboarding & Switching Timeline**.
-- **Work Rhythm & Collaboration Fingerprint**: 24-hour distribution, 7×24 Weekday × Hour matrix, chronotype, 7 behavioral signals (verification, debugging, architecture, etc.), tool categories, subagent count, thread-level reasoning effort, and opt-in scrubbed quotes.
-- **Ledger, Workspaces & Interactive ROI Calculator**: Per-agent & per-model breakdown, 4-part token split (`fresh` + `cache_read` + `cache_write` + `output` + explicit `unattributed/reasoning` residual), real agent combinations per workspace, and a live USD/CNY subscription ROI calculator.
-- **Compact Collapsible Audit**: Per-source coverage, sampling disclosures, and token/cost accounting rules stay neatly folded in the footer — verifiable when audited, invisible when sharing.
-
-![Persona Dossier & Rhythm](docs/screenshots/persona-en.png)
+| Monograph *(default)* | Celestial Atlas | Zine Cutout |
+| :---: | :---: | :---: |
+| ![Monograph](docs/screenshots/hero-en.png) | ![Celestial Atlas](docs/screenshots/theme-atlas-en.png) | ![Zine Cutout](docs/screenshots/theme-zine-en.png) |
 
 ---
 
-## Privacy by Architecture
+## What's Inside
 
-| Control | How it protects you |
-| --- | --- |
-| **100% Local Read-Only** | Runs `ccusage --offline` with `DO_NOT_TRACK=1` + bounded local file reads & strict read-only `node:sqlite`. Zero network calls in generated HTML. |
-| **Zero Default Leakage** | Default runs write **zero raw prompts, zero file paths, zero usernames, and zero real project names** (`Project A/B` anonymization, strict tool/slash allowlists, automatic secret/path scrubbing). |
-| **3 Live Redaction Toggles** | **Hide USD**, **Hide Models**, and **Hide Personal** (default ON) redact every section, PNG card, Long-Scroll image, ZIP slide, 12s MP4 frame, social caption, and exported JSON simultaneously. |
-| **Opt-in Granularity** | Pass `--no-profile` for tokens-only mode, or explicitly opt in with `--include-projects` / `--include-quotes` (still protected by in-page **Hide Personal**). |
+- **Full-Format Publishing Studio** — Export `3:4` vertical cards, `9:16` thermal receipts, `16:9` X/YouTube banners, a single `1080px` long-scroll PNG, a 6-slide carousel `.zip`, and **12-second animated `.mp4` reels** (`9:16` & `16:9`), plus ready-to-post X & Xiaohongshu captions.
+- **12 Evidence-Backed Personas** — Deterministic archetypes with separated Top-5 fit scores, real numeric evidence, roasts, 8 achievements, and a local-log AI letter *(zero external LLMs)*.
+- **Deep Multi-Dimensional Analytics** — 365-day activity heatmap, equal-height monthly curve & agent timeline, 24h / 7×24 rhythm matrix, collaboration signals, workspaces, and an interactive subscription ROI calculator.
+- **Privacy by Default** — 100% local read-only scanning (`ccusage --offline`, `DO_NOT_TRACK=1`). Zero raw prompts, paths, or real project names saved by default; live **Hide USD**, **Hide Models**, and **Hide Personal** switches redact every page block, image, video, caption, and exported JSON.
 
----
-
-## Why AgentReceipt?
-
-| Dimension | `ccusage` CLI tables | Generic wrapped scripts | **AgentReceipt v0.4.0** |
-| --- | --- | --- | --- |
-| **Visual quality** | Plain terminal text | One dashboard with color swaps | **3 cohesive editorial themes** (Monograph / Celestial Atlas / Zine Cutout) across page, images & video |
-| **Time window** | Raw daily/monthly rows | Locked to full year | `--range 7d/30d/90d/ytd/all`, `--since/--until`, or `--year` — weekly, monthly, or annual anytime |
-| **Persona & depth** | Tokens & cost only | LLM-guessed labels | **12 deterministic archetypes**, 24h & 7×24 rhythm, collaboration signals, achievements, roasts & local-log letter |
-| **Social publishing** | Manual screenshots | Single static image | **3:4 / 9:16 / 16:9 PNGs, Single Long-Scroll PNG, 6-Slide ZIP, 12s 9:16 & 16:9 MP4 reels**, and captions |
-| **Audit & privacy** | Local CLI | Often single-source or cloud upload | 8+ sources reconciled with explicit residuals + 3 synchronized redaction toggles |
+| Monograph `3:4` | Celestial Atlas `3:4` | Zine Cutout `3:4` | Thermal Receipt `9:16` |
+| :---: | :---: | :---: | :---: |
+| ![Monograph 3:4](docs/screenshots/card-monograph-3x4.png) | ![Atlas 3:4](docs/screenshots/card-atlas-3x4.png) | ![Zine 3:4](docs/screenshots/card-zine-3x4.png) | ![Receipt 9:16](docs/screenshots/card-receipt-9x16.png) |
 
 ---
 
-## CLI Options
+## Reference
+
+<details>
+<summary><strong>CLI Options</strong></summary>
+
+<br/>
 
 | Option | Description |
 | --- | --- |
-| `--year <YYYY>` | Full calendar year report (`1970–2100`; mutually exclusive with `--range` / `--since` / `--until`) |
-| `--range <preset>` | Preset window: `7d` \| `30d` \| `90d` \| `ytd` \| `all` |
-| `--since <YYYY-MM-DD>` | Custom start date (inclusive) |
-| `--until <YYYY-MM-DD>` | Custom end date (inclusive; future dates clamped to today) |
-| `--lang <zh\|en>` | Initial language (`zh` or `en`; toggleable live in browser) |
-| `--style <preset>` | Initial theme: `monograph` \| `atlas` \| `zine` *(default: `monograph`; legacy `bento`/`receipt`/`editorial`/`boarding`/`terminal` mapped automatically)* |
-| `--handle <@name>` | Author handle / signature printed on share cards & videos |
-| `--paid <amount>` | Actual subscription spend (USD) for ROI multiple |
-| `--source <list>` | Comma-separated `ccusage` sources (default: `claude,codex,opencode,antigravity,dsh,pi,gemini,copilot`) |
-| `--timezone <tz>` | IANA timezone (default: system timezone) |
-| `--out <file>` | Output path (HTML defaults to `agentreceipt-<period>.html`) |
-| `--no-open` / `--no-sessions` | Skip auto-opening browser / skip session scan for faster runs |
-| `--no-profile` | Skip local behavioral log scan and generate a tokens-only fallback profile |
-| `--include-projects` | Opt-in: include sanitized project basenames instead of anonymized `Project A/B` |
-| `--include-quotes` | Opt-in: include up to 5 scrubbed short prompt snippets (default OFF) |
-| `--json` / `--input <file>` | Export normalized report JSON / render from existing JSON without scanning |
-| `--demo` | Render bundled synthetic demo dataset (**reads zero local logs**) |
+| `--year <YYYY>` | Full calendar year report (default: current year) |
+| `--range <preset>` | Rolling / preset window: `7d` \| `30d` \| `90d` \| `ytd` \| `all` |
+| `--since` / `--until` | Custom inclusive date range (`YYYY-MM-DD`) |
+| `--lang <zh\|en>` | Initial language (switchable live in browser) |
+| `--style <preset>` | Initial theme: `monograph` \| `atlas` \| `zine` *(legacy presets mapped automatically)* |
+| `--handle <@name>` | Signature / handle printed on share cards & videos |
+| `--paid <amount>` | Actual subscription spend (USD) for the ROI calculator |
+| `--source <list>` | Comma-separated `ccusage` sources *(default: 8 agents)* |
+| `--timezone <tz>` | IANA timezone *(default: system timezone)* |
+| `--out <file>` | Output path *(default: `agentreceipt-<period>.html`)* |
+| `--no-open` / `--no-sessions` | Skip auto-opening browser / skip session scan |
+| `--no-profile` | Skip behavioral log scan (tokens-only mode) |
+| `--include-projects` / `--include-quotes` | Opt-in sanitized project short names / up to 5 scrubbed snippets |
+| `--json` / `--input <file>` | Export normalized JSON / render HTML from existing JSON |
+| `--demo` | Render synthetic demo data *(reads zero local logs)* |
 
----
+</details>
 
-## FAQ
+<details>
+<summary><strong>FAQ</strong></summary>
 
-- **Is the dollar figure my real bill?**
-  No. Cost is estimated from API list prices (or log `costUSD`) via `ccusage`. Enter your actual subscription spend via `--paid` or the in-page **ROI Calculator** to see your real value multiple.
-- **Does AgentReceipt upload anything or call external LLMs?**
-  Never. Everything runs 100% locally and read-only. Generated local HTML makes zero external network requests.
-- **How is it different from `ccusage`?**
-  `ccusage` parses local coding-agent logs into terminal tables and JSON. AgentReceipt builds on top of `ccusage` to give you an editorial interactive yearbook, evidence-backed persona dossier, multi-agent reconciliation, synchronized privacy redaction, and a full-format image/video publishing studio.
-- **Does it work on Windows, macOS, and Linux?**
-  Yes. Tested in CI on both Ubuntu and Windows with Node 20 and Node 22.
+<br/>
 
----
+- **Is the dollar figure my real bill?**<br/>
+  No. It is the API list-price equivalent from `ccusage`. Enter your real subscription spend via `--paid` or the in-page **ROI Calculator**.
+- **Does it upload anything or call external LLMs?**<br/>
+  Never. Everything runs locally and read-only; generated local HTML makes zero network requests.
+- **How is it different from `ccusage`?**<br/>
+  `ccusage` parses local logs into terminal tables. AgentReceipt builds on `ccusage` to deliver an offline editorial yearbook, deterministic persona dossier, synchronized privacy redaction, and full-format image/video exports.
+- **Does it work on Windows, macOS, and Linux?**<br/>
+  Yes. Tested in CI on Ubuntu and Windows across Node 20 and Node 22.
 
-## Development
+</details>
 
-The UI under `web/` uses React 19, Tailwind CSS v4, `@zumer/snapdom`, and `lucide-react`, bundled at build time via `vite-plugin-singlefile` into `assets/report-shell.html` (~762 KB). CLI runtime `dependencies` stay at **0**.
+<details>
+<summary><strong>Development &amp; Build</strong></summary>
+
+<br/>
+
+CLI runtime `dependencies` stay at **0**. The React 19 + Tailwind CSS v4 frontend under `web/` bundles into `assets/report-shell.html` (~762 KB) at build time.
 
 ```bash
 npm install         # build-time devDependencies only
@@ -161,8 +144,12 @@ npm run demo:build  # rebuild shell + assets/demo-data.json + docs/index.html
 npm test            # run node:test suite (38 tests)
 ```
 
-For AI coding agents, see [`skills/agentreceipt/SKILL.md`](skills/agentreceipt/SKILL.md). Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## License
+</details>
 
-[MIT](LICENSE). Powered by [ccusage](https://github.com/ccusage/ccusage) (MIT), [SnapDOM](https://github.com/zumerlab/snapdom) (MIT), and Lucide Icons (ISC).
+---
+
+<div align="center">
+  <sub>MIT License · Powered by <a href="https://github.com/ccusage/ccusage">ccusage</a>, <a href="https://github.com/zumerlab/snapdom">SnapDOM</a> &amp; Lucide Icons.</sub>
+</div>
