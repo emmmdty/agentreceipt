@@ -1,12 +1,6 @@
-import { clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 import { MONEY_RE, VENDOR_MODEL_RE, redactText, maskModelName, maskFamilyName, applyReportPrivacy } from './privacy.js';
 
 export { MONEY_RE, VENDOR_MODEL_RE, redactText, maskModelName, maskFamilyName, applyReportPrivacy };
-
-export function cn(...inputs) {
-  return twMerge(clsx(inputs));
-}
 
 export const num = v => {
   const n = Number(v);
