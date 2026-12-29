@@ -1,7 +1,7 @@
 {
   "name": "agentreceipt",
-  "version": "0.3.0",
-  "description": "AgentReceipt — AI coding yearbook & receipt studio with verifiable local logs. Multi-style Bento/Receipt/Editorial cards, 365-day heatmap, XHS 3:4 & X 16:9 exports.",
+  "version": "0.4.0",
+  "description": "AgentReceipt — Local-first AI coding persona yearbook & receipt studio. 3 cohesive visual themes (Monograph, Celestial Atlas, Zine Cutout), 12 evidence-backed archetypes, 365-day heatmap, and full-format PNG/Long-Scroll/ZIP/12s MP4 export.",
   "type": "module",
   "bin": {
     "agentreceipt": "./bin/agentreceipt.mjs"
@@ -60,7 +60,10 @@
     "privacy",
     "cli",
     "receipt",
-    "xiaohongshu"
+    "xiaohongshu",
+    "persona",
+    "developer-tools",
+    "offline-first"
   ],
   "license": "MIT",
   "repository": {

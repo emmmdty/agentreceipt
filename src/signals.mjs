@@ -324,16 +324,17 @@ const TOOL_CATEGORY_LABELS = {
   other: { zh: '其他工具', en: 'Other Tools' }
 };
 
-function inferProjectDomain(rawPath) {
+export function inferProjectDomain(rawPath) {
   const low = String(rawPath || '').toLowerCase();
-  if (!low) return 'backend_systems';
+  if (!low) return null;
   if (/(?:agent|claude|codex|opencode|mcp|skill|swarm|receipt|wrapped|yearbook|llm|prompt)/.test(low)) return 'ai_agents';
   if (/(?:ml|train|gpu|paper|nlp|graph|kg|event|duee|model|dataset|eval|research|dee)/.test(low)) return 'ml_research';
   if (/(?:web|ui|frontend|react|vue|next|design|landing|poster|app|mobile|flutter)/.test(low)) return 'frontend_ui';
-  if (/(?:test|qa|audit|bench|eval|verify)/.test(low)) return 'testing_qa';
+  if (/(?:backend|server|api|service|microservice|db|sql|redis|kafka|rpc|gateway|kernel|os)/.test(low)) return 'backend_systems';
+  if (/(?:test|qa|audit|bench|verify)/.test(low)) return 'testing_qa';
   if (/(?:ops|infra|docker|k8s|sync|proxy|wsl|deploy|cli|script|tool|dotfile|config)/.test(low)) return 'devops_infra';
-  if (/(?:doc|note|blog|report|wiki|book|obsidian|study)/.test(low)) return 'docs_analytics';
-  return 'backend_systems';
+  if (/(?:doc|note|blog|report|wiki|book|obsidian|study|resume|interview|qiuzhao)/.test(low)) return 'docs_analytics';
+  return null;
 }
 
 /* ---------- Exact Timezone Boundary & Timestamp Helpers ---------- */
@@ -2137,14 +2138,14 @@ function finalizeSignals(acc, sqliteAvailable) {
   const totalProjSessions = projectRows.reduce((s, p) => s + p.sessions.size, 0);
   const domainLookup = new Map(DOMAIN_DEFS.map(d => [d.key, d]));
   const projects = projectRows.slice(0, 8).map((p, idx) => {
-    const dom = domainLookup.get(p.domain) || DOMAIN_DEFS[3];
+    const dom = p.domain ? domainLookup.get(p.domain) : null;
     const slotLetter = String.fromCharCode(65 + idx);
     return {
       slot: `Project ${slotLetter}`,
       slot_zh: `项目 ${slotLetter}`,
       name: acc.includeProjects ? (p.sanitizedName || null) : null,
-      domain: dom.label_en,
-      domain_zh: dom.label,
+      domain: dom ? dom.label_en : null,
+      domain_zh: dom ? dom.label : null,
       sessions: p.sessions.size,
       share: pct(p.sessions.size, totalProjSessions),
       agents: [...p.agents].sort()

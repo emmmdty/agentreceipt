@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   scanLocalSignals, scrubSensitiveText, sanitizeProjectBasename, sanitizeModelName,
-  normalizeToolForOutput, supportsStrictReadOnlySqlite, cleanUserPromptText, classifySafeError
+  normalizeToolForOutput, supportsStrictReadOnlySqlite, cleanUserPromptText, classifySafeError, inferProjectDomain
 } from '../src/signals.mjs';
 import { pickRichPersona, applyProfilePrivacy } from '../src/persona.mjs';
 import { buildReportFromSources } from '../src/data.mjs';
@@ -835,4 +835,33 @@ test('P2: no fabricated parallelism across persona & punchlines, weekend-hacker 
     assert.equal(p1.id, expectedId, `expected ${expectedId}, got ${p1.id}`);
     assert.deepEqual(p1, p2, `determinism for ${expectedId}`);
   }
+});
+
+/* ---------- v0.4.0: inferProjectDomain null fallback, 12-archetype catalog & score spread, clean AI letter ---------- */
+test('v0.4.0: inferProjectDomain returns null for unknown names, persona exports full 12-archetype catalog with spread scores, and AI letter omits disclaimer boilerplate', () => {
+  assert.equal(inferProjectDomain('D:\\work\\mystery-box'), null);
+  assert.equal(inferProjectDomain('D:\\work\\alpha_v2'), null);
+  assert.equal(inferProjectDomain('D:\\work\\agent-orchestrator'), 'ai_agents');
+  assert.equal(inferProjectDomain('D:\\work\\react-dashboard'), 'frontend_ui');
+  assert.equal(inferProjectDomain('D:\\work\\postgres-api-gateway'), 'backend_systems');
+
+  const heavy = pickRichPersona({
+    hasSignals: true, agentsCount: 6, cacheShare: 96.7, topShare: 62,
+    activeDays: 251, tokens: 84e9, parallelDays: 140, parallelShare: 56,
+    subagentsTotal: 2778, toolCallsTotal: 45467, toolSessionsScanned: 1800,
+    lateNightShare: 21, hourlyEventsTotal: 6000, latestNight: '03:58', peakHour: 22,
+    reasoningHighShare: 74, reasoningTotal: 320, verificationRate: 18, verificationCount: 650,
+    messagesAnalyzed: 3500, medianChars: 42, bestStreak: 54
+  });
+  assert.equal(Array.isArray(heavy.catalog), true);
+  assert.equal(heavy.catalog.length, 12, 'catalog must list all 12 archetypes');
+  for (const item of heavy.catalog) {
+    assert.ok(item.summary && item.summary_en && item.criteria && item.criteria_en, `${item.id} must carry bilingual summary & criteria`);
+  }
+  assert.ok(heavy.scores[0].score <= 98 && heavy.scores[0].score >= 85, `top score stays realistic (${heavy.scores[0].score})`);
+  assert.ok(heavy.scores[0].score - heavy.scores[4].score >= 15, `top-5 scores spread cleanly (${heavy.scores.map(s => s.score).join('/')})`);
+
+  const demo = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'demo-data.json'), 'utf8'));
+  const letterText = JSON.stringify(demo.profile.narrative.ai_letter);
+  assert.equal(/先说清口径|已默认匿名处理|Before anything else: this receipt/i.test(letterText), false, 'AI letter must omit boilerplate disclaimer prose');
 });

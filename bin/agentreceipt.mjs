@@ -22,7 +22,7 @@ Time Window Options (pick one; default: current year):
 
 Appearance & Share Options:
   --lang <zh|en>       Initial report & card language (default: zh; toggleable in UI)
-  --style <preset>     Initial visual style: ${VALID_STYLES.join(' | ')} (default: bento)
+  --style <preset>     Initial visual theme: monograph | atlas | zine (default: monograph; legacy presets mapped automatically)
   --handle <@name>     Optional handle / author signature for share cards
   --paid <amount>      Optional actual subscription spend (USD) to prefill ROI card
 
@@ -44,7 +44,7 @@ Scan & Output Options:
 
 Examples:
   npx github:emmmdty/agentreceipt --demo
-  npx github:emmmdty/agentreceipt --range 30d --style receipt --handle @alex
+  npx github:emmmdty/agentreceipt --range 30d --style atlas --handle @alex
   npx github:emmmdty/agentreceipt --since 2026-10-01 --until 2026-12-27 --lang en --paid 200
 `;
 

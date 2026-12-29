@@ -301,60 +301,118 @@ function buildMonthlyHighlights({ agents = [], monthly = null }) {
 }
 
 /* ---------- 12 Deterministic Archetypes ---------- */
-const ARCHETYPES = {
+export const ARCHETYPES = {
   'context-alchemist': {
     id: 'context-alchemist', name: '上下文炼金术士', en: 'THE CONTEXT ALCHEMIST',
-    badge: '缓存大师', badge_en: 'Cache Master'
+    badge: '缓存大师', badge_en: 'Cache Master',
+    summary: '极度擅长复用长上下文与 prompt cache，在多工位高算力下把边际成本压到极低。',
+    summary_en: 'Turns prompt caching into leverage across multiple agents, squeezing high volume into a lean effective cost.',
+    criteria: '≥3 个 Agent 且缓存重读 ≥92%（按缓存复用与总量加权）',
+    criteria_en: '3+ agents with ≥92% cache read ratio (weighted by reuse & scale)'
   },
   'multi-agent-conductor': {
     id: 'multi-agent-conductor', name: '多线编排指挥官', en: 'THE MULTI-AGENT CONDUCTOR',
-    badge: '多工位编排', badge_en: 'Multi-Agent'
+    badge: '多工位编排', badge_en: 'Multi-Agent',
+    summary: '同时驾驭多个编程 Agent，按场景分派不同工具并高频同日协同推进。',
+    summary_en: 'Orchestrates multiple coding agents by specialty with frequent same-day multi-cockpit collaboration.',
+    criteria: '≥3 个 Agent 或同日多工位 ≥35%（按工位数与协同占比加权）',
+    criteria_en: '3+ agents or ≥35% multi-agent days (weighted by breadth & overlap)'
   },
   'multi-agent-legacy': {
     id: 'multi-agent-conductor', name: '多线编排者', en: 'THE MULTI-AGENT CONDUCTOR',
-    badge: '多线编排', badge_en: 'Multi-Agent'
+    badge: '多线编排', badge_en: 'Multi-Agent',
+    summary: '在多个 AI 编程工具间灵活切换，让每个工具各司其职。',
+    summary_en: 'Rotates across multiple coding agents so each tool handles what it does best.',
+    criteria: '≥3 个 Agent 交替使用',
+    criteria_en: '3+ coding agents in rotation'
   },
   'subagent-foreman': {
     id: 'subagent-foreman', name: '子代理总包工头', en: 'THE SUBAGENT FOREMAN',
-    badge: '并行派单', badge_en: 'Agent Foreman'
+    badge: '并行派单', badge_en: 'Agent Foreman',
+    summary: '不止单线对话，而是高频拆解任务并调度大量子代理 / 支线会话并行干活。',
+    summary_en: 'Breaks complex tasks into parallel tracks and dispatches subagents like a production foreman.',
+    criteria: '日志记录 ≥30 个子代理 / 支线会话（按对数规模计分）',
+    criteria_en: '30+ logged subagents / child sessions (log-scaled)'
   },
   'pit-crew': {
     id: 'pit-crew', name: '工具链维修站长', en: 'THE PIT CREW CHIEF',
-    badge: '高频工具流', badge_en: 'Tool Heavy'
+    badge: '高频工具流', badge_en: 'Tool Heavy',
+    summary: '让 Agent 深度接管终端、文件检索、补丁与测试执行，工具调用极高。',
+    summary_en: 'Drives agents directly through shell commands, searches, patches, and test loops.',
+    criteria: '累计 ≥500 次工具调用（结合单会话调用密度计分）',
+    criteria_en: '500+ tool executions (weighted by per-session tool density)'
   },
   'midnight-architect': {
     id: 'midnight-architect', name: '深夜值守架构师', en: 'THE MIDNIGHT ARCHITECT',
-    badge: '深夜主场', badge_en: 'Night Owl'
+    badge: '深夜主场', badge_en: 'Night Owl',
+    summary: '午夜到凌晨五点灵感最旺，习惯在万籁俱寂的深夜与 Agent 攻克硬骨头。',
+    summary_en: 'Does deepest architectural work between midnight and 5 AM when the world goes quiet.',
+    criteria: '00:00–04:59 活跃事件占比 ≥14%（样本 ≥20 条）',
+    criteria_en: '≥14% activity between 00:00–04:59 (min 20 events)'
   },
   'deep-thinker': {
     id: 'deep-thinker', name: '高推理深度控', en: 'THE DEEP REASONER',
-    badge: '高推理偏好', badge_en: 'High Effort'
+    badge: '高推理偏好', badge_en: 'High Effort',
+    summary: '宁可多等半分钟也要一次想透，长期把推理档位推到 high / xhigh / max / ultra。',
+    summary_en: 'Prefers deep reasoning modes (high/xhigh/max/ultra) over fast shallow replies.',
+    criteria: '高推理档位线程占比 ≥55%（样本 ≥5 个线程）',
+    criteria_en: '≥55% threads at high/xhigh/max/ultra effort (min 5 threads)'
   },
   'verification-commander': {
     id: 'verification-commander', name: '验收驱动指挥官', en: 'THE VERIFICATION COMMANDER',
-    badge: '严格验收', badge_en: 'Spec & QA'
+    badge: '严格验收', badge_en: 'Spec & QA',
+    summary: '坚持“先证据、后放行”，高频在指令里要求跑单测、核验与回归检查。',
+    summary_en: 'Demands tests, audits, and hard proof before accepting any agent output.',
+    criteria: '验收 / 测试类指令占比 ≥10% 且 ≥15 条（样本 ≥20 条）',
+    criteria_en: '≥10% verification/test prompts & ≥15 hits (min 20 prompts)'
   },
   'sprint-shipper': {
     id: 'sprint-shipper', name: '脉冲冲刺选手', en: 'THE SPRINT SHIPPER',
-    badge: '高密冲刺', badge_en: 'Burst Mode'
+    badge: '高密冲刺', badge_en: 'Burst Mode',
+    summary: '平时收力筹备，一到关键交付月便火力全开，单月扛下过半算力。',
+    summary_en: 'Conserves pace until key milestones, then surges to carry half the period in one peak month.',
+    criteria: '峰值单月 Token 占比 ≥50%（活跃月 ≥2 个）',
+    criteria_en: 'Peak month carries ≥50% of period tokens (min 2 active months)'
   },
   'weekend-hacker': {
     id: 'weekend-hacker', name: '周末暗黑建造者', en: 'THE WEEKEND BUILDER',
-    badge: '周末主力', badge_en: 'Weekend Crew'
+    badge: '周末主力', badge_en: 'Weekend Crew',
+    summary: '把周六周日变成不受打扰的建造窗口，周末输出占比显著高于常人。',
+    summary_en: 'Turns Saturdays and Sundays into uninterrupted deep-building sessions.',
+    criteria: '周末活跃占比 ≥34%（活跃日 ≥10 天，事件样本 ≥20）',
+    criteria_en: '≥34% weekend activity share (min 10 days & 20 events)'
   },
   'loyalist': {
     id: 'loyalist', name: '专一主力派', en: 'THE LOYALIST',
-    badge: '单一主力', badge_en: 'Single Cockpit'
+    badge: '单一主力', badge_en: 'Single Cockpit',
+    summary: '认准一个主力 Agent 打磨到极致，零切换摩擦、工作流高度稳定。',
+    summary_en: 'Commits to one primary agent until it becomes pure muscle memory.',
+    criteria: '仅使用 1 个 Agent 且主力占比 ≥85%',
+    criteria_en: 'Single coding agent with ≥85% share'
   },
   'relentless-shipper': {
     id: 'relentless-shipper', name: '全年在线选手', en: 'THE RELENTLESS SHIPPER',
-    badge: '高频在线', badge_en: 'Always On'
+    badge: '高频在线', badge_en: 'Always On',
+    summary: '把 AI 编程彻底融入日常基础设施，全年超半数日子稳定在线推进。',
+    summary_en: 'Ships relentlessly across the calendar — AI coding is a daily habit, not a novelty.',
+    criteria: '活跃日 ≥180 天（结合最长连击天数加权）',
+    criteria_en: '≥180 active days (weighted by longest consecutive streak)'
   },
   'steady-builder': {
     id: 'steady-builder', name: '稳健建造者', en: 'THE STEADY BUILDER',
-    badge: '稳健节奏', badge_en: 'Steady Cadence'
+    badge: '稳健节奏', badge_en: 'Steady Cadence',
+    summary: '不追浮夸峰值，按清晰节奏稳定推进真实代码交付。',
+    summary_en: 'Avoids vanity spikes and ships steady, intentional code at a sustainable pace.',
+    criteria: '全周期稳健推进基线画像',
+    criteria_en: 'Baseline steady-cadence archetype'
   }
 };
+
+const CATALOG_KEYS = [
+  'context-alchemist', 'subagent-foreman', 'pit-crew', 'multi-agent-conductor',
+  'relentless-shipper', 'deep-thinker', 'verification-commander', 'midnight-architect',
+  'sprint-shipper', 'weekend-hacker', 'loyalist', 'steady-builder'
+];
 
 function safeTopToolName(raw) {
   if (!raw) return null;
@@ -620,86 +678,173 @@ export function pickRichPersona(input = {}) {
   }
 
   // Full evidence-driven 12-archetype scorer with P2-2 minimum sample guards
+  // Computes both raw dominance rank (preserves exact winning archetype) and cleanly separated 0-98 display scores.
   const candidates = [];
-  const addScore = (key, score, ruleZh, ruleEn) => {
-    if (score <= 0) return;
+  const allEntries = new Map();
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const recordEntry = (key, qualified, rawRank, rawFit, ruleZh, ruleEn) => {
     const arch = ARCHETYPES[key];
-    candidates.push({ key, id: arch.id, name: arch.name, en: arch.en, score: Math.round(score), matched_rule: ruleZh, matched_rule_en: ruleEn });
+    const entry = {
+      key, id: arch.id, name: arch.name, en: arch.en,
+      badge: arch.badge, badge_en: arch.badge_en,
+      summary: arch.summary, summary_en: arch.summary_en,
+      criteria: arch.criteria, criteria_en: arch.criteria_en,
+      qualified,
+      rawRank: qualified ? rawRank : -1,
+      rawFit: Math.round(clamp(rawFit, 0, 98)),
+      score: Math.round(clamp(rawFit, 0, 98)),
+      matched_rule: ruleZh,
+      matched_rule_en: ruleEn
+    };
+    allEntries.set(arch.id, entry);
+    if (qualified) candidates.push(entry);
   };
 
   // 1. Context Alchemist
-  if (agentsCount >= 3 && cacheShare >= 92) {
-    const sc = 80 + Math.min(14, (cacheShare - 92) * 3) + (tokens >= 10e9 ? 6 : 0);
-    addScore('context-alchemist', sc, `缓存重读 ${cacheShare.toFixed(1)}% 且使用 ${agentsCount} 个 Agent`, `${cacheShare.toFixed(1)}% cache read across ${agentsCount} agents`);
-  }
-  // 2. Multi-Agent Conductor (P2-1: only score parallel bonus when parallelDays > 0!)
-  if (agentsCount >= 3 || (parallelDays >= 5 && parallelShare >= 35)) {
-    const sc = 60 + (parallelDays > 0 ? Math.min(22, parallelShare * 0.45) : 0) + Math.min(12, agentsCount * 2.5);
-    const ruleZh = parallelDays > 0
-      ? `${agentsCount} 个 Agent，${parallelShare}% 活跃日同日使用 ≥2 个`
-      : `跨 ${agentsCount} 个 Agent 轮换使用`;
-    const ruleEn = parallelDays > 0
-      ? `${agentsCount} agents, ${parallelShare}% multi-agent days`
-      : `Rotated across ${agentsCount} coding agents`;
-    addScore('multi-agent-conductor', sc, ruleZh, ruleEn);
-  }
-  // 3. Subagent Foreman
-  if (subagentsTotal >= 30) {
-    const sc = 68 + Math.min(28, Math.log10(subagentsTotal) * 10);
-    addScore('subagent-foreman', sc, `累计调度 ${fmtInt(subagentsTotal)} 个子代理/子会话`, `${fmtInt(subagentsTotal)} subagents/child sessions dispatched`);
-  }
-  // 4. Pit Crew Chief (P2-3: ONLY compute per-session average from matched toolSessionsScanned >= 5!)
-  if (toolCallsTotal >= 500) {
-    const perSess = (toolSessionsScanned != null && toolSessionsScanned >= 5) ? toolCallsTotal / toolSessionsScanned : null;
-    const sc = 62 + Math.min(24, Math.log10(toolCallsTotal) * 5) + (perSess != null && perSess >= 25 ? 10 : 0);
-    addScore(
-      'pit-crew', sc,
-      `累计 ${fmtInt(toolCallsTotal)} 次工具调用${perSess != null && perSess >= 10 ? `（均 ${Math.round(perSess)} 次/工具会话）` : ''}`,
-      `${fmtInt(toolCallsTotal)} tool calls${perSess != null && perSess >= 10 ? ` (~${Math.round(perSess)}/tool session)` : ''}`
-    );
-  }
-  // 5. Midnight Architect (P2-2: require >= 20 hourly events when hourlyEventsTotal is known)
-  if (lateNightShare != null && lateNightShare >= 14 && (hourlyEventsTotal == null || hourlyEventsTotal >= 20)) {
-    const sc = 66 + Math.min(28, (lateNightShare - 12) * 1.4);
-    addScore('midnight-architect', sc, `00–04 时深夜活跃占比 ${lateNightShare}%`, `${lateNightShare}% late-night activity (00:00–04:59)`);
-  }
-  // 6. Deep Reasoner (require >= 5 threads when reasoningTotal is known)
-  if (reasoningHighShare != null && reasoningHighShare >= 55 && (reasoningTotal == null || reasoningTotal >= 5)) {
-    const sc = 66 + Math.min(26, (reasoningHighShare - 50) * 0.6);
-    addScore('deep-thinker', sc, `${reasoningHighShare}% 线程推理档位处于 high/xhigh/max/ultra`, `${reasoningHighShare}% threads ran at high/xhigh/max/ultra effort`);
-  }
-  // 7. Verification Commander (P2-2: require >= 20 analyzed prompts when known)
-  if (verificationRate != null && verificationRate >= 10 && verificationCount >= 15 && (messagesAnalyzed == null || messagesAnalyzed >= 20)) {
-    const sc = 64 + Math.min(24, verificationRate * 1.1);
-    addScore('verification-commander', sc, `${verificationRate}% 消息包含测试/验收/核验指令`, `${verificationRate}% prompts requested verification/testing`);
-  }
-  // 8. Sprint Shipper (P2-2: require >= 2 active months when known so single-month reports never trivially trigger 100%!)
-  if (peakMonthShare != null && peakMonthShare >= 50 && activeDays >= 10 && (activeMonthsCount == null || activeMonthsCount >= 2)) {
-    const sc = 60 + Math.min(22, (peakMonthShare - 45) * 0.6);
-    addScore('sprint-shipper', sc, `峰值单月占总量 ${peakMonthShare}%`, `Peak month accounted for ${peakMonthShare}% of total`);
-  }
-  // 9. Weekend Builder (P2-2: when based on hourly events, require >= 20 events so 1 weekend prompt cannot hijack!)
-  const weekendSampleOk = weekendBasis !== 'events' || hourlyEventsTotal == null || hourlyEventsTotal >= 20;
-  if (weekendShare != null && weekendShare >= 34 && activeDays >= 10 && weekendSampleOk) {
-    const sc = 60 + Math.min(24, (weekendShare - 30) * 1.1);
-    addScore('weekend-hacker', sc, `周末活跃占比 ${weekendShare}%`, `${weekendShare}% weekend activity share`);
-  }
-  // 10. Loyalist
-  if (agentsCount === 1 && topShare >= 85) {
-    addScore('loyalist', 76, `单一主力 Agent 占比 ${topShare.toFixed(1)}%`, `Single primary agent (${topShare.toFixed(1)}%)`);
-  }
-  // 11. Relentless Shipper
-  if (activeDays >= 180) {
-    const sc = 64 + Math.min(22, (activeDays - 170) * 0.25) + (bestStreak >= 30 ? 8 : 0);
-    addScore('relentless-shipper', sc, `${activeDays} 个活跃日，最长连击 ${bestStreak} 天`, `${activeDays} active days, ${bestStreak}-day best streak`);
-  }
-  // 12. Steady Builder (always baseline)
-  addScore('steady-builder', 52, `${activeDays} 个活跃日稳健推进`, `Steady cadence across ${activeDays} active days`);
+  const alchQual = agentsCount >= 3 && cacheShare >= 92;
+  const alchRank = alchQual ? 80 + Math.min(14, (cacheShare - 92) * 3) + (tokens >= 10e9 ? 6 : 0) : 0;
+  const alchFit = alchQual
+    ? 68 + Math.min(20, (cacheShare - 92) * 4) + (tokens >= 10e9 ? 8 : Math.min(6, (tokens / 10e9) * 6))
+    : Math.min(48, (cacheShare / 92) * 32 + Math.min(3, agentsCount) * 5);
+  recordEntry('context-alchemist', alchQual, alchRank, alchFit,
+    alchQual ? `缓存重读 ${cacheShare.toFixed(1)}% · ${agentsCount} 个 Agent` : `当前缓存重读 ${cacheShare.toFixed(1)}%（需 ≥92% 且 ≥3 工位）`,
+    alchQual ? `${cacheShare.toFixed(1)}% cache read across ${agentsCount} agents` : `Cache read ${cacheShare.toFixed(1)}% (needs ≥92% & 3+ agents)`);
 
-  candidates.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+  // 2. Multi-Agent Conductor
+  const multiQual = agentsCount >= 3 || (parallelDays >= 5 && parallelShare >= 35);
+  const multiRank = multiQual ? 60 + (parallelDays > 0 ? Math.min(22, parallelShare * 0.45) : 0) + Math.min(12, agentsCount * 2.5) : 0;
+  const multiFit = multiQual
+    ? 52 + (parallelDays > 0 ? Math.min(24, parallelShare * 0.4) : 0) + Math.min(14, (agentsCount - 2) * 3.5)
+    : Math.min(45, agentsCount * 14 + parallelShare * 0.3);
+  recordEntry('multi-agent-conductor', multiQual, multiRank, multiFit,
+    parallelDays > 0 ? `${agentsCount} 个 Agent，${parallelShare}% 活跃日同日使用 ≥2 个` : `使用 ${agentsCount} 个 Agent`,
+    parallelDays > 0 ? `${agentsCount} agents, ${parallelShare}% multi-agent days` : `${agentsCount} coding agent(s) active`);
+
+  // 3. Subagent Foreman
+  const subQual = subagentsTotal >= 30;
+  const subRank = subQual ? 68 + Math.min(28, Math.log10(subagentsTotal) * 10) : 0;
+  const subFit = subQual
+    ? 54 + Math.min(36, Math.log10(Math.max(10, subagentsTotal)) * 10.2)
+    : Math.min(42, (subagentsTotal || 0) * 1.2);
+  recordEntry('subagent-foreman', subQual, subRank, subFit,
+    subagentsTotal ? `累计调度 ${fmtInt(subagentsTotal)} 个子代理 / 子会话` : '未检测到显著子代理调度',
+    subagentsTotal ? `${fmtInt(subagentsTotal)} subagents / child sessions dispatched` : 'No significant subagent dispatch logged');
+
+  // 4. Pit Crew Chief
+  const pitQual = toolCallsTotal >= 500;
+  const perSess = (toolSessionsScanned != null && toolSessionsScanned >= 5) ? toolCallsTotal / toolSessionsScanned : null;
+  const pitRank = pitQual ? 62 + Math.min(24, Math.log10(toolCallsTotal) * 5) + (perSess != null && perSess >= 25 ? 10 : 0) : 0;
+  const pitFit = pitQual
+    ? 50 + Math.min(28, Math.log10(Math.max(100, toolCallsTotal)) * 5.8) + (perSess != null ? Math.min(12, perSess / 10) : 0)
+    : Math.min(40, ((toolCallsTotal || 0) / 500) * 38);
+  recordEntry('pit-crew', pitQual, pitRank, pitFit,
+    toolCallsTotal ? `累计 ${fmtInt(toolCallsTotal)} 次工具调用${perSess != null && perSess >= 10 ? `（均 ${Math.round(perSess)} 次/工具会话）` : ''}` : '工具调用记录较少',
+    toolCallsTotal ? `${fmtInt(toolCallsTotal)} tool calls${perSess != null && perSess >= 10 ? ` (~${Math.round(perSess)}/tool session)` : ''}` : 'Limited tool call telemetry');
+
+  // 5. Midnight Architect
+  const midQual = lateNightShare != null && lateNightShare >= 14 && (hourlyEventsTotal == null || hourlyEventsTotal >= 20);
+  const midRank = midQual ? 66 + Math.min(28, (lateNightShare - 12) * 1.4) : 0;
+  const midFit = midQual
+    ? 58 + Math.min(34, (lateNightShare - 12) * 1.6)
+    : (lateNightShare != null ? Math.min(46, lateNightShare * 3.1) : 0);
+  recordEntry('midnight-architect', midQual, midRank, midFit,
+    lateNightShare != null ? `00–04 时深夜活跃占比 ${lateNightShare}%${latestNight ? `（最晚 ${latestNight}）` : ''}` : '缺少小时级活跃记录',
+    lateNightShare != null ? `${lateNightShare}% late-night activity (00:00–04:59)` : 'Hourly timestamps unavailable');
+
+  // 6. Deep Reasoner
+  const deepQual = reasoningHighShare != null && reasoningHighShare >= 55 && (reasoningTotal == null || reasoningTotal >= 5);
+  const deepRank = deepQual ? 66 + Math.min(26, (reasoningHighShare - 50) * 0.6) : 0;
+  const deepFit = deepQual
+    ? 54 + Math.min(34, (reasoningHighShare - 50) * 0.78)
+    : (reasoningHighShare != null ? Math.min(44, reasoningHighShare * 0.75) : 0);
+  recordEntry('deep-thinker', deepQual, deepRank, deepFit,
+    reasoningHighShare != null ? `${reasoningHighShare}% 线程处于 high/xhigh/max/ultra 推理档位` : '未记录线程推理档位',
+    reasoningHighShare != null ? `${reasoningHighShare}% threads ran at high/xhigh/max/ultra effort` : 'No reasoning effort telemetry');
+
+  // 7. Verification Commander
+  const verQual = verificationRate != null && verificationRate >= 10 && verificationCount >= 15 && (messagesAnalyzed == null || messagesAnalyzed >= 20);
+  const verRank = verQual ? 64 + Math.min(24, verificationRate * 1.1) : 0;
+  const verFit = verQual
+    ? 52 + Math.min(34, (verificationRate - 8) * 1.15)
+    : (verificationRate != null ? Math.min(42, verificationRate * 3.6) : 0);
+  recordEntry('verification-commander', verQual, verRank, verFit,
+    verificationRate != null ? `${verificationRate}% 消息含测试 / 验收 / 核验要求（${fmtInt(verificationCount)} 条）` : '缺少提示词正文样本',
+    verificationRate != null ? `${verificationRate}% prompts requested verification/testing (${fmtInt(verificationCount)})` : 'Prompt text sample unavailable');
+
+  // 8. Sprint Shipper
+  const sprQual = peakMonthShare != null && peakMonthShare >= 50 && activeDays >= 10 && (activeMonthsCount == null || activeMonthsCount >= 2);
+  const sprRank = sprQual ? 60 + Math.min(22, (peakMonthShare - 45) * 0.6) : 0;
+  const sprFit = sprQual
+    ? 54 + Math.min(34, (peakMonthShare - 45) * 0.85)
+    : (peakMonthShare != null ? Math.min(46, peakMonthShare * 0.88) : 0);
+  recordEntry('sprint-shipper', sprQual, sprRank, sprFit,
+    peakMonthShare != null ? `峰值单月占全周期 ${peakMonthShare}%` : '仅单月或无月度分布',
+    peakMonthShare != null ? `Peak month accounted for ${peakMonthShare}% of total` : 'Single-month or insufficient span');
+
+  // 9. Weekend Builder
+  const weekendSampleOk = weekendBasis !== 'events' || hourlyEventsTotal == null || hourlyEventsTotal >= 20;
+  const wkQual = weekendShare != null && weekendShare >= 34 && activeDays >= 10 && weekendSampleOk;
+  const wkRank = wkQual ? 60 + Math.min(24, (weekendShare - 30) * 1.1) : 0;
+  const wkFit = wkQual
+    ? 54 + Math.min(34, (weekendShare - 30) * 1.3)
+    : (weekendShare != null ? Math.min(44, weekendShare * 1.25) : 0);
+  recordEntry('weekend-hacker', wkQual, wkRank, wkFit,
+    weekendShare != null ? `周末活跃占比 ${weekendShare}%` : '缺少周末活跃数据',
+    weekendShare != null ? `${weekendShare}% weekend activity share` : 'Weekend share unavailable');
+
+  // 10. Loyalist
+  const loyQual = agentsCount === 1 && topShare >= 85;
+  const loyRank = loyQual ? 76 : 0;
+  const loyFit = loyQual ? 84 : (agentsCount === 1 ? Math.min(58, topShare * 0.65) : Math.max(8, Math.round(topShare * 0.38)));
+  recordEntry('loyalist', loyQual, loyRank, loyFit,
+    agentsCount === 1 ? `单一主力 Agent 占比 ${topShare.toFixed(1)}%` : `共使用 ${agentsCount} 个 Agent，主力占 ${topShare.toFixed(1)}%`,
+    agentsCount === 1 ? `Single primary agent (${topShare.toFixed(1)}%)` : `${agentsCount} agents used, primary ${topShare.toFixed(1)}%`);
+
+  // 11. Relentless Shipper
+  const relQual = activeDays >= 180;
+  const relRank = relQual ? 64 + Math.min(22, (activeDays - 170) * 0.25) + (bestStreak >= 30 ? 8 : 0) : 0;
+  const relFit = relQual
+    ? 56 + Math.min(24, (activeDays - 170) * 0.24) + Math.min(10, bestStreak * 0.14)
+    : Math.min(48, (activeDays / 180) * 44);
+  recordEntry('relentless-shipper', relQual, relRank, relFit,
+    `${activeDays} 个活跃日，最长连击 ${bestStreak} 天`,
+    `${activeDays} active days, ${bestStreak}-day best streak`);
+
+  // 12. Steady Builder (baseline)
+  const stdFit = candidates.length === 0 ? 78 : Math.min(46, Math.round(28 + Math.min(18, activeDays * 0.08)));
+  recordEntry('steady-builder', true, 52, stdFit,
+    `${activeDays} 个活跃日稳健推进`,
+    `Steady cadence across ${activeDays} active days`);
+
+  // Sort qualified candidates by rawRank (deterministic winning order), then assign crisp separated scores
+  candidates.sort((a, b) => b.rawRank - a.rawRank || a.id.localeCompare(b.id));
   const top = candidates[0];
   const second = candidates.find(c => c.id !== top.id) || null;
+
+  // Clean score separation: keep top score truthful (max 96, never inflated 100 tie cluster),
+  // and ensure each subsequent qualified archetype drops meaningfully so scores are actually legible!
+  const topDisplay = clamp(Math.round(top.rawFit), 74, 96);
+  top.score = topDisplay;
+  let prevScore = topDisplay;
+  for (let i = 1; i < candidates.length; i++) {
+    const c = candidates[i];
+    const rankGap = Math.max(0, candidates[i - 1].rawRank - c.rawRank);
+    const minDrop = i === 1 ? 6 : 5;
+    const naturalCap = prevScore - Math.max(minDrop, Math.min(12, Math.round(minDrop + rankGap * 0.45)));
+    c.score = clamp(Math.min(Math.round(c.rawFit), naturalCap), 28, prevScore - minDrop);
+    prevScore = c.score;
+  }
+
   const primary = buildPersonaDetails(ARCHETYPES[top.key], ctx);
+
+  // Full 12-archetype catalog sorted by score desc (for collapsible reference at bottom of report)
+  const catalog = CATALOG_KEYS
+    .map(k => allEntries.get(k))
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
+    .map(({ id, name, en, badge, badge_en, summary, summary_en, criteria, criteria_en, score, qualified, matched_rule, matched_rule_en }) => ({
+      id, name, en, badge, badge_en, summary, summary_en, criteria, criteria_en, score, qualified, matched_rule, matched_rule_en
+    }));
 
   // P2-2: Align confidence & basis with actual sample sufficiency
   const isRichSample = Boolean(
@@ -723,7 +868,8 @@ export function pickRichPersona(input = {}) {
     } : null,
     scores: candidates.slice(0, 5).map(({ id, name, en, score, matched_rule, matched_rule_en }) => ({
       id, name, en, score, matched_rule, matched_rule_en
-    }))
+    })),
+    catalog
   };
 }
 
@@ -818,7 +964,7 @@ function buildRoasts({ totals, agents, rhythm, collab }) {
   return { zh: zh.slice(0, 5), en: en.slice(0, 5) };
 }
 
-function buildAiLetter({ meta, totals, agents, persona, rhythm, collab, coverage, focus }) {
+function buildAiLetter({ meta, totals, agents, persona, rhythm, collab, focus }) {
   const periodZh = meta?.period?.label_zh || `${meta?.year} 年度`;
   const periodEn = meta?.period?.label_en || `${meta?.year}`;
   const topAgent = agents?.[0]?.name || 'Agent';
@@ -829,19 +975,8 @@ function buildAiLetter({ meta, totals, agents, persona, rhythm, collab, coverage
   const pZh = [];
   const pEn = [];
 
-  const covNoteZh = coverage.level === 'tokens_only'
-    ? '先说清口径：这份回执只读到了本机的 token 用量账单，没有解析你的对话正文，所以只写账单里确凿可见的你。'
-    : (coverage.level === 'partial'
-      ? '先说清口径：部分工具仅提供了会话或抽样记录，下面每一句都只基于本机实际读到的日志，不脑补缺失的月份。'
-      : '先说清口径：这封回执全部从你本机的只读日志里整理出来，没联网、没上传，也绝不编造日志里没出现过的事。');
-  const covNoteEn = coverage.level === 'tokens_only'
-    ? 'Up front on scope: this note is built strictly from local token receipts without reading prompt transcripts, so it only speaks to what the ledger proves.'
-    : (coverage.level === 'partial'
-      ? 'Up front on scope: some local tools only exposed metadata or sampled logs; every sentence below stays strictly inside observed evidence.'
-      : 'Up front on scope: this note was assembled 100% locally from read-only logs — zero cloud uploads, zero invented stories.');
-
-  pZh.push(`${covNoteZh}在${periodZh}里，你在 ${activeDays} 个活跃日里跑出了 ${tokZh} tokens，主力是 ${topAgent}，最长连续推进了 ${bestStreak} 天。`);
-  pEn.push(`${covNoteEn} Across ${periodEn}, you logged ${tokEn} tokens over ${activeDays} active days — anchored by ${topAgent} with a ${bestStreak}-day best streak.`);
+  pZh.push(`在${periodZh}里，你在 ${activeDays} 个活跃日里跑出了 ${tokZh} tokens，主力工位是 ${topAgent}，最长连续推进了 ${bestStreak} 天。`);
+  pEn.push(`Across ${periodEn}, you logged ${tokEn} tokens over ${activeDays} active days — anchored by ${topAgent} with a ${bestStreak}-day best streak.`);
 
   const rhythmBitsZh = [];
   const rhythmBitsEn = [];
@@ -862,11 +997,11 @@ function buildAiLetter({ meta, totals, agents, persona, rhythm, collab, coverage
     rhythmBitsEn.push(`triggering ${fmtInt(collab.tool_calls_total)} logged tool calls`);
   }
   if (rhythmBitsZh.length) {
-    pZh.push(`从节奏和协作方式看，${rhythmBitsZh.join('，')}。因此本地证据把你归类为「${persona.name}」。`);
-    pEn.push(`Looking at your cadence and workflow, ${rhythmBitsEn.join(', ')}. That evidence puts you squarely in "${persona.en}".`);
+    pZh.push(`从节奏和协作方式看，${rhythmBitsZh.join('，')}。综合这些行为轨迹，你这一年的角色是「${persona.name}」。`);
+    pEn.push(`Looking at your cadence and workflow, ${rhythmBitsEn.join(', ')}. Together, those traces define your year as "${persona.en}".`);
   } else {
-    pZh.push(`你的缓存重读占比达到 ${num(totals?.cache_share).toFixed(1)}%，一共动用了 ${agents?.length || 1} 个 Agent。按这份账单形态，本地规则把你归为「${persona.name}」。`);
-    pEn.push(`With ${num(totals?.cache_share).toFixed(1)}% prompt cache reuse across ${agents?.length || 1} agent(s), your receipt profile lands on "${persona.en}".`);
+    pZh.push(`你的缓存重读占比达到 ${num(totals?.cache_share).toFixed(1)}%，一共动用了 ${agents?.length || 1} 个 Agent，年度角色定格为「${persona.name}」。`);
+    pEn.push(`With ${num(totals?.cache_share).toFixed(1)}% prompt cache reuse across ${agents?.length || 1} agent(s), your year lands on "${persona.en}".`);
   }
 
   const topDomain = focus?.domains?.[0];
@@ -875,12 +1010,12 @@ function buildAiLetter({ meta, totals, agents, persona, rhythm, collab, coverage
     const focusZh = [
       topDomain ? `重心落在「${topDomain.label}」` : '',
       topLangs.length ? `高频语言集中在 ${topLangs.join(' / ')}` : '',
-      focus.projects_count ? `跨了 ${focus.projects_count} 个本地项目目录（已默认匿名处理）` : ''
+      focus.projects_count ? `横跨了 ${focus.projects_count} 个本地工作区` : ''
     ].filter(Boolean).join('，');
     const focusEn = [
       topDomain ? `most signals centered on ${topDomain.label_en}` : '',
       topLangs.length ? `frequently touching ${topLangs.join(' / ')}` : '',
-      focus.projects_count ? `spanning ${focus.projects_count} local project workspaces (anonymized by default)` : ''
+      focus.projects_count ? `spanning ${focus.projects_count} local workspaces` : ''
     ].filter(Boolean).join(', ');
     pZh.push(`这一段周期里，你把精力花得很明确：${focusZh}。下一个周期，愿你的单测一次绿、上下文不白烧、每次交接都清清爽爽。`);
     pEn.push(`Your focus was unmistakable: ${focusEn}. Here is to greener tests, cleaner context windows, and smoother handoffs ahead.`);
@@ -890,12 +1025,12 @@ function buildAiLetter({ meta, totals, agents, persona, rhythm, collab, coverage
   }
 
   return {
-    title: '来自本地日志的一封回执',
-    title_en: 'A Note From Your Local Logs',
+    title: '年度回执信',
+    title_en: 'Year-End Receipt Note',
     paragraphs: pZh,
     paragraphs_en: pEn,
-    signoff: `你的本地 Coding Agents · 仅基于本机日志（${periodZh}）`,
-    signoff_en: `Your Local Coding Agents · Strictly from local logs (${periodEn})`
+    signoff: `你的本地 Coding Agents · ${periodZh}`,
+    signoff_en: `Your Local Coding Agents · ${periodEn}`
   };
 }
 
@@ -1261,6 +1396,12 @@ export function applyProfilePrivacy(report, { hideUsd = false, hideModels = fals
         for (const sc of r.persona.scores) {
           sc.matched_rule = scrubStr(sc.matched_rule);
           sc.matched_rule_en = scrubStr(sc.matched_rule_en);
+        }
+      }
+      if (Array.isArray(r.persona.catalog)) {
+        for (const ct of r.persona.catalog) {
+          ct.matched_rule = scrubStr(ct.matched_rule);
+          ct.matched_rule_en = scrubStr(ct.matched_rule_en);
         }
       }
     }

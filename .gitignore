@@ -15,3 +15,4 @@ test/.tmp/
 .playwright-cli/
 dist/
 web/dist/
+design-demos/

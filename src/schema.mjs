@@ -1,14 +1,14 @@
 // Shared metadata, model-family rules, persona & punchline logic.
 import { pickRichPersona } from './persona.mjs';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 export const PROFILE_SCHEMA_VERSION = 1;
 export const CCUSAGE_VERSION = '20.1.4';
 
 export const DEFAULT_SOURCES = ['claude', 'codex', 'opencode', 'antigravity', 'dsh', 'pi', 'gemini', 'copilot'];
 export const VALID_RANGES = ['7d', '30d', '90d', 'ytd', 'all'];
 export const VALID_LANGS = ['zh', 'en'];
-export const VALID_STYLES = ['bento', 'receipt', 'editorial', 'boarding', 'terminal'];
+export const VALID_STYLES = ['monograph', 'atlas', 'zine', 'bento', 'receipt', 'editorial', 'boarding', 'terminal'];
 
 export const SOURCE_META = {
   claude: { key: 'claude', name: 'Claude Code', short: 'Claude', color: '#e07a4f', desc: 'Anthropic 官方 CLI。按日志里的 model 字段归属：官方 claude* 与第三方模型分开计。', desc_en: 'Anthropic official CLI. Attributed per log model field so official Claude and routed models stay distinct.', note: '读取 Claude Code 本地 JSONL 转写（ccusage claude）。' },
