@@ -2,6 +2,17 @@
 
 All notable changes to AgentReceipt. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.4.3] — 2026-12-29
+
+Documentation, template, and showcase visual alignment release with no CLI behavior changes.
+
+### Changed
+- Aligned `README.md`, `README.zh-CN.md`, `skills/agentreceipt/SKILL.md`, `CONTRIBUTING.md`, `SECURITY.md`, and GitHub issue/PR templates with the v0.4.2 cross-machine bundle merge, 4-act story navigation, evidence-led persona dossier drawer, and `npx @emmmtjk/agentreceipt` commands.
+- Refreshed `docs/og.png` and all 12 showcase screenshots and share-card exports in `docs/screenshots/` from the latest demo build.
+
+### Fixed
+- Corrected stale version badges, test counts, shell bundle size notes, `og:image:alt` metadata, and the v0.4.2 changelog wording and compare link.
+
 ## [0.4.2] — 2026-12-29
 
 Cross-machine scan bundles and a more navigable evidence-led report experience.
@@ -9,7 +20,7 @@ Cross-machine scan bundles and a more navigable evidence-led report experience.
 ### Added
 - Added `collect` to create portable numbers-only scan bundles and `merge --from` to combine reports from multiple machines.
 - Added overlap warnings and merge disclosures for dates and approximate behavioral fields.
-- Added a story chapter, sticky report navigation, and an image evidence ledger drawer.
+- Added a story chapter, sticky report navigation, and an evidence-led persona dossier drawer.
 
 ### Changed
 - Improved responsive report styling and theme-aware story and evidence sections.
@@ -101,6 +112,8 @@ Major product, visual, privacy, and discoverability overhaul built on mature ope
 
 First public release with zero-dependency Node CLI, `ccusage@20.1.4` local scan adapter, single-file HTML renderer, 8 report chapters, Canvas share studio, pure-JS ZIP, WebM reel recorder, deterministic synthetic demo dataset, and agent skill.
 
+[0.4.3]: https://github.com/emmmdty/agentreceipt/compare/v0.4.2...v0.4.3
+[0.4.2]: https://github.com/emmmdty/agentreceipt/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/emmmdty/agentreceipt/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/emmmdty/agentreceipt/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/emmmdty/agentreceipt/compare/v0.2.0...v0.3.0

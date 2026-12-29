@@ -35,8 +35,8 @@ npx @emmmtjk/agentreceipt --year 2026 --timezone Asia/Shanghai --json --out repo
 npx @emmmtjk/agentreceipt --input report.json --no-open --out custom.html
 
 # Collect numbers-only bundles on separate machines, then merge locally
-node bin/agentreceipt.mjs collect --year 2026 --out win.bundle.json
-node bin/agentreceipt.mjs merge --from win=win.bundle.json --from wsl=wsl.bundle.json --out agentreceipt-merged.html
+npx @emmmtjk/agentreceipt collect --year 2026 --out win.bundle.json
+npx @emmmtjk/agentreceipt merge --from win=win.bundle.json --from wsl=wsl.bundle.json --out agentreceipt-merged.html
 ```
 
 Useful flags: `--range 7d|30d|90d|ytd|all`, `--since YYYY-MM-DD`, `--until YYYY-MM-DD`, `--lang zh|en`, `--style monograph|atlas|zine` (legacy presets `bento|receipt|editorial|boarding|terminal` map automatically), `--handle @name`, `--paid <usd>`, `--source claude,codex,opencode,antigravity,dsh,pi,gemini,copilot` (default set), `--no-sessions` (skip session scan), `--no-profile` (skip local behavioral log scan for tokens-only fallback), `--include-projects` (opt-in sanitized project basenames instead of `Project A/B`), `--include-quotes` (opt-in up to 5 scrubbed short prompt snippets), `--help`, `--version`. `collect` writes a numbers-only bundle. `merge --from name=file` accepts repeated bundles and reports overlapping dates. Note: SQLite behavioral dimensions (OpenCode/Codex) require Node >= 22.12 for strict read-only `node:sqlite` and degrade gracefully on Node 20.
@@ -54,7 +54,7 @@ If the repository is already cloned locally, `node bin/agentreceipt.mjs ...` fro
 
 Top-level keys:
 
-- `meta`: `brand`, `title`, `title_en`, `year`, `period` (`kind`, `since`, `until`, `span_days`, `label_zh`, `label_en`), `lang`, `handle`, `paid`, `style`, `generated_at`, `as_of`, `mode` (`local` | `merged` | `demo`), `timezone`, `tool_version`, `ccusage_version`, `disclaimer`
+- `meta`: `brand`, `title`, `title_en`, `year`, `period` (`kind`, `since`, `until`, `span_days`, `label_zh`, `label_en`), `lang`, `handle`, `paid`, `style`, `generated_at`, `as_of`, `mode` (`local` | `merged` | `demo`), `timezone`, `tool_version`, `ccusage_version`, `disclaimer`, optional `merge` (`merged` mode: `machine_count`, `bundle_count`, `machine_ids`)
 - `totals`: `tokens`, `cost`, `sessions` (nullable), `active_days`, `peak_day`, `peak_month`, `avg_tokens_per_active_day`, `avg_cost_per_active_day`, `top_model`, `top_model_tokens`, `top_model_share`, `top_agent`, `top_agent_name`, `best_streak`, `current_streak`, `fresh`, `cache_read`, `cache_write`, `output`, `cache_share`, `unattributed`, `model_tokens`, `models_count`
 - `agents[]`: `key`, `name`, `short`, `color`, `description`, `description_en`, `tokens`, `cost`, `share_tokens`, `share_cost`, `active_days`, `sessions` (nullable), `start`, `end`, `monthly_tokens[]`, `monthly_cost[]`, `top_models[]`, `fresh`, `cache_read`, `cache_write`, `output`, `unattributed`
 - `families[]`: `family`, `tokens`, `share`, `color`
@@ -66,9 +66,9 @@ Top-level keys:
 - `persona`: `id`, `name`, `en`, `badge`, `badge_en`, `confidence` (`high` | `medium` | `basic`), `basis` (`full_signals` | `partial_signals` | `tokens_only`), `tagline`, `tagline_en`, `traits[]`, `traits_en[]`, `evidence[]`, `secondary`, `scores[]`, `catalog[]` (all 12 archetypes with bilingual `summary` & `criteria`)
 - `profile` (optional; absent in legacy v0.2.0 JSON): `schema_version`, `privacy`, `coverage` (`level`, `profile_enabled`, `sqlite_available`, `sources_scanned[]`, `capabilities`, `disclosures[]`, `disclosures_en[]`), `rhythm` (`hourly[24]`, `weekday_hourly[7][24]`, `peak_hour`, `chronotype`, shares, session mins, parallel agent days, streaks), `collaboration` (prompt metrics, `signals`, `style_tags[]`, `top_tools[]`, `tool_categories[]`, `subagents_total`, `top_slash_commands[]`, `reasoning_effort`, `agent_migrations[]`, `quotes[]`), `focus` (`keywords[]`, `domains[]`, `languages[]`, `projects[]`), `narrative` (`monthly_highlights[]`, `achievements[]`, `roasts`, `ai_letter`)
 - `punchlines`: `{ zh: string[], en: string[] }`
-- `audit`: `token_rule`, `token_rule_en`, `cost_rule`, `cost_rule_en`, `sources[]` (`key`, `name`, `status`: `counted` | `not_found`, `days`, `tokens`, `cost`, `note`), `checks[]`, `limitations[]`, `limitations_en[]`
+- `audit`: `token_rule`, `token_rule_en`, `cost_rule`, `cost_rule_en`, `sources[]` (`key`, `name`, `status`: `counted` | `not_found`, `days`, `tokens`, `cost`, `note`), `checks[]`, `limitations[]`, `limitations_en[]`, optional `merge` (`bundle_count`, `machine_count`, `windows`, `overlap_dates`, `overlap_warning`, `approximate_fields`)
 
-Invariants: `totals.tokens = sum(agents[].tokens)`, `sum(agents[].monthly_tokens)` per bucket equals `monthly.tokens_total`, `totals.unattributed = totals.tokens − (fresh + cache_read + cache_write + output)` discloses reasoning-token / basis residuals without rebalancing. Keep `meta.mode = "demo"` for synthetic data. Colors must be plain hex (`#rrggbb`).
+Invariants: `totals.tokens = sum(agents[].tokens)`, `sum(agents[].monthly_tokens)` per bucket equals `monthly.tokens_total`, `totals.unattributed = totals.tokens − (fresh + cache_read + cache_write + output)` discloses reasoning-token / basis residuals without rebalancing. In `merged` mode (`meta.mode = "merged"`), `audit.merge` discloses overlapping dates (`overlap_dates` / `overlap_warning`) and weighted approximate behavioral fields (`approximate_fields`). Keep `meta.mode = "demo"` for synthetic data. Colors must be plain hex (`#rrggbb`).
 
 ## Privacy rules for agents
 

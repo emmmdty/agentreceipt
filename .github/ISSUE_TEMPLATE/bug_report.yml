@@ -14,7 +14,7 @@ body:
     id: command
     attributes:
       label: Command used
-      placeholder: npx github:emmmdty/agentreceipt --range 30d --style receipt
+      placeholder: npx @emmmtjk/agentreceipt --range 30d --style atlas
     validations:
       required: true
   - type: input

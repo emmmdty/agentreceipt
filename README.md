@@ -9,7 +9,7 @@ Turn local logs from Claude Code, Codex, OpenCode, Antigravity, and 4 more agent
 <br/>
 
 [![Live Demo](https://img.shields.io/badge/▶%20Live%20Demo-Try%20Now-b82c1d?style=for-the-badge)](https://emmmdty.github.io/agentreceipt/)
-[![Version](https://img.shields.io/badge/v0.4.1-161412?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/v0.4.3-161412?style=for-the-badge)](CHANGELOG.md)
 [![Runtime Deps](https://img.shields.io/badge/runtime%20deps-0-10b981?style=for-the-badge)](package.json)
 [![License](https://img.shields.io/badge/MIT-10b981?style=for-the-badge)](LICENSE)
 
@@ -20,7 +20,7 @@ Turn local logs from Claude Code, Codex, OpenCode, Antigravity, and 4 more agent
 
 <br/>
 
-<img src="docs/og.png" alt="AgentReceipt v0.4.1 — 3 Cohesive Editorial Themes & Full-Format Share Studio" width="100%" />
+<img src="docs/og.png" alt="AgentReceipt v0.4.3 — 3 Cohesive Editorial Themes & Full-Format Share Studio" width="100%" />
 
 </div>
 
@@ -58,6 +58,10 @@ npx @emmmtjk/agentreceipt --year 2026 --lang en
 
 # Last 30 days in Celestial Atlas theme with your handle & ROI
 npx @emmmtjk/agentreceipt --range 30d --style atlas --handle @yourname --paid 200 --lang en
+
+# Collect numbers-only bundles on separate machines, then merge locally
+npx @emmmtjk/agentreceipt collect --year 2026 --out win.bundle.json
+npx @emmmtjk/agentreceipt merge --from win=win.bundle.json --from wsl=wsl.bundle.json --out agentreceipt-merged.html
 ```
 
 Generates **one self-contained offline `.html` file** — double-click to open anywhere, with zero uploads and zero external requests.
@@ -77,8 +81,9 @@ Switch themes in the top bar — the **entire report, share cards, long-scroll p
 ## What's Inside
 
 - **Full-Format Publishing Studio** — Export `3:4` vertical cards, `9:16` thermal receipts, `16:9` X/YouTube banners, a single `1080px` long-scroll PNG, a 6-slide carousel `.zip`, and **12-second animated `.mp4` reels** (`9:16` & `16:9`), plus ready-to-post X & Xiaohongshu captions.
-- **12 Evidence-Backed Personas** — Deterministic archetypes with separated Top-5 fit scores, real numeric evidence, roasts, 8 achievements, and a local-log AI letter *(zero external LLMs)*.
-- **Deep Multi-Dimensional Analytics** — 365-day activity heatmap, equal-height monthly curve & agent timeline, 24h / 7×24 rhythm matrix, collaboration signals, workspaces, and an interactive subscription ROI calculator.
+- **12 Evidence-Backed Personas & Evidence Drawer** — Deterministic archetypes with separated Top-5 fit scores, an interactive persona evidence ledger drawer, roasts, 8 achievements, and a local-log AI letter *(zero external LLMs)*.
+- **4-Act Story Chapter & Deep Analytics** — Guided 4-act annual story chapter with sticky section navigation, 365-day activity heatmap, equal-height monthly curve & agent timeline, 24h / 7×24 rhythm matrix, collaboration signals, workspaces, and an interactive subscription ROI calculator.
+- **Cross-Machine Numbers-Only Bundles** — Run `collect` on each machine (e.g. Windows + WSL) and `merge --from` locally with zero raw prompts or paths, plus automatic overlap-date warnings and approximate-field disclosures.
 - **Privacy by Default** — 100% local read-only scanning (`ccusage --offline`, `DO_NOT_TRACK=1`). Zero raw prompts, paths, or real project names saved by default; live **Hide USD**, **Hide Models**, and **Hide Personal** switches redact every page block, image, video, caption, and exported JSON.
 
 | Monograph `3:4` | Celestial Atlas `3:4` | Zine Cutout `3:4` | Thermal Receipt `9:16` |
@@ -111,6 +116,8 @@ Switch themes in the top bar — the **entire report, share cards, long-scroll p
 | `--include-projects` / `--include-quotes` | Opt-in sanitized project short names / up to 5 scrubbed snippets |
 | `--json` / `--input <file>` | Export normalized JSON / render HTML from existing JSON |
 | `--demo` | Render synthetic demo data *(reads zero local logs)* |
+| `collect` | Scan this machine and write a numbers-only bundle for cross-machine merging (e.g. Windows / WSL) |
+| `merge --from <name=file>` | Merge multiple bundles into one single-file report (`--from` is repeatable) |
 
 </details>
 
@@ -135,13 +142,13 @@ Switch themes in the top bar — the **entire report, share cards, long-scroll p
 
 <br/>
 
-CLI runtime `dependencies` stay at **0**. The React 19 + Tailwind CSS v4 frontend under `web/` bundles into `assets/report-shell.html` (~762 KB) at build time.
+CLI runtime `dependencies` stay at **0**. The React 19 + Tailwind CSS v4 frontend under `web/` bundles into `assets/report-shell.html` (~776 KB) at build time.
 
 ```bash
 npm install         # build-time devDependencies only
 npm run web:build   # rebuild assets/report-shell.html
 npm run demo:build  # rebuild shell + assets/demo-data.json + docs/index.html
-npm test            # run node:test suite (38 tests)
+npm test            # run node:test suite (41 tests)
 ```
 
 Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).

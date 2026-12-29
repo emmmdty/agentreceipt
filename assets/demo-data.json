@@ -20,7 +20,7 @@
     "as_of": "2026-12-27",
     "mode": "demo",
     "timezone": "Asia/Shanghai",
-    "tool_version": "0.4.2",
+    "tool_version": "0.4.3",
     "ccusage_version": "20.1.4",
     "demo_notice": "合成演示数据（非真实个人日志）。所有数字由脚本确定性生成，用于展示报告形态与分享工作室。",
     "disclaimer": "合成演示数据；费用为 API 估算口径，不是实付。"

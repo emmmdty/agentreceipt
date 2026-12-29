@@ -9,7 +9,7 @@
 <br/>
 
 [![在线 Demo](https://img.shields.io/badge/▶%20在线%20Demo-立即体验-b82c1d?style=for-the-badge)](https://emmmdty.github.io/agentreceipt/)
-[![版本](https://img.shields.io/badge/v0.4.1-161412?style=for-the-badge)](CHANGELOG.md)
+[![版本](https://img.shields.io/badge/v0.4.3-161412?style=for-the-badge)](CHANGELOG.md)
 [![零运行时依赖](https://img.shields.io/badge/runtime%20deps-0-10b981?style=for-the-badge)](package.json)
 [![License](https://img.shields.io/badge/MIT-10b981?style=for-the-badge)](LICENSE)
 
@@ -20,7 +20,7 @@
 
 <br/>
 
-<img src="docs/og.png" alt="AgentReceipt v0.4.1 — 3 套一致性主题与全格式分享工作室" width="100%" />
+<img src="docs/og.png" alt="AgentReceipt v0.4.3 — 3 套一致性主题与全格式分享工作室" width="100%" />
 
 </div>
 
@@ -60,8 +60,8 @@ npx @emmmtjk/agentreceipt --year 2026
 npx @emmmtjk/agentreceipt --range 30d --style atlas --handle @yourname --paid 200
 
 # 双端采集后合并（bundle 只包含汇总数字，不含原始对话和路径）
-node bin/agentreceipt.mjs collect --year 2026 --out win.bundle.json
-node bin/agentreceipt.mjs merge --from win=win.bundle.json --from wsl=wsl.bundle.json --out agentreceipt-merged.html
+npx @emmmtjk/agentreceipt collect --year 2026 --out win.bundle.json
+npx @emmmtjk/agentreceipt merge --from win=win.bundle.json --from wsl=wsl.bundle.json --out agentreceipt-merged.html
 ```
 
 产出是**一份自包含单文件 HTML**，双击即可离线打开——零外网请求、零 API Key、零数据上传。
@@ -81,8 +81,9 @@ node bin/agentreceipt.mjs merge --from win=win.bundle.json --from wsl=wsl.bundle
 ## 核心功能
 
 - **全格式发布中心** — 一键导出 `3:4` 竖图、`9:16` 热敏小票、`16:9` 横图、`1080px` 一图流长图、6 张轮播套图 `.zip`，以及 **`9:16` 竖屏 / `16:9` 横屏 12 秒动态 MP4 视频**，附带小红书与 X 发帖配文。
-- **12 种可核验人物原型** — 基于本地真实日志确定性判定，拉开区分度的 Top-5 匹配分、真实证据链、冷幽默吐槽、8 枚成就徽章与年度 AI 回执信（零外调大模型）。
-- **多维年度档案** — 365 天肝度热力墙、等高月度消耗曲线与工位入场编年、24h / 7×24 作息热力矩阵、协作行为指纹、活跃项目与 USD/CNY 订阅回本计算器。
+- **12 种可核验人物原型与证据账本** — 基于本地真实日志确定性判定，配备拉开区分度的 Top-5 匹配分、可展开的画像证据账本抽屉、冷幽默吐槽、8 枚成就徽章与年度 AI 回执信（零外调大模型）。
+- **四幕故事章节与多维年度档案** — 四幕故事章节搭配吸顶章节导航，串联 365 天肝度热力墙、等高月度消耗曲线与工位入场编年、24h / 7×24 作息热力矩阵、协作行为指纹、活跃项目与 USD/CNY 订阅回本计算器。
+- **跨机器 numbers-only bundle 合并** — 通过 `collect` / `merge` 在不同环境（如 Windows / WSL）采集纯数字 bundle 并在本地合并，自动提示重叠日期并披露加权近似字段。
 - **默认隐私保护** — 全程本机只读（`ccusage --offline`、`DO_NOT_TRACK=1`）。默认不写原始对话、路径与真实项目名；页内 **隐藏金额 / 隐藏模型名 / 隐藏项目与引语** 联动脱敏全部图片、视频、配文与导出 JSON。
 
 | 印刷专刊 `3:4` | 复古天文图录 `3:4` | 粗野剪贴报 `3:4` | 热敏小票 `9:16` |
@@ -141,13 +142,13 @@ node bin/agentreceipt.mjs merge --from win=win.bundle.json --from wsl=wsl.bundle
 
 <br/>
 
-CLI 运行时保持 **0 runtime dependencies**。`web/` 下为 React 19 + Tailwind CSS v4 工程，构建期打包为单文件壳 `assets/report-shell.html`（约 762 KB）。
+CLI 运行时保持 **0 runtime dependencies**。`web/` 下为 React 19 + Tailwind CSS v4 工程，构建期打包为单文件壳 `assets/report-shell.html`（约 776 KB）。
 
 ```bash
 npm install         # 仅安装构建期开发依赖
 npm run web:build   # 构建前端单文件壳 assets/report-shell.html
 npm run demo:build  # 构建前端壳 + demo-data.json + docs/index.html
-npm test            # 运行单元测试（38 项）
+npm test            # 运行单元测试（41 项）
 ```
 
 欢迎提 Issue 与 PR，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
